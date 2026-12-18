@@ -103,17 +103,25 @@ def admin_home(request):
         value: Commission.objects.filter(status=value).aggregate(t=Sum("amount"))["t"] or 0
         for value, _ in Commission.Status.choices
     }
+    payment_status_counts = {
+        row["status"]: row["c"]
+        for row in Payment.objects.values("status").annotate(c=Count("id"))
+    }
+    provider_status_counts = {
+        row["status"]: row["c"]
+        for row in ProviderProfile.objects.values("status").annotate(c=Count("id"))
+    }
     chart_data = {
         "labels": labels,
         "rentals": rentals_series,
         "trips": trips_series,
         "payment_status": {
             "labels": [label for _, label in Payment.Status.choices],
-            "values": [Payment.objects.filter(status=value).count() for value, _ in Payment.Status.choices],
+            "values": [payment_status_counts.get(value, 0) for value, _ in Payment.Status.choices],
         },
         "provider_status": {
             "labels": [label for _, label in ProviderProfile.Status.choices],
-            "values": [ProviderProfile.objects.filter(status=value).count() for value, _ in ProviderProfile.Status.choices],
+            "values": [provider_status_counts.get(value, 0) for value, _ in ProviderProfile.Status.choices],
         },
     }
     context = {

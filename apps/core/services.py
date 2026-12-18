@@ -64,12 +64,20 @@ def create_reference(prefix: str, length: int = 6) -> str:
     return f"{prefix}-{token}"
 
 
+import ipaddress
+
+
 def client_ip(request):
     if request is None:
         return None
     forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
     if forwarded:
-        return forwarded.split(",")[0].strip()
+        candidate = forwarded.split(",")[0].strip()
+        try:
+            ipaddress.ip_address(candidate)
+            return candidate
+        except ValueError:
+            pass
     return request.META.get("REMOTE_ADDR")
 
 

@@ -5,8 +5,24 @@ LOGIN_MAX_FAILURES = 8
 LOGIN_WINDOW_SECONDS = 15 * 60
 
 
+import ipaddress
+
+
+def _client_ip(request) -> str:
+    """Return the caller IP, honouring X-Forwarded-For on Render/proxies safely."""
+    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    if forwarded:
+        candidate = forwarded.split(",")[0].strip()
+        try:
+            ipaddress.ip_address(candidate)
+            return candidate
+        except ValueError:
+            pass
+    return request.META.get("REMOTE_ADDR", "unknown")
+
+
 def _login_keys(request, email=""):
-    ip = request.META.get("REMOTE_ADDR", "unknown")
+    ip = _client_ip(request)
     return [f"login_fail:ip:{ip}", f"login_fail:email:{ip}:{(email or '').lower()}"]
 
 

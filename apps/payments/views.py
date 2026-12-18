@@ -157,18 +157,37 @@ def sandbox_simulate(request, reference):
 # --------------------------------------------------------------------------- #
 # Real gateway callback endpoint
 # --------------------------------------------------------------------------- #
+CALLBACK_MAX_BYTES = 64 * 1024
+CALLBACK_RATE_LIMIT = 60
+CALLBACK_RATE_WINDOW = 60
+
+
 @csrf_exempt
 @require_POST
 def gateway_callback(request, gateway_name):
     """CSRF-exempt endpoint for payment providers. Authenticated by signature
     verification / server-to-server confirmation inside the service layer."""
+    from django.core.cache import cache
+    from apps.core.services import client_ip
+
+    ip = client_ip(request) or "unknown"
+    rate_key = f"payment_callback:{ip}"
+    count = cache.get(rate_key, 0)
+    if count >= CALLBACK_RATE_LIMIT:
+        log_audit(None, "payment.callback_rate_limited", description=f"{gateway_name} from {ip}", request=request)
+        return JsonResponse({"received": False, "error": "Rate limited."}, status=429)
+    cache.set(rate_key, count + 1, CALLBACK_RATE_WINDOW)
+
     try:
         body = request.body
     except Exception:
         body = b""
+    if len(body) > CALLBACK_MAX_BYTES:
+        log_audit(None, "payment.callback_rejected", description=f"{gateway_name}: payload too large from {ip}", request=request)
+        return JsonResponse({"received": False, "error": "Payload too large."}, status=413)
     headers = {key: value for key, value in request.headers.items()}
     result = process_gateway_callback(gateway_name, headers, body)
     if result.get("ok"):
         return JsonResponse({"received": True, "status": result.get("status", "pending")})
-    log_audit(None, "payment.callback_rejected", description=f"{gateway_name}: {result.get('error', '')}"[:300])
+    log_audit(None, "payment.callback_rejected", description=f"{gateway_name}: {result.get('error', '')}"[:300], request=request)
     return JsonResponse({"received": False, "error": result.get("error", "Rejected")}, status=400)

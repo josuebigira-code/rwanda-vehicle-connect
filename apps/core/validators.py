@@ -63,3 +63,14 @@ def validate_image_with_pillow(file):
             file.seek(0)
         except Exception:
             pass
+
+def rwanda_momo_phone_validator(value):
+    """Validate an MTN (078) or Airtel (079) Rwanda mobile number."""
+    from django.core.exceptions import ValidationError
+
+    normalized = normalize_rwanda_phone(value)
+    import re
+
+    if not re.fullmatch(r"\+2507[89]\d{7}", normalized):
+        raise ValidationError("Enter a valid Rwanda mobile number (MTN 078 or Airtel 079).")
+    return normalized

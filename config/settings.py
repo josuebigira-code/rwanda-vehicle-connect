@@ -34,8 +34,12 @@ def env_list(name: str, default: str = "") -> list[str]:
 # --------------------------------------------------------------------------- #
 # Core
 # --------------------------------------------------------------------------- #
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-insecure-secret-key-change-me")
-DEBUG = env_bool("DJANGO_DEBUG", True)
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "")
+DEBUG = env_bool("DJANGO_DEBUG", False)
+if not DEBUG and not SECRET_KEY:
+    raise RuntimeError("DJANGO_SECRET_KEY must be set when DEBUG is False.")
+if not SECRET_KEY:
+    SECRET_KEY = "dev-only-insecure-secret-key-change-me"
 # Separate from DEBUG: allows the clearly-labelled sandbox/test payment gateway
 # to run in a deployed demo environment. Never enable for real money flows.
 DEMO_MODE = env_bool("DEMO_MODE", False)
@@ -54,6 +58,7 @@ INSTALLED_APPS = [
     "django.contrib.humanize",
     # Third-party
     "rest_framework",
+    "rest_framework.authtoken",
     # Platform apps
     "apps.core",
     "apps.accounts",
@@ -242,6 +247,7 @@ CELERY_TASK_EAGER_PROPAGATES = True
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
+        "rest_framework.authentication.TokenAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticatedOrReadOnly",
