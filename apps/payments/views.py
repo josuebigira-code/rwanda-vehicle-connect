@@ -191,3 +191,43 @@ def gateway_callback(request, gateway_name):
         return JsonResponse({"received": True, "status": result.get("status", "pending")})
     log_audit(None, "payment.callback_rejected", description=f"{gateway_name}: {result.get('error', '')}"[:300], request=request)
     return JsonResponse({"received": False, "error": result.get("error", "Rejected")}, status=400)
+
+
+@login_required
+@require_GET
+def payment_invoice(request, reference):
+    """Download a PDF invoice/receipt for a payment."""
+    payment = get_object_or_404(Payment.objects.select_related("payer", "provider"), reference=reference)
+    if not _can_view_payment(request.user, payment):
+        raise Http404("Payment not found.")
+
+    from io import BytesIO
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+
+    buffer = BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=A4)
+    width, height = A4
+    y = height - 60
+    pdf.setFont("Helvetica-Bold", 16)
+    pdf.drawString(50, y, "Rwanda Vehicle Connect - Invoice")
+    y -= 30
+    pdf.setFont("Helvetica", 11)
+    lines = [
+        f"Invoice reference: {payment.reference}",
+        f"Payer: {payment.payer.get_full_name()} ({payment.payer.email})",
+        f"Provider: {getattr(payment.provider, 'business_name', '') or getattr(payment.provider, 'user', '')}",
+        f"Purpose: {payment.get_purpose_display() if hasattr(payment, 'get_purpose_display') else payment.purpose}",
+        f"Amount: {payment.amount} RWF",
+        f"Status: {payment.get_status_display() if hasattr(payment, 'get_status_display') else payment.status}",
+        f"Date: {payment.created_at.strftime('%Y-%m-%d %H:%M')}",
+    ]
+    for line in lines:
+        pdf.drawString(50, y, line)
+        y -= 20
+    pdf.showPage()
+    pdf.save()
+    buffer.seek(0)
+    response = HttpResponse(buffer.getvalue(), content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="invoice-{payment.reference}.pdf"'
+    return response

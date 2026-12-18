@@ -12,6 +12,7 @@ urlpatterns = [
     path("<str:reference>/pending/", views.payment_pending, name="pending"),
     path("<str:reference>/return/", views.payment_return, name="return"),
     path("<str:reference>/status/", views.payment_status, name="status"),
+    path("<str:reference>/invoice/", views.payment_invoice, name="invoice"),
     path("<str:reference>/sandbox/", views.sandbox_checkout, name="sandbox_checkout"),
     path("<str:reference>/sandbox/simulate/", views.sandbox_simulate, name="sandbox_simulate"),
 ]
