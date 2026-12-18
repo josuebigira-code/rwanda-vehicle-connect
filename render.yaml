@@ -28,6 +28,8 @@ services:
         value: "https://rwanda-vehicle-connect.onrender.com"
       - key: PAYMENT_GATEWAY
         value: "sandbox"
+      - key: DEMO_MODE
+        value: "True"
       - key: CELERY_TASK_ALWAYS_EAGER
         value: "True"
       - key: DJANGO_EMAIL_BACKEND

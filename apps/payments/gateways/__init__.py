@@ -30,9 +30,10 @@ def get_gateway(name=None) -> BaseGateway:
     name = name or settings.PAYMENTS.get("GATEWAY", "sandbox")
     if name not in GATEWAYS:
         raise GatewayNotConfigured(f"Unknown payment gateway '{name}'.")
-    if name == SandboxGateway.name and not settings.DEBUG:
+    if name == SandboxGateway.name and not (settings.DEBUG or getattr(settings, "DEMO_MODE", False)):
         raise GatewayNotConfigured(
-            "The sandbox payment gateway is disabled when DEBUG is False. Configure a real gateway."
+            "The sandbox payment gateway is disabled outside debug/demo mode. "
+            "Configure a real gateway or set DEMO_MODE=True."
         )
     return GATEWAYS[name]()
 

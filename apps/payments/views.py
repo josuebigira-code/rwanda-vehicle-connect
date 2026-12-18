@@ -105,7 +105,8 @@ def payment_status(request, reference):
 # Sandbox gateway (development only)
 # --------------------------------------------------------------------------- #
 def _sandbox_available(payment) -> bool:
-    return settings.DEBUG and settings.PAYMENTS.get("GATEWAY", "sandbox") == "sandbox"
+    demo_mode = settings.DEBUG or getattr(settings, "DEMO_MODE", False)
+    return demo_mode and settings.PAYMENTS.get("GATEWAY", "sandbox") == "sandbox"
 
 
 @login_required

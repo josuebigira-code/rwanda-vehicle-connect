@@ -36,6 +36,9 @@ def env_list(name: str, default: str = "") -> list[str]:
 # --------------------------------------------------------------------------- #
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-insecure-secret-key-change-me")
 DEBUG = env_bool("DJANGO_DEBUG", True)
+# Separate from DEBUG: allows the clearly-labelled sandbox/test payment gateway
+# to run in a deployed demo environment. Never enable for real money flows.
+DEMO_MODE = env_bool("DEMO_MODE", False)
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,.localhost")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "")
 # Public base URL used in e-mails and payment callbacks.
