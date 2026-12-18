@@ -10,4 +10,5 @@ urlpatterns = [
     path("<int:pk>/availability/", views.availability_check, name="availability"),
     path("<int:pk>/save/", views.save_toggle, name="save_toggle"),
     path("compare/", views.compare_vehicles, name="compare"),
+    path("<int:pk>/calendar/", views.availability_calendar, name="calendar"),
 ]

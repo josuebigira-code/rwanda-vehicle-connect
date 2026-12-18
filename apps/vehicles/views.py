@@ -168,3 +168,59 @@ def compare_vehicles(request):
     vehicles = [by_pk[i] for i in ids if i in by_pk]
     return render(request, "vehicles/compare.html", {"vehicles": vehicles})
 
+
+def availability_calendar(request, pk):
+    """Render a simple month calendar marking unavailable dates."""
+    import calendar
+    from datetime import date, timedelta
+
+    vehicle = get_object_or_404(Vehicle.objects.listable().select_related("provider"), pk=pk)
+    today = date.today()
+    year = int(request.GET.get("year") or today.year)
+    month = int(request.GET.get("month") or today.month)
+    if month < 1 or month > 12:
+        month = today.month
+    cal = calendar.Calendar(firstweekday=0)
+    month_days = cal.monthdatescalendar(year, month)
+
+    from apps.rentals.models import RentalBooking
+
+    bookings = RentalBooking.objects.filter(
+        vehicle=vehicle,
+        status__in=BLOCKING_RENTAL_STATUSES,
+    )
+    unavailable = set()
+    for b in bookings:
+        d = b.start_date
+        while d < b.end_date:
+            unavailable.add(d)
+            d += timedelta(days=1)
+    for block in vehicle.availability_blocks.all() if hasattr(vehicle, "availability_blocks") else []:
+        d = block.start_date
+        while d <= block.end_date:
+            unavailable.add(d)
+            d += timedelta(days=1)
+
+    prev_month = month - 1 or 12
+    prev_year = year - 1 if month == 1 else year
+    next_month = month + 1 if month < 12 else 1
+    next_year = year + 1 if month == 12 else year
+
+    return render(
+        request,
+        "vehicles/calendar.html",
+        {
+            "vehicle": vehicle,
+            "year": year,
+            "month": month,
+            "month_name": calendar.month_name[month],
+            "weeks": month_days,
+            "unavailable": unavailable,
+            "today": today,
+            "prev_year": prev_year,
+            "prev_month": prev_month,
+            "next_year": next_year,
+            "next_month": next_month,
+        },
+    )
+
