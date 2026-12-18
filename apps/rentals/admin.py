@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import RentalBooking, RentalBookingStatusHistory, RentalCancellation, RentalPricingSnapshot
+from .models import RentalAgreement, RentalBooking, RentalBookingStatusHistory, RentalCancellation, RentalExtension, RentalIncident, RentalPricingSnapshot
 
 
 class RentalBookingStatusHistoryInline(admin.TabularInline):
@@ -29,4 +29,24 @@ class RentalPricingSnapshotAdmin(admin.ModelAdmin):
 class RentalCancellationAdmin(admin.ModelAdmin):
     list_display = ("booking", "cancelled_by_role", "reason", "days_before_start", "refund_amount", "created_at")
     list_filter = ("cancelled_by_role", "reason")
+    search_fields = ("booking__reference",)
+
+
+@admin.register(RentalIncident)
+class RentalIncidentAdmin(admin.ModelAdmin):
+    list_display = ("booking", "title", "status", "reported_by")
+    list_filter = ("status",)
+    search_fields = ("booking__reference", "title")
+
+
+@admin.register(RentalExtension)
+class RentalExtensionAdmin(admin.ModelAdmin):
+    list_display = ("booking", "new_end_date", "status", "additional_amount")
+    list_filter = ("status",)
+    search_fields = ("booking__reference",)
+
+
+@admin.register(RentalAgreement)
+class RentalAgreementAdmin(admin.ModelAdmin):
+    list_display = ("booking", "customer_acknowledged", "provider_acknowledged")
     search_fields = ("booking__reference",)

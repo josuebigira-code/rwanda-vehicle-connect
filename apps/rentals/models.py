@@ -170,3 +170,63 @@ class RentalCancellation(models.Model):
 
     def __str__(self):
         return f"Cancellation of {self.booking.reference}"
+
+
+class RentalIncident(models.Model):
+    class Status(models.TextChoices):
+        REPORTED = "reported", "Reported"
+        UNDER_REVIEW = "under_review", "Under review"
+        RESOLVED = "resolved", "Resolved"
+        CLOSED = "closed", "Closed"
+
+    booking = models.ForeignKey(RentalBooking, on_delete=models.CASCADE, related_name="incidents")
+    reported_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="reported_rental_incidents")
+    title = models.CharField(max_length=120)
+    description = models.TextField()
+    photo = models.ImageField(upload_to="rental_incidents/", blank=True, null=True)
+    provider_statement = models.TextField(blank=True)
+    customer_statement = models.TextField(blank=True)
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.REPORTED, db_index=True)
+    resolution_notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-id"]
+
+    def __str__(self):
+        return f"{self.booking.reference}: {self.title}"
+
+
+class RentalExtension(models.Model):
+    class Status(models.TextChoices):
+        REQUESTED = "requested", "Requested"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+        CANCELLED = "cancelled", "Cancelled"
+
+    booking = models.ForeignKey(RentalBooking, on_delete=models.CASCADE, related_name="extensions")
+    requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="rental_extension_requests")
+    new_end_date = models.DateField()
+    reason = models.TextField(blank=True)
+    additional_amount = models.DecimalField(max_digits=12, decimal_places=0, default=0)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.REQUESTED, db_index=True)
+    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="decided_rental_extensions")
+    decided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-id"]
+
+    def __str__(self):
+        return f"{self.booking.reference} extension to {self.new_end_date} ({self.status})"
+
+
+class RentalAgreement(models.Model):
+    booking = models.OneToOneField(RentalBooking, on_delete=models.CASCADE, related_name="agreement")
+    terms = models.TextField(blank=True)
+    customer_acknowledged = models.BooleanField(default=False)
+    provider_acknowledged = models.BooleanField(default=False)
+    customer_acknowledged_at = models.DateTimeField(null=True, blank=True)
+    provider_acknowledged_at = models.DateTimeField(null=True, blank=True)
+    pdf = models.FileField(upload_to="rental_agreements/", blank=True, null=True)
+
+    def __str__(self):
+        return f"Agreement for {self.booking.reference}"
