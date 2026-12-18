@@ -9,9 +9,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      DJANGO_DEBUG: "True"
-      DJANGO_SECRET_KEY: "ci-secret-key-not-for-production"
+      DJANGO_DEBUG: "False"
+      DJANGO_SECRET_KEY: "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
       DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+      DJANGO_CSRF_TRUSTED_ORIGINS: "http://localhost"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
