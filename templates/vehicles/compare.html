@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load rvc %}
+{% block title %}Compare vehicles — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="bg-navy text-white py-4">
+  <div class="container">
+    <h1 class="text-white h2 mb-1">Compare vehicles</h1>
+    <p class="mb-0" style="color:#cfdcec;">Side-by-side comparison of up to three vehicles.</p>
+  </div>
+</section>
+<section class="py-4">
+  <div class="container">
+    {% if vehicles %}
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            {% for v in vehicles %}<th>{{ v.title }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Price per day</th>
+            {% for v in vehicles %}<td>RWF {{ v.daily_price }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th>Seats</th>
+            {% for v in vehicles %}<td>{{ v.seats }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th>Fuel type</th>
+            {% for v in vehicles %}<td>{{ v.get_fuel_type_display }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th>Transmission</th>
+            {% for v in vehicles %}<td>{{ v.get_transmission_display }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th>Features</th>
+            {% for v in vehicles %}<td>{{ v.features|default:"—" }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th>View</th>
+            {% for v in vehicles %}<td><a href="{{ v.get_absolute_url }}" class="btn btn-sm btn-navy">Details</a></td>{% endfor %}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No vehicles selected. Add vehicle IDs to the URL, for example <code>?ids=1,2,3</code>.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

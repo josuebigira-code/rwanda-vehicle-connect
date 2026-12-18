@@ -9,4 +9,5 @@ urlpatterns = [
     path("<int:pk>/", views.VehicleDetailView.as_view(), name="detail"),
     path("<int:pk>/availability/", views.availability_check, name="availability"),
     path("<int:pk>/save/", views.save_toggle, name="save_toggle"),
+    path("compare/", views.compare_vehicles, name="compare"),
 ]

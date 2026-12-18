@@ -147,3 +147,24 @@ def save_toggle(request, pk):
     next_url = request.POST.get("next") or vehicle.get_absolute_url()
     return redirect(next_url)
 
+
+def compare_vehicles(request):
+    """Compare up to three vehicles side by side."""
+    raw_ids = request.GET.get("ids", "")
+    ids = []
+    for part in raw_ids.split(","):
+        part = part.strip()
+        if part.isdigit():
+            ids.append(int(part))
+    ids = ids[:3]
+    vehicles = list(
+        Vehicle.objects.listable()
+        .filter(pk__in=ids)
+        .select_related("category", "district", "provider")
+        .prefetch_related("images")
+    )
+    # Preserve requested order.
+    by_pk = {v.pk: v for v in vehicles}
+    vehicles = [by_pk[i] for i in ids if i in by_pk]
+    return render(request, "vehicles/compare.html", {"vehicles": vehicles})
+
