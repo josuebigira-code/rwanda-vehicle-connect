@@ -15,7 +15,14 @@
   <link href="{% static 'css/app.css' %}" rel="stylesheet">
   {% block extra_head %}{% endblock %}
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body class="has-bg {% block body_class %}{% endblock %}">
+  <div id="bg-slideshow" aria-hidden="true">
+    <div class="bg-slide" style="background-image:url('{% static 'img/backgrounds/bg1.jpg' %}')"></div>
+    <div class="bg-slide" style="background-image:url('{% static 'img/backgrounds/bg2.jpg' %}')"></div>
+    <div class="bg-slide" style="background-image:url('{% static 'img/backgrounds/bg3.jpg' %}')"></div>
+    <div class="bg-slide" style="background-image:url('{% static 'img/backgrounds/bg4.jpg' %}')"></div>
+  </div>
+  <div class="bg-overlay" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   {% include "partials/navbar.html" %}
   {% include "partials/messages.html" %}
@@ -28,6 +35,7 @@
   <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
   <script src="{% static 'js/app.js' %}"></script>
+  <script src="{% static 'js/bg.js' %}"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>
