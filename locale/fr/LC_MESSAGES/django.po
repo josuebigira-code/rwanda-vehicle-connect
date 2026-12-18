@@ -1,0 +1,38 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Rwanda Vehicle Connect\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Rent · Ride · Connect"
+msgstr "Louer · Rouler · Connecter"
+
+msgid "Rent a vehicle"
+msgstr "Louer un véhicule"
+
+msgid "Book a seat"
+msgstr "Réserver une place"
+
+msgid "Providers"
+msgstr "Prestataires"
+
+msgid "How it works"
+msgstr "Comment ça marche"
+
+msgid "Help"
+msgstr "Aide"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Messages"
+msgstr "Messages"
+
+msgid "Sign in"
+msgstr "Se connecter"
+
+msgid "Create account"
+msgstr "Créer un compte"

@@ -1,0 +1,38 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Rwanda Vehicle Connect\n"
+"Language: sw\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Rent · Ride · Connect"
+msgstr "Kodi · Safiri · Unganisha"
+
+msgid "Rent a vehicle"
+msgstr "Kodi gari"
+
+msgid "Book a seat"
+msgstr "Hifadhi kiti"
+
+msgid "Providers"
+msgstr "Watoa huduma"
+
+msgid "How it works"
+msgstr "Jinsi inavyofanya kazi"
+
+msgid "Help"
+msgstr "Msaada"
+
+msgid "Notifications"
+msgstr "Arifa"
+
+msgid "Messages"
+msgstr "Ujumbe"
+
+msgid "Sign in"
+msgstr "Ingia"
+
+msgid "Create account"
+msgstr "Fungua akaunti"

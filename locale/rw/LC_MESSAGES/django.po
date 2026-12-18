@@ -1,0 +1,38 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Rwanda Vehicle Connect\n"
+"Language: rw\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Rent · Ride · Connect"
+msgstr "Kodesha · Urugendo · Huza"
+
+msgid "Rent a vehicle"
+msgstr "Kodesha imodoka"
+
+msgid "Book a seat"
+msgstr "Bika umwanya"
+
+msgid "Providers"
+msgstr "Abatanga serivisi"
+
+msgid "How it works"
+msgstr "Uko bikora"
+
+msgid "Help"
+msgstr "Ubufasha"
+
+msgid "Notifications"
+msgstr "Amatangazo"
+
+msgid "Messages"
+msgstr "Ubutumwa"
+
+msgid "Sign in"
+msgstr "Injira"
+
+msgid "Create account"
+msgstr "Fungura konti"

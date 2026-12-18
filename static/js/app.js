@@ -39,6 +39,24 @@
     }
   });
 
+  // Dark / light theme toggle with persistence.
+  (function () {
+    var btn = document.getElementById("theme-toggle");
+    var icon = document.getElementById("theme-icon");
+    function current() { return document.documentElement.getAttribute("data-theme") || "light"; }
+    function apply(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      try { localStorage.setItem("rvc-theme", t); } catch (e) {}
+      if (icon) { icon.className = t === "dark" ? "bi bi-sun fs-5" : "bi bi-moon-stars fs-5"; }
+    }
+    if (icon) { icon.className = current() === "dark" ? "bi bi-sun fs-5" : "bi bi-moon-stars fs-5"; }
+    if (btn) {
+      btn.addEventListener("click", function () {
+        apply(current() === "dark" ? "light" : "dark");
+      });
+    }
+  })();
+
   // Poll payment status while a payment is processing (no redirect-based confirmation).
   document.querySelectorAll("[data-pay-poll]").forEach(function (el) {
     var url = el.getAttribute("data-pay-poll");

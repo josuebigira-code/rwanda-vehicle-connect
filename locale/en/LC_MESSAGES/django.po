@@ -1,0 +1,38 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Rwanda Vehicle Connect\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Rent · Ride · Connect"
+msgstr "Rent · Ride · Connect"
+
+msgid "Rent a vehicle"
+msgstr "Rent a vehicle"
+
+msgid "Book a seat"
+msgstr "Book a seat"
+
+msgid "Providers"
+msgstr "Providers"
+
+msgid "How it works"
+msgstr "How it works"
+
+msgid "Help"
+msgstr "Help"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Messages"
+msgstr "Messages"
+
+msgid "Sign in"
+msgstr "Sign in"
+
+msgid "Create account"
+msgstr "Create account"

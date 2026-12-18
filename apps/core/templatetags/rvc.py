@@ -1,7 +1,9 @@
-"""Template filters for currency, query strings and small formatting helpers."""
+import os
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
 
 from django import template
+from django.conf import settings
 from django.template.defaultfilters import stringfilter
 
 register = template.Library()
@@ -114,3 +116,17 @@ def status_tone(status):
         "blocked": "secondary",
     }
     return tones.get(str(status).lower(), "secondary")
+
+
+_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+
+
+@register.simple_tag
+def background_images():
+    """List image filenames in static/img/backgrounds so new ones shuffle too."""
+    base = Path(settings.BASE_DIR) / "static" / "img" / "backgrounds"
+    if not base.exists():
+        return []
+    files = [p.name for p in base.iterdir() if p.is_file() and p.suffix.lower() in _IMAGE_EXTS]
+    files.sort()
+    return files

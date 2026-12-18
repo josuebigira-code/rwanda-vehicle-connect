@@ -1,4 +1,4 @@
-{% load rvc %}
+{% load rvc i18n %}
 <header class="site-header">
   <nav class="navbar navbar-expand-lg navbar-rvc" aria-label="Main navigation">
     <div class="container">
@@ -6,7 +6,7 @@
         {% include "partials/logo.html" %}
         <span class="brand-text">
           <span class="brand-name">Rwanda Vehicle Connect</span>
-          <span class="brand-sub">Rent · Ride · Connect</span>
+          <span class="brand-sub">{% trans "Rent · Ride · Connect" %}</span>
         </span>
       </a>
       <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -15,22 +15,36 @@
 
       <div class="collapse navbar-collapse" id="mainNav">
         <ul class="navbar-nav mx-auto my-3 my-lg-0 gap-lg-1">
-          <li class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'vehicles' %}active{% endif %}" href="{% url 'vehicles:list' %}"><i class="bi bi-car-front me-1"></i>Rent a vehicle</a></li>
-          <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name in 'search trips trip_detail' and request.resolver_match.namespace == 'shared_transport' %}active{% endif %}" href="{% url 'shared_transport:search' %}"><i class="bi bi-bus-front me-1"></i>Book a seat</a></li>
-          <li class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'providers' %}active{% endif %}" href="{% url 'providers:directory' %}"><i class="bi bi-patch-check me-1"></i>Providers</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'core:how_it_works' %}"><i class="bi bi-signpost-split me-1"></i>How it works</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'core:help_center' %}"><i class="bi bi-life-preserver me-1"></i>Help</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'vehicles' %}active{% endif %}" href="{% url 'vehicles:list' %}"><i class="bi bi-car-front me-1"></i>{% trans "Rent a vehicle" %}</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name in 'search trips trip_detail' and request.resolver_match.namespace == 'shared_transport' %}active{% endif %}" href="{% url 'shared_transport:search' %}"><i class="bi bi-bus-front me-1"></i>{% trans "Book a seat" %}</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'providers' %}active{% endif %}" href="{% url 'providers:directory' %}"><i class="bi bi-patch-check me-1"></i>{% trans "Providers" %}</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'core:how_it_works' %}"><i class="bi bi-signpost-split me-1"></i>{% trans "How it works" %}</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'core:help_center' %}"><i class="bi bi-life-preserver me-1"></i>{% trans "Help" %}</a></li>
         </ul>
 
         <div class="d-flex align-items-center gap-2 flex-wrap pb-3 pb-lg-0">
+          <button type="button" class="nav-icon-btn" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark/light mode">
+            <i class="bi bi-moon-stars fs-5" id="theme-icon"></i>
+          </button>
+          <form action="{% url 'set_language' %}" method="post" class="d-inline-flex align-items-center">
+            {% csrf_token %}
+            <input name="next" type="hidden" value="{{ request.get_full_path }}">
+            <select name="language" class="form-select form-select-sm" style="width:auto;border-radius:999px;" onchange="this.form.submit()" aria-label="Language">
+              {% get_current_language as LANGUAGE_CODE %}
+              {% get_available_languages as LANGUAGES %}
+              {% for code, name in LANGUAGES %}
+                <option value="{{ code }}" {% if code == LANGUAGE_CODE %}selected{% endif %}>{{ name }}</option>
+              {% endfor %}
+            </select>
+          </form>
           {% if user.is_authenticated %}
-            <a class="nav-icon-btn" href="{% url 'notifications:list' %}" aria-label="Notifications" title="Notifications">
+            <a class="nav-icon-btn" href="{% url 'notifications:list' %}" aria-label="{% trans 'Notifications' %}" title="{% trans 'Notifications' %}">
               <i class="bi bi-bell fs-5"></i>
               <span id="nav-notification-badge" hx-get="{% url 'notifications:unread_badge' %}" hx-trigger="every 60s" hx-swap="innerHTML">
                 {% if unread_notifications %}<span class="nav-count">{{ unread_notifications }}</span>{% endif %}
               </span>
             </a>
-            <a class="nav-icon-btn" href="{% url 'messaging:inbox' %}" aria-label="Messages" title="Messages">
+            <a class="nav-icon-btn" href="{% url 'messaging:inbox' %}" aria-label="{% trans 'Messages' %}" title="{% trans 'Messages' %}">
               <i class="bi bi-chat-dots fs-5"></i>
               {% if unread_messages %}<span class="nav-count">{{ unread_messages }}</span>{% endif %}
             </a>
@@ -63,8 +77,8 @@
               </div>
             </div>
           {% else %}
-            <a class="btn btn-link text-navy fw-600 text-decoration-none" href="{% url 'accounts:login' %}">Sign in</a>
-            <a class="btn btn-navy" href="{% url 'accounts:register' %}">Create account</a>
+            <a class="btn btn-link text-navy fw-600 text-decoration-none" href="{% url 'accounts:login' %}">{% trans "Sign in" %}</a>
+            <a class="btn btn-navy" href="{% url 'accounts:register' %}">{% trans "Create account" %}</a>
           {% endif %}
         </div>
       </div>
