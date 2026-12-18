@@ -25,6 +25,7 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body class="has-bg {% block body_class %}{% endblock %}">
+  {% block background_layer %}
   <div id="bg-slideshow" aria-hidden="true">
     {% background_images as bg_imgs %}
     {% for img in bg_imgs %}
@@ -32,6 +33,7 @@
     {% endfor %}
   </div>
   <div class="bg-overlay" aria-hidden="true"></div>
+  {% endblock %}
   <a class="skip-link" href="#main-content">Skip to main content</a>
   {% include "partials/navbar.html" %}
   {% include "partials/messages.html" %}
