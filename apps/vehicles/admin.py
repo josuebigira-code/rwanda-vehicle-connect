@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import SavedVehicle, Vehicle, VehicleAvailability, VehicleCategory, VehicleDocument, VehicleImage, VehiclePrice
+from .models import SavedVehicle, Vehicle, VehicleAvailability, VehicleCategory, VehicleDocument, VehicleImage, VehicleMaintenance, VehiclePrice
 
 
 class VehicleImageInline(admin.TabularInline):
@@ -42,3 +42,10 @@ class VehicleAvailabilityAdmin(admin.ModelAdmin):
 @admin.register(SavedVehicle)
 class SavedVehicleAdmin(admin.ModelAdmin):
     list_display = ("user", "vehicle", "created_at")
+
+
+@admin.register(VehicleMaintenance)
+class VehicleMaintenanceAdmin(admin.ModelAdmin):
+    list_display = ("vehicle", "service_type", "scheduled_date", "completed_date", "cost", "status", "blocks_availability")
+    list_filter = ("status", "blocks_availability")
+    search_fields = ("vehicle__make", "vehicle__model", "vehicle__registration_number", "service_type")

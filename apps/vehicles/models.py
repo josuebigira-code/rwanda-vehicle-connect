@@ -307,3 +307,26 @@ class SavedVehicle(models.Model):
 
     def __str__(self):
         return f"{self.user.email} saved {self.vehicle}"
+
+
+class VehicleMaintenance(TimeStampedModel):
+    class Status(models.TextChoices):
+        SCHEDULED = "scheduled", "Scheduled"
+        IN_PROGRESS = "in_progress", "In progress"
+        COMPLETED = "completed", "Completed"
+        CANCELLED = "cancelled", "Cancelled"
+
+    vehicle = models.ForeignKey(Vehicle, on_delete=models.CASCADE, related_name="maintenance_records")
+    service_type = models.CharField(max_length=80)
+    description = models.TextField(blank=True)
+    scheduled_date = models.DateField()
+    completed_date = models.DateField(null=True, blank=True)
+    cost = models.DecimalField(max_digits=12, decimal_places=0, null=True, blank=True)
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.SCHEDULED, db_index=True)
+    blocks_availability = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["-scheduled_date"]
+
+    def __str__(self):
+        return f"{self.vehicle}: {self.service_type} ({self.status})"

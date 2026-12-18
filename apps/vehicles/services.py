@@ -6,7 +6,7 @@ from django.db import transaction
 from django.db.models import Q
 
 from apps.providers.services import compliance_issues
-from .models import Vehicle, VehicleAvailability, VehiclePrice
+from .models import Vehicle, VehicleAvailability, VehiclePrice, VehicleMaintenance
 
 # Statuses that reserve a vehicle. Kept in sync with rentals.models.RentalBooking.
 BLOCKING_RENTAL_STATUSES = ("pending_approval", "awaiting_payment", "confirmed", "in_progress")
@@ -58,6 +58,15 @@ def check_availability(vehicle: Vehicle, start_date: date, end_date: date, exclu
     blocks = VehicleAvailability.objects.filter(vehicle=vehicle, start_date__lt=end_date, end_date__gte=start_date)
     if blocks.exists():
         return False, "The provider marked the vehicle as unavailable on some of the selected dates."
+
+    maintenance = VehicleMaintenance.objects.filter(
+        vehicle=vehicle,
+        blocks_availability=True,
+        status__in=[VehicleMaintenance.Status.SCHEDULED, VehicleMaintenance.Status.IN_PROGRESS],
+        scheduled_date__lt=end_date,
+    )
+    if maintenance.exists():
+        return False, "The vehicle is scheduled for maintenance on some of the selected dates."
 
     return True, ""
 
