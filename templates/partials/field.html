@@ -1,0 +1,21 @@
+{# Reusable form field renderer: {% include "partials/field.html" with field=form.email %} #}
+<div class="mb-3">
+  {% if field.field.widget.input_type == 'checkbox' %}
+    <div class="form-check">
+      {{ field }}
+      <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    </div>
+  {% elif field.field.widget.input_type == 'radio' %}
+    <label class="form-label d-block">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+    <div class="d-flex flex-wrap gap-3">
+      {% for choice in field %}
+        <div class="form-check">{{ choice.tag }}<label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label></div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required and field.field.widget.input_type != "hidden" %} <span class="text-danger">*</span>{% endif %}</label>
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+  {% for error in field.errors %}<div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</div>{% endfor %}
+</div>

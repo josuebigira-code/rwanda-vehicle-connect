@@ -1,0 +1,23 @@
+{% load rvc %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div class="text-muted-2 small">
+    <strong class="text-navy">{{ result_count }}</strong> vehicle{{ result_count|pluralize }} found
+    {% if date_info.start_date and date_info.end_date %} · available {{ date_info.start_date|date:"d M" }} – {{ date_info.end_date|date:"d M Y" }}{% endif %}
+  </div>
+</div>
+{% if date_info.date_error %}<div class="alert alert-warning small"><i class="bi bi-exclamation-triangle me-1"></i>{{ date_info.date_error }}</div>{% endif %}
+{% if vehicles %}
+<div class="row g-4">
+  {% for vehicle in vehicles %}
+  <div class="col-md-6 col-xxl-4">{% include "partials/vehicle_card.html" with vehicle=vehicle %}</div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card-rvc empty-state">
+  <div class="icon"><i class="bi bi-search"></i></div>
+  <h3>No vehicles match your search</h3>
+  <p class="mb-3">Try different dates, another district or remove some filters. New vehicles are added as providers join.</p>
+  <a href="{% url 'vehicles:list' %}" class="btn btn-outline-navy">Clear filters</a>
+</div>
+{% endif %}
+{% include "partials/pagination.html" %}

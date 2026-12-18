@@ -1,0 +1,41 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Settlements — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <a href="{% url 'dashboard:admin_commissions' %}" class="small"><i class="bi bi-arrow-left me-1"></i>Back to commissions</a>
+    <h1 class="dash-title mt-1 mb-1">Provider settlements</h1>
+    <p class="dash-subtitle mb-0">Settlement records of provider commission payments to the platform.</p>
+  </div>
+</div>
+<form class="card-rvc filter-card mb-4" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label" for="st-status">Status</label><select name="status" id="st-status" class="form-select"><option value="">Any status</option>{% for value, label in statuses %}<option value="{{ value }}" {% if params.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn btn-navy"><i class="bi bi-search me-1"></i>Filter</button></div>
+  </div>
+</form>
+<div class="card-rvc">
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Reference</th><th>Provider</th><th>Period</th><th>Commission</th><th>Received</th><th>Status</th><th class="text-end"></th></tr></thead>
+      <tbody>
+        {% for s in settlements %}
+        <tr>
+          <td><span class="fw-600">{{ s.reference }}</span><div class="small-xs text-muted-2">{{ s.created_at|date:"d M Y" }}</div></td>
+          <td>{{ s.provider.display_name }}</td>
+          <td>{{ s.period_start|date:"d M Y" }} – {{ s.period_end|date:"d M Y" }}</td>
+          <td class="fw-600">{{ s.total_commission|rwf }}<div class="small-xs text-muted-2">{{ s.commission_count }} commission{{ s.commission_count|pluralize }}</div></td>
+          <td>{{ s.amount_received|rwf }}</td>
+          <td><span class="badge-soft badge-soft-{{ s.status|status_tone }}">{{ s.get_status_display }}</span></td>
+          <td class="text-end"><a href="{% url 'dashboard:admin_settlement_detail' s.pk %}" class="btn btn-outline-navy btn-sm">Open</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state py-4"><div class="icon"><i class="bi bi-bank"></i></div><h3>No settlements yet</h3><p class="mb-3">Create a settlement from the Commissions page when a provider pays their commission.</p><a href="{% url 'dashboard:admin_commissions' %}" class="btn btn-navy btn-sm">Go to commissions</a></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/pager.html" with page=page %}
+{% endblock %}

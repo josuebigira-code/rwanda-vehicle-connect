@@ -1,0 +1,62 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}My vehicles — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">My vehicles</h1>
+    <p class="dash-subtitle mb-0">{{ vehicle_usage }} of {{ vehicle_limit|default:"unlimited" }} vehicle slot{{ vehicle_limit|pluralize }} used on your plan.</p>
+  </div>
+  {% if can_add %}
+    <a href="{% url 'dashboard:provider_vehicle_create' %}" class="btn btn-navy btn-sm"><i class="bi bi-plus-lg me-1"></i>Add a vehicle</a>
+  {% else %}
+    <a href="{% url 'dashboard:provider_subscription' %}" class="btn btn-accent btn-sm"><i class="bi bi-award me-1"></i>Upgrade to add more</a>
+  {% endif %}
+</div>
+{% if issues %}
+  <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>{% for i in issues %}{{ i }} {% endfor %}<a href="{% url 'dashboard:provider_verification' %}">Open verification</a></div>
+{% endif %}
+{% if provider.status != 'verified' %}
+  <div class="alert alert-warning"><i class="bi bi-info-circle me-2"></i>You can prepare listings while your account is {{ provider.get_status_display|lower }}. They go live after an administrator verifies your provider account and each vehicle.</div>
+{% endif %}
+
+<div class="card-rvc">
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Vehicle</th><th>Category</th><th>Daily price</th><th>Status</th><th>Photos / docs</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for v in vehicles %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if v.primary_image %}<img src="{{ v.primary_image.image.url }}" alt="" style="width:56px;height:42px;object-fit:cover;border-radius:8px;">{% else %}<span class="feature-icon mb-0" style="width:56px;height:42px;border-radius:8px;font-size:1rem;"><i class="bi bi-car-front"></i></span>{% endif %}
+              <div><a href="{{ v.get_absolute_url }}" class="fw-600 text-navy">{{ v.title }}</a><div class="small-xs text-muted-2">{{ v.registration_number }} · {{ v.location_label }}</div></div>
+            </div>
+          </td>
+          <td>{{ v.category.name }}</td>
+          <td class="fw-600">{{ v.daily_price|rwf }}</td>
+          <td><span class="badge-soft badge-soft-{{ v.status|status_tone }}">{{ v.get_status_display }}</span>{% if v.is_verified %}<div class="verified-badge small-xs mt-1"><i class="bi bi-patch-check-fill"></i>Verified</div>{% endif %}{% if v.rejection_reason and v.status == 'rejected' %}<div class="small-xs text-danger mt-1">{{ v.rejection_reason }}</div>{% endif %}</td>
+          <td class="small">{{ v.images.count }} photo{{ v.images.count|pluralize }}<div class="small-xs text-muted-2">{{ v.documents.count }} document{{ v.documents.count|pluralize }}</div></td>
+          <td class="text-end">
+            <div class="d-flex flex-wrap justify-content-end gap-1">
+              <a href="{% url 'dashboard:provider_vehicle_edit' v.pk %}" class="btn btn-outline-navy btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+              <a href="{% url 'dashboard:provider_vehicle_images' v.pk %}" class="btn btn-outline-navy btn-sm" title="Photos"><i class="bi bi-images"></i></a>
+              <a href="{% url 'dashboard:provider_vehicle_documents' v.pk %}" class="btn btn-outline-navy btn-sm" title="Documents"><i class="bi bi-file-earmark-lock"></i></a>
+              <a href="{% url 'dashboard:provider_vehicle_availability' v.pk %}" class="btn btn-outline-navy btn-sm" title="Unavailable dates"><i class="bi bi-calendar-x"></i></a>
+              {% if v.status != 'archived' %}
+              <form method="post" action="{% url 'dashboard:provider_vehicle_archive' v.pk %}" onsubmit="return confirm('Archive {{ v.title|escapejs }}? It will be hidden from customers.');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm" title="Archive"><i class="bi bi-archive"></i></button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state py-4"><div class="icon"><i class="bi bi-car-front"></i></div><h3>No vehicles yet</h3><p class="mb-3">Add your first vehicle, upload photos and documents, and submit it for review.</p><a href="{% url 'dashboard:provider_vehicle_create' %}" class="btn btn-navy">Add a vehicle</a></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

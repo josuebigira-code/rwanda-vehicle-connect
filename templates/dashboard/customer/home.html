@@ -1,0 +1,109 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}My dashboard — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Hello, {{ user.get_short_name|default:user.email }}</h1>
+    <p class="dash-subtitle mb-0">Here is a summary of your rentals and journeys.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'vehicles:list' %}" class="btn btn-navy btn-sm"><i class="bi bi-car-front me-1"></i>Rent a vehicle</a>
+    <a href="{% url 'shared_transport:search' %}" class="btn btn-accent btn-sm"><i class="bi bi-bus-front me-1"></i>Book a seat</a>
+  </div>
+</div>
+
+{% if user.provider_profile.status != 'verified' and user_is_provider %}
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-car-front"></i>Rental bookings</div><div class="stat-value">{{ total_rentals }}</div><a href="{% url 'dashboard:customer_rentals' %}" class="stat-hint d-inline-block">View all</a></div></div>
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-bus-front"></i>Seat bookings</div><div class="stat-value">{{ total_trips }}</div><a href="{% url 'dashboard:customer_trips' %}" class="stat-hint d-inline-block">View all</a></div></div>
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-credit-card"></i>Total paid online</div><div class="stat-value">{{ total_paid|rwf }}</div><a href="{% url 'dashboard:customer_payments' %}" class="stat-hint d-inline-block">Payment history</a></div></div>
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-heart"></i>Saved vehicles</div><div class="stat-value">{{ saved_count }}</div><a href="{% url 'dashboard:customer_saved' %}" class="stat-hint d-inline-block">Open saved list</a></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-6">
+    <div class="card-rvc h-100">
+      <div class="panel-head"><h2 class="panel-title"><i class="bi bi-car-front me-1"></i>Upcoming rental bookings</h2><a href="{% url 'dashboard:customer_rentals' %}" class="small">All</a></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Vehicle</th><th>Dates</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for b in upcoming_rentals %}
+            <tr>
+              <td><span class="fw-600">{{ b.vehicle.title }}</span><div class="small-xs text-muted-2">{{ b.reference }}</div></td>
+              <td>{{ b.start_date|date:"d M" }} – {{ b.end_date|date:"d M Y" }}</td>
+              <td><span class="badge-soft badge-soft-{{ b.status|status_tone }}">{{ b.get_status_display }}</span></td>
+              <td class="text-end"><a href="{% url 'rentals:detail' b.reference %}" class="btn btn-outline-navy btn-sm">Open</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4"><div class="empty-state py-4"><div class="icon"><i class="bi bi-car-front"></i></div><h3>No upcoming rentals</h3><p class="mb-2">Find a vehicle for your next trip.</p><a href="{% url 'vehicles:list' %}" class="btn btn-navy btn-sm">Browse vehicles</a></div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="card-rvc h-100">
+      <div class="panel-head"><h2 class="panel-title"><i class="bi bi-ticket-perforated me-1"></i>Upcoming journeys</h2><a href="{% url 'dashboard:customer_tickets' %}" class="small">Tickets</a></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Route</th><th>Departure</th><th>Seats</th><th></th></tr></thead>
+          <tbody>
+            {% for b in upcoming_trips %}
+            <tr>
+              <td><span class="fw-600">{{ b.trip.route.origin.name }} → {{ b.trip.route.destination.name }}</span><div class="small-xs text-muted-2">{{ b.reference }}</div></td>
+              <td>{{ b.trip.departure_time|date:"d M Y, H:i" }}</td>
+              <td>{{ b.passenger_count }}</td>
+              <td class="text-end"><a href="{% url 'shared_transport:booking_detail' b.reference %}" class="btn btn-outline-navy btn-sm">Ticket</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4"><div class="empty-state py-4"><div class="icon"><i class="bi bi-bus-front"></i></div><h3>No upcoming journeys</h3><p class="mb-2">Search scheduled departures across Rwanda.</p><a href="{% url 'shared_transport:search' %}" class="btn btn-accent btn-sm">Find a trip</a></div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-xl-7">
+    <div class="card-rvc">
+      <div class="panel-head"><h2 class="panel-title">Recent rental bookings</h2><a href="{% url 'dashboard:customer_rentals' %}" class="small">See all</a></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Reference</th><th>Vehicle</th><th>Total</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for b in recent_bookings %}
+            <tr>
+              <td class="fw-600">{{ b.reference }}</td>
+              <td>{{ b.vehicle.title }}</td>
+              <td>{{ b.total_amount|rwf }}</td>
+              <td><span class="badge-soft badge-soft-{{ b.status|status_tone }}">{{ b.get_status_display }}</span></td>
+              <td class="text-end"><a href="{% url 'rentals:detail' b.reference %}" class="btn btn-outline-navy btn-sm">Open</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted-2 py-4">No bookings yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="card-rvc">
+      <div class="panel-head"><h2 class="panel-title">Quick links</h2></div>
+      <div class="card-pad d-grid gap-2">
+        <a href="{% url 'route_requests:create' %}" class="btn btn-outline-navy text-start"><i class="bi bi-send me-2"></i>Request a route <span class="text-muted-2 small ms-1">({{ open_requests }} open)</span></a>
+        <a href="{% url 'dashboard:customer_reviews' %}" class="btn btn-outline-navy text-start"><i class="bi bi-star me-2"></i>My reviews <span class="text-muted-2 small ms-1">({{ review_count }})</span></a>
+        <a href="{% url 'dashboard:customer_payments' %}" class="btn btn-outline-navy text-start"><i class="bi bi-receipt me-2"></i>Payments and refunds</a>
+        <a href="{% url 'accounts:profile' %}" class="btn btn-outline-navy text-start"><i class="bi bi-person me-2"></i>Profile settings</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+# Rwanda Vehicle Connect
+
+A full-stack marketplace for **vehicle rentals** (Module A) and **shared passenger transport** (Module B) in Rwanda, covering all 30 districts.
+
+Built with **Django 5.2** and **Django REST Framework**, with server-rendered templates (Bootstrap 5, HTMX, Alpine.js, Chart.js). No React or Next.js.
+
+## Features
+
+### Module A: Vehicle rentals
+- Six categories: Cars, SUVs, Minivans, Vans, Buses and more (editable by admins).
+- Instant booking by default. Providers can switch a vehicle to manual approval.
+- No overlapping confirmed bookings: a row lock on the vehicle and an overlap check run in one database transaction.
+- Pricing snapshots on every booking: daily, weekly and monthly rates, plus chauffeur fees.
+- Self-drive or chauffeur-driven arrangements.
+- Refundable deposit, and three payment policies set by the admin: `record_only`, `deposit`, `full_online`.
+
+### Module B: Shared passenger transport
+- Scheduled departures. Trips leave at the published time, never "when full".
+- Trip statuses: scheduled, boarding, departed, arrived, delayed, cancelled.
+- Seat selection on a seat map with held seats during payment.
+- Online payment before confirmation, and a digital ticket with a signed QR payload.
+- Route requests are demand signals, **not** bookings. Verified providers see demand and can publish a trip.
+- Segment fields (`from_stop_order`, `to_stop_order`) prepare for intermediate-stop reservations.
+- Recurring schedules generate trips for the next 7 days.
+- Provider manifest with passenger check-in.
+
+### Payments, commission and subscriptions
+- Gateways: `sandbox` (HMAC-SHA256 signed test gateway, development only), `mtn_momo` and `airtel_money`.
+- A payment is **never** marked paid because of a browser redirect. Only a verified callback (valid signature, or server-to-server status check) changes the status.
+- Callbacks are idempotent: each gateway event is stored once with a unique idempotency key.
+- Amount mismatches fail the payment and release seats.
+- Refunds (full or partial), automatic refund when money arrives after a hold expired.
+- Commission is recorded as **owed** (`accrued`) when a booking is confirmed. Example: 5% of RWF 100,000 = RWF 5,000. It becomes `settled` only when an admin marks a settlement as paid.
+- Subscription plans: Free, Basic, Premium, Business. Free plans activate immediately. Paid plans activate only after payment verification.
+
+### Security and operations
+- Custom user model (`accounts.User`) with e-mail login and roles: customer, provider, driver, admin.
+- Role-based access for customer, provider and admin dashboards.
+- Object-level checks on bookings, payments, manifests and private documents.
+- Private provider and vehicle documents are stored outside public media and served only through permission-checked views.
+- Upload validation: images (JPEG, PNG, WebP, max 5 MB, checked with Pillow) and PDF documents.
+- CSRF protection, password hashing, rate limiting on login, audit log for money and security events.
+- Timezone `Africa/Kigali`, currency RWF.
+
+## Quick start (local, SQLite)
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+
+cp .env.example .env        # optional for local SQLite development
+
+python manage.py migrate
+python manage.py seed_platform     # settings, categories, subscription plans
+python manage.py seed_locations    # 30 districts, sectors, cells, villages, places
+python manage.py create_admin --email admin@example.com --password "ChooseAStrongPass1!" --name "Admin"
+
+python manage.py runserver 127.0.0.1:8000
+```
+
+Open http://127.0.0.1:8000.
+
+Other useful commands:
+
+```bash
+python manage.py seed_all                 # seed_platform + seed_locations
+python manage.py expire_seat_holds        # release expired seat holds (also a Celery beat task)
+python manage.py test                     # run the test suite
+```
+
+## Configuration
+
+All configuration is read from environment variables. See `.env.example` for the full list.
+
+| Variable | Purpose |
+| --- | --- |
+| `DJANGO_SECRET_KEY` | Secret key. Set a long random value in production. |
+| `DJANGO_DEBUG` | `True` for local development. Must be `False` in production. |
+| `DJANGO_ALLOWED_HOSTS` | Comma-separated host names. |
+| `DATABASE_URL` | Empty for SQLite. Use `postgres://user:pass@host:5432/db` in production. |
+| `REDIS_URL`, `CELERY_TASK_ALWAYS_EAGER` | Celery broker for background tasks. Leave empty to run tasks inline. |
+| `PAYMENT_GATEWAY` | `sandbox`, `mtn_momo` or `airtel_money`. The sandbox gateway is disabled when `DJANGO_DEBUG=False`. |
+| `MTN_MOMO_*` | MTN Mobile Money API credentials. |
+| `AIRTEL_MONEY_*` | Airtel Money API credentials. |
+| `SITE_BASE_URL` | Public base URL used in e-mails and callbacks. |
+
+### Pending external integrations
+- **MTN MoMo and Airtel Money**: adapters exist and use the real API endpoints, but they have not been tested against live credentials. Set the credentials in `.env` and test in each provider's sandbox before production.
+- **SMS / e-mail delivery**: notifications are stored in the database. E-mail uses the console backend in development. Configure `DJANGO_EMAIL_BACKEND` for real e-mail.
+
+## Project structure
+
+```
+config/                 Settings, URLs, Celery
+apps/
+  accounts/             Custom user, registration, profile, auth
+  core/                 Settings, audit log, private storage, validators, shared template tags
+  locations/            Districts, sectors, cells, villages, places (NISR seed data)
+  providers/            Provider profiles, verification, credentials, drivers
+  vehicles/             Vehicle listings, images, documents, availability, categories
+  rentals/              Rental pricing, booking, approval, cancellation
+  shared_transport/     Routes, trips, seats, holds, bookings, tickets, manifests
+  route_requests/       Passenger route requests and provider interest (demand board)
+  payments/             Payments, gateways, refunds, commissions, settlements
+  subscriptions/        Subscription plans and provider subscriptions
+  messaging/            Customer <-> provider conversations
+  notifications/        In-app notifications and preferences
+  reviews/              Reviews and rating aggregates
+  dashboard/            Customer, provider and admin dashboards
+  organizations/        Organisation records for larger providers
+templates/              Django templates (public pages + dashboards)
+static/                 CSS and JavaScript
+docs/                   Project documentation
+```
+
+## Testing
+
+The suite covers registration, rental pricing and booking rules, seat holds and payment confirmation, gateway callback signature checks and idempotency, refunds, commissions and settlements, and renders every public, customer, provider and admin page.
+
+```bash
+python manage.py test
+```
+
+## License
+
+Source location data comes from the NISR administrative dataset (see `apps/locations/data/`).

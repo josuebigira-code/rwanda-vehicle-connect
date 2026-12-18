@@ -1,0 +1,24 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Edit setting {{ setting.key }} — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <a href="{% url 'dashboard:admin_settings' %}" class="small"><i class="bi bi-arrow-left me-1"></i>Back to settings</a>
+    <h1 class="dash-title mt-1 mb-1">{{ setting.label }}</h1>
+    <p class="dash-subtitle mb-0"><code>{{ setting.key }}</code> · {{ setting.get_value_type_display }}</p>
+  </div>
+</div>
+<div class="card-rvc card-pad-lg" style="max-width: 720px;">
+  {% if setting.description %}<div class="alert alert-light border small">{{ setting.description }}</div>{% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}{% include "partials/field.html" with field=field %}{% endfor %}
+    <div class="alert alert-warning small"><i class="bi bi-exclamation-triangle me-1"></i>Check the value carefully. Money and booking rules read this setting immediately. The value must match the declared type.</div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-navy">Save setting</button>
+      <a href="{% url 'dashboard:admin_settings' %}" class="btn btn-outline-navy">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

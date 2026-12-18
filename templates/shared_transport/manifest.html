@@ -1,0 +1,109 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Trip manifest — {{ trip.route.name }}{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <a href="{% url 'dashboard:provider_trips' %}" class="small"><i class="bi bi-arrow-left me-1"></i>Back to trips</a>
+    <h1 class="dash-title mt-1 mb-1">{{ trip.route.origin.name }} → {{ trip.route.destination.name }}</h1>
+    <div class="dash-subtitle">{{ trip.departure_time|date:"l, d F Y · H:i" }} · <span class="badge-soft badge-soft-{{ trip.status|status_tone }}">{{ trip.get_status_display }}</span></div>
+  </div>
+  {% if not is_admin_view %}
+  <a href="{% url 'dashboard:provider_trip_edit' trip.pk %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-pencil me-1"></i>Edit trip</a>
+  {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label">Total seats</div><div class="stat-value">{{ trip.total_seats }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label">Seats taken</div><div class="stat-value">{{ trip.seats_taken }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label">Seats remaining</div><div class="stat-value">{{ trip.seats_remaining }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label">Passengers checked in</div><div class="stat-value">{{ checked_in_count }} <span class="fs-6 text-muted-2 fw-500">/ {{ bookings|length }}</span></div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="card-rvc">
+      <div class="panel-head"><h2 class="panel-title"><i class="bi bi-people me-1"></i>Passenger manifest</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Reference</th><th>Passenger</th><th>Seats</th><th>Amount</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for b in bookings %}
+            <tr>
+              <td><span class="fw-600">{{ b.reference }}</span><div class="small-xs text-muted-2">{{ b.created_at|date:"d M H:i" }}</div></td>
+              <td>{{ b.customer.full_name }}<div class="small-xs text-muted-2">{{ b.contact_phone|default:b.customer.email }}</div></td>
+              <td>{% for r in b.seat_reservations.all %}{% if r.status == 'booked' or r.status == 'held' %}<span class="ticket-seat me-1" style="min-width:32px;height:32px;font-size:.8rem;">{{ r.seat_number }}</span>{% endif %}{% endfor %}</td>
+              <td>{{ b.total_fare|rwf }}</td>
+              <td><span class="badge-soft badge-soft-{{ b.status|status_tone }}">{{ b.get_status_display }}</span></td>
+              <td class="text-end">
+                {% if b.status == 'confirmed' %}
+                  {% if b.ticket %}
+                    {% if b.ticket.checked_in_at %}
+                      <span class="verified-badge"><i class="bi bi-check-circle-fill"></i>Checked in {{ b.ticket.checked_in_at|date:"H:i" }}</span>
+                    {% else %}
+                      <form method="post" action="{% url 'shared_transport:provider_ticket_check_in' b.ticket.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-accent btn-sm"><i class="bi bi-check2 me-1"></i>Check in {{ b.ticket.ticket_number }}</button>
+                      </form>
+                    {% endif %}
+                  {% endif %}
+                {% elif b.status == 'pending_payment' %}
+                  <span class="small text-muted-2">Awaiting payment until {{ b.payment_deadline|date:"H:i" }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6"><div class="empty-state py-4"><div class="icon"><i class="bi bi-people"></i></div><h3>No reservations yet</h3><p class="mb-0">Confirmed and pending seat reservations appear here.</p></div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card-rvc mb-4">
+      <div class="panel-head"><h2 class="panel-title"><i class="bi bi-activity me-1"></i>Update trip status</h2></div>
+      <div class="card-pad">
+        {% if allowed_transitions %}
+        <form method="post" action="{% url 'shared_transport:provider_trip_status' trip.pk %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="status-select">New status</label>
+            <select name="status" id="status-select" class="form-select" required>
+              <option value="">Choose status</option>
+              {% for value, label in status_form.fields.status.choices %}{% if value in allowed_transitions %}<option value="{{ value }}">{{ label }}</option>{% endif %}{% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="delay-minutes">Delay in minutes (for delayed)</label>
+            <input type="number" name="delay_minutes" id="delay-minutes" class="form-control" min="0" max="600">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="status-note">Note for passengers</label>
+            <textarea name="note" id="status-note" class="form-control" rows="2" placeholder="Required to cancel. Shown in notifications."></textarea>
+          </div>
+          <button type="submit" class="btn btn-navy w-100">Update status</button>
+        </form>
+        <p class="small text-muted-2 mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>Cancelling a trip automatically cancels every active booking with a full refund and notifies all passengers. Delays notify confirmed passengers.</p>
+        {% else %}
+        <p class="small text-muted-2 mb-0">This trip is {{ trip.get_status_display|lower }}. No further status changes are possible.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card-rvc">
+      <div class="panel-head"><h2 class="panel-title"><i class="bi bi-ticket-perforated me-1"></i>Seat overview</h2></div>
+      <div class="card-pad">
+        <div class="d-flex flex-wrap gap-2">
+          {% for seat in seats %}<span class="seat {{ seat.status }}" style="width:38px;height:38px;font-size:.78rem;cursor:default;">{{ seat.display_label }}</span>{% endfor %}
+        </div>
+        <div class="seat-legend mt-3">
+          <span><span class="dot" style="background:var(--green-600);border-color:var(--green-600);"></span>Booked</span>
+          <span><span class="dot" style="background:var(--amber-bg);border-color:#fcd34d;"></span>Held</span>
+          <span><span class="dot" style="background:#fff;"></span>Available</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

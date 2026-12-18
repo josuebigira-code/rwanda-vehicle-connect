@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Provider directory — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="bg-navy text-white py-4">
+  <div class="container">
+    <span class="eyebrow eyebrow-light"><i class="bi bi-patch-check"></i> Provider directory</span>
+    <h1 class="text-white h2 mt-2 mb-1">Verified vehicle and transport providers</h1>
+    <p class="mb-0" style="color:#cfdcec;">Every provider listed here completed our document review.</p>
+  </div>
+</section>
+<section class="py-4">
+  <div class="container">
+    <form class="card-rvc filter-card mb-4" method="get">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-5"><label class="form-label" for="q">Search</label><input type="search" id="q" name="q" value="{{ filters.q }}" class="form-control" placeholder="Business or provider name"></div>
+        <div class="col-md-3"><label class="form-label" for="category">Provider type</label><select name="category" id="category" class="form-select"><option value="">All types</option>{% for value, label in categories %}<option value="{{ value }}" {% if filters.category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="col-md-2"><label class="form-label" for="district">District</label><select name="district" id="district" class="form-select"><option value="">All</option>{% for d in districts %}<option value="{{ d.pk }}" {% if filters.district == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+        <div class="col-md-2 d-grid"><button class="btn btn-navy" type="submit"><i class="bi bi-search me-1"></i>Search</button></div>
+      </div>
+    </form>
+    {% if providers %}
+      <div class="row g-4">
+        {% for provider in providers %}
+          <div class="col-md-6 col-lg-4">{% include "partials/provider_card.html" with provider=provider %}</div>
+        {% endfor %}
+      </div>
+      {% include "partials/pagination.html" %}
+    {% else %}
+      <div class="card-rvc empty-state">
+        <div class="icon"><i class="bi bi-patch-check"></i></div>
+        <h3>No verified providers match your search</h3>
+        <p class="mb-3">Providers appear here only after our review team approves their documents.</p>
+        <a href="{% url 'providers:directory' %}" class="btn btn-outline-navy">Clear filters</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

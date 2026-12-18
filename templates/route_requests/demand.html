@@ -1,0 +1,46 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Route demand — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Route demand</h1>
+    <p class="dash-subtitle mb-0">Open route requests from passengers. Requests are not bookings; publish a scheduled trip so passengers can book and pay.</p>
+  </div>
+  <a href="{% url 'dashboard:provider_trip_create' %}" class="btn btn-accent btn-sm"><i class="bi bi-plus-lg me-1"></i>Publish a trip</a>
+</div>
+
+<form class="card-rvc filter-card mb-4" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-5"><label class="form-label" for="d-origin">From</label><select class="form-select" name="origin" id="d-origin"><option value="">Any origin</option>{% for p in places %}<option value="{{ p.pk }}" {% if params.origin == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.full_name }}</option>{% endfor %}</select></div>
+    <div class="col-md-5"><label class="form-label" for="d-destination">To</label><select class="form-select" name="destination" id="d-destination"><option value="">Any destination</option>{% for p in places %}<option value="{{ p.pk }}" {% if params.destination == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.full_name }}</option>{% endfor %}</select></div>
+    <div class="col-md-2 d-grid"><button class="btn btn-navy" type="submit"><i class="bi bi-funnel me-1"></i>Filter</button></div>
+  </div>
+</form>
+
+<div class="card-rvc">
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Route</th><th>Travel date</th><th>Time</th><th>Passengers</th><th>Posted</th><th class="text-end">Action</th></tr></thead>
+      <tbody>
+        {% for r in requests %}
+        <tr>
+          <td><span class="fw-600">{{ r.origin.name }} → {{ r.destination.name }}</span><div class="small-xs text-muted-2">{{ r.origin.district.name }} → {{ r.destination.district.name }}</div></td>
+          <td>{{ r.travel_date|date:"D, d M Y" }}</td>
+          <td>{{ r.preferred_time|default:"Any" }}</td>
+          <td>{{ r.passengers }}</td>
+          <td>{{ r.created_at|date:"d M" }}</td>
+          <td class="text-end">
+            <a href="{% url 'route_requests:detail' r.pk %}" class="btn btn-outline-navy btn-sm">{% if r.pk in interested_ids %}View{% else %}View &amp; respond{% endif %}</a>
+            {% if r.pk in interested_ids %}<span class="verified-badge ms-1"><i class="bi bi-check-circle-fill"></i>Interested</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state py-4"><div class="icon"><i class="bi bi-signpost-split"></i></div><h3>No open route requests</h3><p class="mb-0">When passengers post requests for future dates they appear here.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

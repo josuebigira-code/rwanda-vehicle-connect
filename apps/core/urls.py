@@ -1,0 +1,16 @@
+from django.urls import path
+
+from . import views
+
+app_name = "core"
+
+urlpatterns = [
+    path("", views.HomeView.as_view(), name="home"),
+    path("how-it-works/", views.HowItWorksView.as_view(), name="how_it_works"),
+    path("about/", views.AboutView.as_view(), name="about"),
+    path("contact/", views.ContactView.as_view(), name="contact"),
+    path("help/", views.HelpCenterView.as_view(), name="help_center"),
+    path("terms/", views.TermsView.as_view(), name="terms"),
+    path("privacy/", views.PrivacyView.as_view(), name="privacy"),
+    path("healthz/", views.health, name="health"),
+]

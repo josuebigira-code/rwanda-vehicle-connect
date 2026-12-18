@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% load rvc %}
+{% block title %}Seat booking {{ booking.reference }} — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="py-4">
+  <div class="container" style="max-width: 1060px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h1 class="h3 mb-1">Seat booking {{ booking.reference }}</h1>
+        <div class="text-muted-2">Booked on {{ booking.created_at|date:"d M Y, H:i" }}</div>
+      </div>
+      <span class="badge-soft badge-soft-{{ booking.status|status_tone }} fs-6">{{ booking.get_status_display }}</span>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        {% if ticket and booking.status == 'confirmed' %}
+        <div class="ticket mb-4">
+          <div class="ticket-head d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <div class="small text-uppercase" style="letter-spacing:.1em;color:#9ff0bd;">Digital ticket</div>
+              <h3 class="h4 mt-1">{{ trip.route.origin.name }} → {{ trip.route.destination.name }}</h3>
+              <div class="small" style="color:#cfdcec;">{{ trip.provider.display_name }}</div>
+            </div>
+            <i class="bi bi-ticket-perforated fs-2" style="color:#9ff0bd;"></i>
+          </div>
+          <div class="ticket-body">
+            <div class="row g-3">
+              <div class="col-6 col-md-3"><div class="small text-muted-2">Date</div><div class="fw-700">{{ trip.departure_time|date:"D, d M Y" }}</div></div>
+              <div class="col-6 col-md-3"><div class="small text-muted-2">Departure</div><div class="fw-700">{{ trip.departure_time|date:"H:i" }}</div></div>
+              <div class="col-6 col-md-3"><div class="small text-muted-2">Boarding</div><div class="fw-700">{{ trip.pickup_location|default:trip.route.origin.name }}</div></div>
+              <div class="col-6 col-md-3"><div class="small text-muted-2">Passengers</div><div class="fw-700">{{ booking.passenger_count }}</div></div>
+            </div>
+            <div class="ticket-divider"></div>
+            <div class="row g-3 align-items-center">
+              <div class="col-md-5">
+                <div class="small text-muted-2">Ticket number</div>
+                <div class="ticket-code">{{ ticket.ticket_number }}</div>
+              </div>
+              <div class="col-md-7">
+                <div class="small text-muted-2 mb-1">Seat{{ booking.passenger_count|pluralize }}</div>
+                <div class="d-flex flex-wrap gap-2">{% for r in reservations %}<span class="ticket-seat">{{ r.seat_number }}</span>{% endfor %}</div>
+              </div>
+            </div>
+            {% if ticket.checked_in_at %}
+              <div class="alert alert-success small mt-3 mb-0"><i class="bi bi-check-circle-fill me-1"></i>Checked in at {{ ticket.checked_in_at|date:"H:i" }} on {{ ticket.checked_in_at|date:"d M Y" }}.</div>
+            {% else %}
+              <div class="small text-muted-2 mt-3"><i class="bi bi-info-circle me-1"></i>Show this ticket number at boarding. The provider checks you in from the passenger manifest.</div>
+            {% endif %}
+          </div>
+        </div>
+        {% elif booking.status == 'pending_payment' %}
+          <div class="alert alert-warning">
+            <i class="bi bi-hourglass-split me-2"></i><strong>Awaiting payment.</strong>
+            {% if booking.payment_deadline %}Your seats are held until {{ booking.payment_deadline|date:"H:i:s" }} ({{ booking.payment_deadline|date:"d M Y" }}).{% endif %}
+            {% for p in payments %}{% if p.status == 'pending' or p.status == 'processing' %}<a class="btn btn-accent btn-sm ms-2" href="{% url 'payments:checkout' p.reference %}">Continue payment</a>{% endif %}{% endfor %}
+          </div>
+        {% elif booking.status == 'cancelled' %}
+          <div class="alert alert-danger"><i class="bi bi-x-octagon me-2"></i>This booking was cancelled{% if booking.cancelled_at %} on {{ booking.cancelled_at|date:"d M Y, H:i" }}{% endif %}.</div>
+        {% elif booking.status == 'expired' %}
+          <div class="alert alert-secondary"><i class="bi bi-clock me-2"></i>This booking expired because the online payment was not completed in time.</div>
+        {% endif %}
+
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h6 mb-3">Trip details</h2>
+          <div class="row g-3 small">
+            <div class="col-md-6"><div class="text-muted-2">Route</div><div class="fw-600">{{ trip.route.origin.name }} → {{ trip.route.destination.name }}</div></div>
+            <div class="col-md-6"><div class="text-muted-2">Departure</div><div class="fw-600">{{ trip.departure_time|date:"l, d F Y · H:i" }}</div></div>
+            <div class="col-md-6"><div class="text-muted-2">Expected arrival</div><div class="fw-600">{% if trip.effective_arrival_time %}{{ trip.effective_arrival_time|date:"H:i" }}{% else %}—{% endif %}</div></div>
+            <div class="col-md-6"><div class="text-muted-2">Trip status</div><div><span class="badge-soft badge-soft-{{ trip.status|status_tone }}">{{ trip.get_status_display }}</span></div></div>
+            <div class="col-md-6"><div class="text-muted-2">Provider</div><div class="fw-600">{{ trip.provider.display_name }}</div></div>
+            <div class="col-md-6"><div class="text-muted-2">Total fare</div><div class="fw-700">{{ booking.total_fare|rwf }}</div></div>
+          </div>
+          {% if trip.status == 'delayed' %}<div class="alert alert-warning small mt-3 mb-0"><i class="bi bi-clock-history me-1"></i>Trip delayed{% if trip.delay_minutes %} by about {{ trip.delay_minutes }} minutes{% endif %}. {{ trip.status_note }}</div>{% endif %}
+          {% if trip.status == 'cancelled' %}<div class="alert alert-danger small mt-3 mb-0"><i class="bi bi-x-octagon me-1"></i>Trip cancelled: {{ trip.cancellation_reason }}</div>{% endif %}
+        </div>
+
+        {% if can_review %}
+        <div class="card-rvc card-pad-lg mb-4" id="review">
+          <h2 class="h5 mb-2">Rate your trip</h2>
+          <form method="post" action="{% url 'reviews:passenger' booking.reference %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Your rating</label>
+              <div class="d-flex flex-wrap gap-3">
+                <div class="form-check"><input class="form-check-input" type="radio" name="rating" value="5" id="r5" required><label class="form-check-label" for="r5">5 · Excellent</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="rating" value="4" id="r4"><label class="form-check-label" for="r4">4 · Good</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="rating" value="3" id="r3"><label class="form-check-label" for="r3">3 · Okay</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="rating" value="2" id="r2"><label class="form-check-label" for="r2">2 · Poor</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="rating" value="1" id="r1"><label class="form-check-label" for="r1">1 · Very bad</label></div>
+              </div>
+            </div>
+            <div class="mb-3"><label class="form-label" for="review-title">Title (optional)</label><input class="form-control" id="review-title" name="title" maxlength="150"></div>
+            <div class="mb-3"><label class="form-label" for="review-comment">Comment (optional)</label><textarea class="form-control" id="review-comment" name="comment" rows="3"></textarea></div>
+            <button type="submit" class="btn btn-navy">Publish review</button>
+          </form>
+        </div>
+        {% endif %}
+
+        {% if review %}
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h6 mb-2">Your review</h2>
+          <div class="stars">{% for i in "12345" %}<i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star off{% endif %}"></i>{% endfor %}</div>
+          {% if review.title %}<div class="fw-600 mt-1">{{ review.title }}</div>{% endif %}
+          {% if review.comment %}<p class="small text-muted-2 mb-0">{{ review.comment }}</p>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h6 mb-3">Payment history</h2>
+          {% for p in payments %}
+            <div class="d-flex justify-content-between align-items-start gap-2 border-bottom pb-2 mb-2">
+              <div>
+                <div class="fw-600 small">{{ p.reference }} <span class="text-muted-2 fw-400">· {{ p.get_method_display }}</span></div>
+                <div class="small-xs text-muted-2">{{ p.created_at|date:"d M Y, H:i" }} · {{ p.get_purpose_display }}</div>
+                {% for r in p.refunds.all %}<div class="small-xs text-success">Refund {{ r.amount|rwf }}: {{ r.get_status_display }}</div>{% endfor %}
+              </div>
+              <div class="text-end">
+                <div class="fw-700 small">{{ p.amount|rwf }}</div>
+                <span class="badge-soft badge-soft-{{ p.status|status_tone }}">{{ p.get_status_display }}</span>
+              </div>
+            </div>
+          {% empty %}
+            <p class="small text-muted-2 mb-0">No payment records yet.</p>
+          {% endfor %}
+        </div>
+
+        {% if can_cancel %}
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h6 mb-2">Cancel this booking</h2>
+          <p class="small text-muted-2">Refunds depend on the time left before departure. The <a href="{% url 'core:help_center' %}#cancellation">cancellation policy</a> explains the rules.</p>
+          <form method="post" action="{% url 'shared_transport:booking_cancel' booking.reference %}" onsubmit="return confirm('Cancel booking {{ booking.reference }}?');">
+            {% csrf_token %}
+            <label class="form-label" for="cancel-reason">Reason (optional)</label>
+            <textarea class="form-control mb-2" id="cancel-reason" name="reason" rows="2"></textarea>
+            <button type="submit" class="btn btn-outline-danger w-100">Cancel booking</button>
+          </form>
+        </div>
+        {% endif %}
+
+        <div class="card-rvc card-pad-lg">
+          <h2 class="h6 mb-2">Need help?</h2>
+          {% if user.pk != trip.provider.user_id %}
+            <a href="{% url 'messaging:start' %}?provider={{ trip.provider.slug }}&passenger={{ booking.reference }}" class="btn btn-outline-navy w-100 mb-2"><i class="bi bi-chat-dots me-1"></i>Message provider</a>
+          {% endif %}
+          <a href="{% url 'dashboard:customer_trips' %}" class="btn btn-outline-navy w-100 mb-2">All my seat bookings</a>
+          <a href="{% url 'core:contact' %}" class="btn btn-outline-navy w-100">Contact support</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

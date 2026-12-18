@@ -1,0 +1,54 @@
+{% load rvc %}
+<div class="card-rvc card-rvc-lift vehicle-card">
+  <div class="vehicle-media">
+    {% if vehicle.primary_image %}
+      <img src="{{ vehicle.primary_image.image.url }}" alt="{{ vehicle.primary_image.alt_text|default:vehicle.title }}" loading="lazy">
+    {% else %}
+      <div class="placeholder-icon"><i class="bi bi-car-front"></i></div>
+    {% endif %}
+    <div class="vehicle-chip">
+      <span class="badge-soft">{{ vehicle.category.name }}</span>
+      {% if not vehicle.instant_booking %}<span class="badge-soft badge-soft-warning">Provider approval</span>{% endif %}
+    </div>
+    {% if user.is_authenticated %}
+      <div class="vehicle-fav">
+        {% if saved_ids and vehicle.pk in saved_ids %}
+          {% include "vehicles/partials/save_button.html" with is_saved=True %}
+        {% else %}
+          {% include "vehicles/partials/save_button.html" with is_saved=False %}
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+  <div class="vehicle-body">
+    <div>
+      <h3 class="vehicle-title"><a href="{{ vehicle.get_absolute_url }}" class="text-navy stretched-link-link">{{ vehicle.title }}</a></h3>
+      <div class="vehicle-meta mt-1">
+        <span><i class="bi bi-geo-alt me-1"></i>{{ vehicle.location_label }}</span>
+        {% if vehicle.rating_average %}
+          <span><i class="bi bi-star-fill text-warning me-1"></i>{{ vehicle.rating_average }} ({{ vehicle.rating_count }})</span>
+        {% else %}
+          <span><i class="bi bi-star me-1"></i>New</span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="vehicle-specs">
+      <span class="spec-pill"><i class="bi bi-people"></i>{{ vehicle.seats }} seats</span>
+      <span class="spec-pill"><i class="bi bi-gear"></i>{{ vehicle.get_transmission_display }}</span>
+      {% if vehicle.supports_self_drive %}<span class="spec-pill"><i class="bi bi-key"></i>Self-drive</span>{% endif %}
+      {% if vehicle.supports_chauffeur %}<span class="spec-pill"><i class="bi bi-person-badge"></i>Chauffeur</span>{% endif %}
+    </div>
+    {% if vehicle.provider.business_name %}
+      <div class="small-xs text-muted-2">
+        <i class="bi bi-patch-check-fill text-success me-1"></i>{{ vehicle.provider.display_name }}
+      </div>
+    {% endif %}
+    <div class="vehicle-price-row">
+      <div>
+        <span class="price-main">{{ vehicle.daily_price|rwf }}</span>
+        <span class="price-period">/ day</span>
+      </div>
+      <a href="{{ vehicle.get_absolute_url }}" class="btn btn-outline-navy btn-sm">View details</a>
+    </div>
+  </div>
+</div>

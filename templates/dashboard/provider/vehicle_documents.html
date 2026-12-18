@@ -1,0 +1,56 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Documents for {{ vehicle.title }} — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <a href="{% url 'dashboard:provider_vehicles' %}" class="small"><i class="bi bi-arrow-left me-1"></i>Back to my vehicles</a>
+    <h1 class="dash-title mt-1 mb-1">Documents: {{ vehicle.title }}</h1>
+    <p class="dash-subtitle mb-0">Vehicle registration, insurance, inspection and other papers. These files are private: only you and platform reviewers can open them.</p>
+  </div>
+  <a href="{% url 'dashboard:provider_vehicle_edit' vehicle.pk %}" class="btn btn-outline-navy btn-sm">Edit details</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card-rvc">
+      <div class="panel-head"><h2 class="panel-title">Uploaded documents</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Document</th><th>Type</th><th>Review status</th><th>Expiry</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for doc in documents %}
+            <tr>
+              <td><span class="fw-600">{{ doc.title }}</span>{% if doc.document_number %}<div class="small-xs text-muted-2">{{ doc.document_number }}</div>{% endif %}</td>
+              <td>{{ doc.get_doc_type_display }}</td>
+              <td><span class="badge-soft badge-soft-{{ doc.status|status_tone }}">{{ doc.get_status_display }}</span>{% if doc.review_notes %}<div class="small-xs text-muted-2">{{ doc.review_notes }}</div>{% endif %}</td>
+              <td>{{ doc.expiry_date|date:"d M Y"|default:"—" }}</td>
+              <td class="text-end">
+                <a href="{% url 'dashboard:provider_vehicle_document_file' doc.pk %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-download me-1"></i>Open</a>
+                {% if doc.status != 'verified' %}
+                <form method="post" action="{% url 'dashboard:provider_document_delete' vehicle.pk doc.pk %}" class="d-inline" onsubmit="return confirm('Remove {{ doc.title|escapejs }}?');">{% csrf_token %}<button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button></form>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5"><div class="empty-state py-4"><div class="icon"><i class="bi bi-file-earmark-lock"></i></div><h3>No documents uploaded</h3><p class="mb-0">Upload the vehicle registration and insurance certificate for approval.</p></div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card-rvc card-pad-lg">
+      <h2 class="h6 mb-3">Upload a document</h2>
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}{% include "partials/field.html" with field=field %}{% endfor %}
+        <button type="submit" class="btn btn-navy w-100">Upload document</button>
+      </form>
+      <p class="small text-muted-2 mt-3 mb-0"><i class="bi bi-lock me-1"></i>PDF, JPEG or PNG. Maximum 10 MB. Stored outside the public media folder.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Provider dashboard — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Provider dashboard</h1>
+    <p class="dash-subtitle mb-0">{{ provider.display_name }} · <span class="badge-soft badge-soft-{{ provider.status|status_tone }}">{{ provider.get_status_display }}</span></p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'dashboard:provider_vehicle_create' %}" class="btn btn-navy btn-sm"><i class="bi bi-plus-lg me-1"></i>Add vehicle</a>
+    <a href="{% url 'dashboard:provider_trip_create' %}" class="btn btn-accent btn-sm"><i class="bi bi-plus-lg me-1"></i>Publish trip</a>
+  </div>
+</div>
+
+{% if provider.status != 'verified' %}
+  <div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i><strong>Your provider account is {{ provider.get_status_display|lower }}.</strong>
+    {% if provider.status == 'rejected' %}Reason: {{ provider.rejection_reason }}. Update your documents and resubmit.{% elif provider.status == 'suspended' %}Reason: {{ provider.suspended_reason }}. Contact support for a review.{% else %}You cannot publish vehicles or trips until an administrator verifies your account.{% endif %}
+    <a href="{% url 'dashboard:provider_verification' %}" class="btn btn-outline-navy btn-sm ms-2">Open verification</a>
+  </div>
+{% endif %}
+{% if issues %}
+  <div class="alert alert-warning">
+    <i class="bi bi-clipboard2-x me-2"></i><strong>Compliance items need your attention:</strong>
+    <ul class="mb-1 mt-1 small">{% for issue in issues %}<li>{{ issue }}</li>{% endfor %}</ul>
+    <a href="{% url 'dashboard:provider_verification' %}" class="btn btn-outline-navy btn-sm">Fix in verification</a>
+  </div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-car-front"></i>Vehicles</div><div class="stat-value">{{ active_listings }}</div><div class="stat-hint">{{ vehicle_count }} total · {{ pending_listings }} pending review</div><span class="stat-icon"><i class="bi bi-car-front"></i></span></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-bus-front"></i>Trips</div><div class="stat-value">{{ trip_count }}</div><div class="stat-hint">{{ reservation_count }} seat booking{{ reservation_count|pluralize }}</div><span class="stat-icon green"><i class="bi bi-bus-front"></i></span></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-cash-stack"></i>Booking revenue</div><div class="stat-value">{{ total_revenue|rwf }}</div><div class="stat-hint">Rentals {{ revenue_rentals|rwf }}</div><span class="stat-icon green"><i class="bi bi-cash-stack"></i></span></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-percent"></i>Commission owed</div><div class="stat-value">{{ commission_owed|rwf }}</div><div class="stat-hint">Settled: {{ commission_settled|rwf }}</div><span class="stat-icon amber"><i class="bi bi-percent"></i></span></div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-xl-8">
+    <div class="card-rvc h-100">
+      <div class="panel-head"><h2 class="panel-title"><i class="bi bi-graph-up-arrow me-1"></i>Booking value, last 6 months (RWF)</h2></div>
+      <div class="card-pad"><div class="chart-box"><canvas id="revenueChart" aria-label="Booking value by month" role="img"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card-rvc h-100">
+      <div class="panel-head"><h2 class="panel-title"><i class="bi bi-pie-chart me-1"></i>Rental booking statuses</h2></div>
+      <div class="card-pad"><div class="chart-box-sm"><canvas id="statusChart" aria-label="Rental booking statuses" role="img"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-6">
+    <div class="card-rvc h-100">
+      <div class="panel-head"><h2 class="panel-title">Upcoming trips</h2><a href="{% url 'dashboard:provider_trips' %}" class="small">All trips</a></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Route</th><th>Departure</th><th>Seats left</th><th></th></tr></thead>
+          <tbody>
+            {% for t in upcoming_trips %}
+            <tr>
+              <td class="fw-600">{{ t.route.origin.name }} → {{ t.route.destination.name }}</td>
+              <td>{{ t.departure_time|date:"d M, H:i" }}</td>
+              <td>{{ t.seats_remaining }} / {{ t.total_seats }}</td>
+              <td class="text-end"><a href="{% url 'shared_transport:provider_manifest' t.pk %}" class="btn btn-outline-navy btn-sm">Manifest</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted-2 py-4">No upcoming trips. <a href="{% url 'dashboard:provider_trip_create' %}">Publish one</a>.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="card-rvc h-100">
+      <div class="panel-head"><h2 class="panel-title">Recent rental bookings</h2><a href="{% url 'dashboard:provider_bookings' %}" class="small">All bookings</a></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Reference</th><th>Customer</th><th>Total</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for b in recent_bookings %}
+            <tr>
+              <td class="fw-600">{{ b.reference }}</td>
+              <td>{{ b.customer.get_short_name }}</td>
+              <td>{{ b.total_amount|rwf }}</td>
+              <td><span class="badge-soft badge-soft-{{ b.status|status_tone }}">{{ b.get_status_display }}</span></td>
+              <td class="text-end"><a href="{% url 'rentals:detail' b.reference %}" class="btn btn-outline-navy btn-sm">Open</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted-2 py-4">No rental bookings yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-xl-6">
+    <div class="card-rvc h-100">
+      <div class="panel-head"><h2 class="panel-title">Recent seat reservations</h2><a href="{% url 'dashboard:provider_reservations' %}" class="small">All reservations</a></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Reference</th><th>Passenger</th><th>Route</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for r in recent_reservations %}
+            <tr>
+              <td class="fw-600">{{ r.reference }}</td>
+              <td>{{ r.customer.get_short_name }}</td>
+              <td>{{ r.trip.route.origin.name }} → {{ r.trip.route.destination.name }}</td>
+              <td><span class="badge-soft badge-soft-{{ r.status|status_tone }}">{{ r.get_status_display }}</span></td>
+              <td class="text-end"><a href="{% url 'shared_transport:booking_detail' r.reference %}" class="btn btn-outline-navy btn-sm">Open</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted-2 py-4">No seat reservations yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="card-rvc h-100">
+      <div class="panel-head"><h2 class="panel-title">Recent reviews</h2><a href="{% url 'dashboard:provider_reviews' %}" class="small">All reviews</a></div>
+      <div class="card-pad">
+        {% for review in recent_reviews %}
+          <div class="border-bottom pb-2 mb-2">
+            <div class="d-flex justify-content-between"><span class="fw-600 small">{{ review.author.get_short_name }}</span><span class="stars small">{% for i in "12345" %}<i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star off{% endif %}"></i>{% endfor %}</span></div>
+            {% if review.comment %}<p class="small text-muted-2 mb-0">{{ review.comment|truncatechars:160 }}</p>{% endif %}
+          </div>
+        {% empty %}
+          <div class="empty-state py-4"><div class="icon"><i class="bi bi-star"></i></div><h3>No reviews yet</h3><p class="mb-0">Reviews from completed bookings appear here.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if subscription and subscription.plan %}
+<div class="card-rvc card-pad mt-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div><span class="small text-muted-2">Current plan:</span> <strong>{{ subscription.plan.name }}</strong>{% if subscription.end_date %} <span class="small text-muted-2">· renews by {{ subscription.end_date|date:"d M Y" }}</span>{% endif %}</div>
+  <a href="{% url 'dashboard:provider_subscription' %}" class="btn btn-outline-navy btn-sm">Manage subscription</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{{ chart_data|json_script:"provider-chart-data" }}
+<script>
+(function () {
+  var data = JSON.parse(document.getElementById("provider-chart-data").textContent);
+  var money = function (v) { return "RWF " + Number(v).toLocaleString("en-US"); };
+  var revenue = document.getElementById("revenueChart");
+  if (revenue && window.Chart) {
+    new Chart(revenue, {
+      type: "line",
+      data: {
+        labels: data.labels,
+        datasets: [
+          { label: "Rental bookings", data: data.rentals, borderColor: "#0f2a4f", backgroundColor: "rgba(15,42,79,0.12)", fill: true, tension: 0.35 },
+          { label: "Seat bookings", data: data.trips, borderColor: "#16a34a", backgroundColor: "rgba(22,163,74,0.12)", fill: true, tension: 0.35 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ": " + money(c.parsed.y); } } } }, scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return Number(v).toLocaleString("en-US"); } } } } }
+    });
+  }
+  var status = document.getElementById("statusChart");
+  if (status && window.Chart) {
+    new Chart(status, {
+      type: "doughnut",
+      data: { labels: data.rental_status.labels, datasets: [{ data: data.rental_status.values, backgroundColor: ["#0f2a4f", "#2563eb", "#16a34a", "#d97706", "#dc2626", "#7c3aed", "#64748b", "#0ea5e9", "#94a3b8"], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } } }
+    });
+  }
+})();
+</script>
+{% endblock %}

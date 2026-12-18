@@ -1,0 +1,53 @@
+{% load rvc %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <a class="brand brand-light mb-3" href="{% url 'core:home' %}">
+          {% include "partials/logo.html" %}
+          <span class="brand-text">
+            <span class="brand-name">Rwanda Vehicle Connect</span>
+            <span class="brand-sub">Rent · Ride · Connect</span>
+          </span>
+        </a>
+        <p class="small mb-3" style="max-width: 340px;">
+          A nationwide marketplace that connects customers with verified vehicle rental providers and scheduled passenger transport across all 30 districts of Rwanda.
+        </p>
+        <div class="small">
+          {% if SUPPORT_EMAIL %}<span class="footer-contact-chip"><i class="bi bi-envelope"></i><a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a></span>{% endif %}
+          {% if SUPPORT_PHONE %}<span class="footer-contact-chip"><i class="bi bi-telephone"></i><a href="tel:{{ SUPPORT_PHONE }}">{{ SUPPORT_PHONE }}</a></span>{% endif %}
+        </div>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Services</h6>
+        <a href="{% url 'vehicles:list' %}">Rent a vehicle</a><br>
+        <a href="{% url 'shared_transport:search' %}">Book a seat</a><br>
+        <a href="{% url 'route_requests:create' %}">Request a route</a><br>
+        <a href="{% url 'providers:directory' %}">Find providers</a>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Company</h6>
+        <a href="{% url 'core:how_it_works' %}">How it works</a><br>
+        <a href="{% url 'core:about' %}">About us</a><br>
+        <a href="{% url 'core:contact' %}">Contact us</a><br>
+        <a href="{% url 'core:help_center' %}">Help centre</a>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Providers</h6>
+        <a href="{% url 'accounts:register_provider' %}">Become a provider</a><br>
+        <a href="{% url 'accounts:login' %}">Provider sign in</a><br>
+        <a href="{% url 'core:how_it_works' %}#providers">Provider guide</a>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Legal</h6>
+        <a href="{% url 'core:terms' %}">Terms and conditions</a><br>
+        <a href="{% url 'core:privacy' %}">Privacy policy</a><br>
+        <a href="{% url 'core:help_center' %}#cancellation">Cancellation policies</a>
+      </div>
+    </div>
+    <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2">
+      <span>&copy; {{ current_year }} Rwanda Vehicle Connect. All rights reserved.</span>
+      <span>Prices in Rwandan francs (RWF) · Times shown in Rwanda time (Africa/Kigali)</span>
+    </div>
+  </div>
+</footer>

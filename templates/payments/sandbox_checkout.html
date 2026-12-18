@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load rvc %}
+{% block title %}Sandbox checkout — {{ payment.reference }}{% endblock %}
+{% block content %}
+<section class="section-pad-sm">
+  <div class="container" style="max-width: 560px;">
+    <div class="card-rvc card-pad-lg">
+      <span class="eyebrow"><i class="bi bi-cone-striped"></i> Sandbox test gateway</span>
+      <h1 class="h4 mt-2 mb-1">Test payment</h1>
+      <p class="text-muted-2">This page exists only in development with the sandbox gateway. It takes <strong>no real money</strong>. Choose a result to simulate the payment provider callback with a signed test request.</p>
+
+      <div class="summary-box mb-3">
+        <div class="d-flex justify-content-between small mb-1"><span class="text-muted-2">Reference</span><span class="fw-700">{{ payment.reference }}</span></div>
+        <div class="d-flex justify-content-between small mb-1"><span class="text-muted-2">Purpose</span><span class="fw-600">{{ payment.get_purpose_display }}</span></div>
+        <div class="d-flex justify-content-between small mb-1"><span class="text-muted-2">Method</span><span class="fw-600">{{ payment.get_method_display }}</span></div>
+        <div class="d-flex justify-content-between small"><span class="text-muted-2">Amount</span><span class="fw-800 text-navy fs-5">{{ payment.amount|rwf }}</span></div>
+      </div>
+
+      <form method="post" action="{% url 'payments:sandbox_simulate' payment.reference %}" class="d-grid gap-2">
+        {% csrf_token %}
+        <button type="submit" name="decision" value="approve" class="btn btn-accent btn-lg"><i class="bi bi-check-lg me-1"></i>Approve test payment</button>
+        <button type="submit" name="decision" value="fail" class="btn btn-outline-danger"><i class="bi bi-x-lg me-1"></i>Decline test payment</button>
+      </form>
+      <p class="small text-muted-2 mt-3 mb-0"><i class="bi bi-shield-lock me-1"></i>The test callback is signed with the sandbox secret and validated by the same code path used for real gateways. A booking is confirmed only after that callback is accepted.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

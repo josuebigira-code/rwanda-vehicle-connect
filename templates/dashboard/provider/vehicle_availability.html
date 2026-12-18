@@ -1,0 +1,50 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Unavailable dates for {{ vehicle.title }} — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <a href="{% url 'dashboard:provider_vehicles' %}" class="small"><i class="bi bi-arrow-left me-1"></i>Back to my vehicles</a>
+    <h1 class="dash-title mt-1 mb-1">Unavailable dates: {{ vehicle.title }}</h1>
+    <p class="dash-subtitle mb-0">Block dates when the vehicle is not available. Customers cannot book rentals that overlap these periods.</p>
+  </div>
+  <a href="{% url 'dashboard:provider_vehicle_edit' vehicle.pk %}" class="btn btn-outline-navy btn-sm">Edit details</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card-rvc">
+      <div class="panel-head"><h2 class="panel-title">Blocked periods</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>From</th><th>To</th><th>Reason</th><th>Note</th><th></th></tr></thead>
+          <tbody>
+            {% for block in blocks %}
+            <tr>
+              <td>{{ block.start_date|date:"d M Y" }}</td>
+              <td>{{ block.end_date|date:"d M Y" }}</td>
+              <td>{{ block.get_reason_display }}</td>
+              <td class="small text-muted-2">{{ block.note|default:"—" }}</td>
+              <td class="text-end"><form method="post" action="{% url 'dashboard:provider_block_delete' vehicle.pk block.pk %}" onsubmit="return confirm('Remove this blocked period?');">{% csrf_token %}<button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button></form></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5"><div class="empty-state py-4"><div class="icon"><i class="bi bi-calendar-x"></i></div><h3>No blocked dates</h3><p class="mb-0">The vehicle is available every day except dates taken by confirmed bookings.</p></div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-rvc card-pad-lg">
+      <h2 class="h6 mb-3">Block new dates</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}{% include "partials/field.html" with field=field %}{% endfor %}
+        <button type="submit" class="btn btn-navy w-100">Save unavailable dates</button>
+      </form>
+      <p class="small text-muted-2 mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>Confirmed bookings already on these dates are not cancelled. Review your bookings separately.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

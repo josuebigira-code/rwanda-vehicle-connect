@@ -1,0 +1,39 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Audit log — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Audit log</h1>
+    <p class="dash-subtitle mb-0">Record of security- and money-relevant actions on the platform.</p>
+  </div>
+</div>
+<form class="card-rvc filter-card mb-4" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label" for="a-q">Search</label><input type="search" name="q" id="a-q" class="form-control" value="{{ params.q }}" placeholder="Description, actor e-mail or target id"></div>
+    <div class="col-md-4"><label class="form-label" for="a-action">Action</label><select name="action" id="a-action" class="form-select"><option value="">Any action</option>{% for a in actions %}<option value="{{ a }}" {% if params.action == a %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn btn-navy"><i class="bi bi-search me-1"></i>Filter</button></div>
+  </div>
+</form>
+<div class="card-rvc">
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Target</th><th>Description</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td class="small text-nowrap">{{ log.created_at|date:"d M Y, H:i:s" }}</td>
+          <td>{{ log.actor.email|default:"System" }}</td>
+          <td><span class="badge-soft">{{ log.action }}</span></td>
+          <td class="small">{% if log.target_type %}{{ log.target_type }}{% if log.target_id %} #{{ log.target_id }}{% endif %}{% else %}—{% endif %}</td>
+          <td class="small text-muted-2">{{ log.description|default:"—" }}</td>
+          <td class="small">{{ log.ip_address|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state py-4"><div class="icon"><i class="bi bi-journal-text"></i></div><h3>No audit entries match your filter</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/pager.html" with page=page %}
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}About us — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="bg-navy text-white py-5">
+  <div class="container py-2">
+    <span class="eyebrow eyebrow-light">About us</span>
+    <h1 class="text-white mt-2 mb-2">Connecting Rwanda through trusted transport</h1>
+    <p class="mb-0" style="color:#cfdcec;max-width:720px;">Rwanda Vehicle Connect is a nationwide marketplace for vehicle rental and shared passenger transport.</p>
+  </div>
+</section>
+<section class="section-pad-sm">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card-rvc card-pad-lg">
+          <h2 class="h4">Why we exist</h2>
+          <p class="text-muted-2">Finding a reliable vehicle to rent or a scheduled journey between districts can be difficult. Customers worry about vehicle condition, price transparency and whether the provider is legitimate. Providers struggle to reach customers beyond their neighbourhood.</p>
+          <p class="text-muted-2">Rwanda Vehicle Connect solves both sides. Customers browse verified providers, see clear prices in RWF and book instantly. Providers get a professional storefront, booking management and digital tools, whether they own one vehicle or a fleet.</p>
+          <h2 class="h4 mt-4">Where we operate</h2>
+          <p class="text-muted-2 mb-0">The platform covers all 30 districts of Rwanda, organised by the official administrative hierarchy (province, district, sector, cell, village). The database is designed to expand to other countries in the future.</p>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card-rvc card-pad-lg h-100">
+          <h2 class="h5">What we stand for</h2>
+          <ul class="check-list mt-3">
+            <li><i class="bi bi-patch-check-fill"></i><span><strong>Verified trust.</strong> Providers are reviewed before they can publish services. Badges are earned, never given.</span></li>
+            <li><i class="bi bi-cash-stack"></i><span><strong>Transparent pricing.</strong> Every booking shows the full price and how it was calculated in Rwandan francs.</span></li>
+            <li><i class="bi bi-shield-lock-fill"></i><span><strong>Secure payments.</strong> Mobile Money payments are confirmed only after verification with the payment provider.</span></li>
+            <li><i class="bi bi-people-fill"></i><span><strong>Opportunity for providers.</strong> Individuals with one vehicle and established companies compete on quality and service.</span></li>
+            <li><i class="bi bi-headset"></i><span><strong>Support that helps.</strong> Real support channels for bookings, payments and provider questions.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="cta-band mt-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h2 class="h4 mb-1">Ready to travel or grow your transport business?</h2>
+        <p class="mb-0" style="color:#cfdcec;">Create your free account in a few minutes.</p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'accounts:register_customer' %}" class="btn btn-accent">Create a customer account</a>
+        <a href="{% url 'accounts:register_provider' %}" class="btn btn-ghost-light">Register as a provider</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

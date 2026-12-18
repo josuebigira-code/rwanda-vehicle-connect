@@ -1,0 +1,87 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Finance — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Finance</h1>
+    <p class="dash-subtitle mb-0">Commission is recorded as owed when a booking is confirmed. Settlements record the commission you paid to the platform.</p>
+  </div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-4"><div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-hourglass-split"></i>Commission owed</div><div class="stat-value">{{ owed|rwf }}</div><div class="stat-hint">Not yet settled</div><span class="stat-icon amber"><i class="bi bi-hourglass-split"></i></span></div></div>
+  <div class="col-6 col-lg-4"><div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-check2-circle"></i>Settled commission</div><div class="stat-value">{{ settled|rwf }}</div><div class="stat-hint">Paid to the platform</div><span class="stat-icon green"><i class="bi bi-check2-circle"></i></span></div></div>
+  <div class="col-12 col-lg-4"><div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-arrow-counterclockwise"></i>Reversed</div><div class="stat-value">{{ reversed|rwf }}</div><div class="stat-hint">Cancelled or waived bookings</div><span class="stat-icon"><i class="bi bi-arrow-counterclockwise"></i></span></div></div>
+</div>
+
+<div class="card-rvc mb-4">
+  <div class="panel-head"><h2 class="panel-title"><i class="bi bi-percent me-1"></i>Commission ledger</h2></div>
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Date</th><th>Booking</th><th>Base amount</th><th>Rate</th><th>Commission</th><th>Status</th><th>Settlement</th></tr></thead>
+      <tbody>
+        {% for c in commissions %}
+        <tr>
+          <td>{{ c.created_at|date:"d M Y" }}</td>
+          <td>{% if c.rental_booking %}<a href="{% url 'rentals:detail' c.rental_booking.reference %}">{{ c.rental_booking.reference }}</a>{% elif c.passenger_booking %}<a href="{% url 'shared_transport:booking_detail' c.passenger_booking.reference %}">{{ c.passenger_booking.reference }}</a>{% else %}—{% endif %}</td>
+          <td>{{ c.booking_amount|rwf }}</td>
+          <td>{{ c.rate_percent }}%</td>
+          <td class="fw-700">{{ c.amount|rwf }}</td>
+          <td><span class="badge-soft badge-soft-{{ c.status|status_tone }}">{{ c.get_status_display }}</span></td>
+          <td>{% if c.settlement %}<a href="{% url 'dashboard:provider_finance' %}">{{ c.settlement.reference }}</a>{% else %}—{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted-2 py-4">No commission records yet. Commission appears when a booking is confirmed.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-6">
+    <div class="card-rvc h-100">
+      <div class="panel-head"><h2 class="panel-title">Settlements</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Reference</th><th>Period</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for s in settlements %}
+            <tr>
+              <td class="fw-600">{{ s.reference }}</td>
+              <td>{{ s.period_start|date:"d M" }} – {{ s.period_end|date:"d M Y" }}</td>
+              <td>{{ s.total_commission|rwf }}</td>
+              <td><span class="badge-soft badge-soft-{{ s.status|status_tone }}">{{ s.get_status_display }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted-2 py-4">No settlements yet. The platform records settlements when you pay your commission.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="card-rvc h-100">
+      <div class="panel-head"><h2 class="panel-title">Online payments received</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Reference</th><th>Payer</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for p in payments %}
+            <tr>
+              <td class="fw-600">{{ p.reference }}<div class="small-xs text-muted-2">{{ p.created_at|date:"d M Y" }} · {{ p.get_purpose_display }}</div></td>
+              <td>{{ p.payer.get_short_name }}</td>
+              <td>{{ p.amount|rwf }}</td>
+              <td><span class="badge-soft badge-soft-{{ p.status|status_tone }}">{{ p.get_status_display }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted-2 py-4">No online payments yet. Seat reservations and online rental payments appear here.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

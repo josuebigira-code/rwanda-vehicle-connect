@@ -1,0 +1,42 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Providers — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Providers</h1>
+    <p class="dash-subtitle mb-0">Review applications, verify documents and manage provider accounts.</p>
+  </div>
+</div>
+<form class="card-rvc filter-card mb-4" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label" for="p-q">Search</label><input type="search" name="q" id="p-q" class="form-control" value="{{ params.q }}" placeholder="Business name, e-mail or name"></div>
+    <div class="col-md-3"><label class="form-label" for="p-status">Status</label><select name="status" id="p-status" class="form-select"><option value="">Any status</option>{% for value, label in statuses %}<option value="{{ value }}" {% if params.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><label class="form-label" for="p-category">Category</label><select name="category" id="p-category" class="form-select"><option value="">Any category</option>{% for value, label in categories %}<option value="{{ value }}" {% if params.category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn btn-navy"><i class="bi bi-search me-1"></i>Filter</button></div>
+  </div>
+</form>
+<div class="card-rvc">
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Provider</th><th>Category</th><th>District</th><th>Vehicles</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
+      <tbody>
+        {% for p in providers %}
+        <tr>
+          <td><span class="fw-600">{{ p.display_name }}</span><div class="small-xs text-muted-2">{{ p.user.email }}</div></td>
+          <td>{{ p.get_category_display }}</td>
+          <td>{{ p.district.name }}</td>
+          <td>{{ p.vehicle_total }}</td>
+          <td><span class="badge-soft badge-soft-{{ p.status|status_tone }}">{{ p.get_status_display }}</span></td>
+          <td class="small">{{ p.submitted_at|date:"d M Y" }}</td>
+          <td class="text-end"><a href="{% url 'dashboard:admin_provider_detail' p.pk %}" class="btn btn-outline-navy btn-sm">Open</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state py-4"><div class="icon"><i class="bi bi-briefcase"></i></div><h3>No providers match your filter</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/pager.html" with page=page %}
+{% endblock %}

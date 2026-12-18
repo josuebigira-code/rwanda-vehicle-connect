@@ -1,0 +1,32 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Platform settings — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Platform settings</h1>
+    <p class="dash-subtitle mb-0">Commission rates, rental payment policy and cancellation rules. Changes are logged in the audit log.</p>
+  </div>
+</div>
+<div class="card-rvc">
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Key</th><th>Label</th><th>Value</th><th>Type</th><th>Public</th><th>Updated</th><th></th></tr></thead>
+      <tbody>
+        {% for s in settings %}
+        <tr>
+          <td><code class="small">{{ s.key }}</code></td>
+          <td><span class="fw-600">{{ s.label }}</span>{% if s.description %}<div class="small-xs text-muted-2">{{ s.description }}</div>{% endif %}</td>
+          <td class="fw-600">{{ s.value|default:"—" }}</td>
+          <td><span class="badge-soft">{{ s.get_value_type_display }}</span></td>
+          <td>{% if s.is_public %}<i class="bi bi-check-circle-fill text-success" title="Public"></i>{% else %}<i class="bi bi-dash text-muted" title="Private"></i>{% endif %}</td>
+          <td class="small">{{ s.updated_at|date:"d M Y, H:i" }}</td>
+          <td class="text-end"><a href="{% url 'dashboard:admin_setting_edit' s.pk %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state py-4"><div class="icon"><i class="bi bi-sliders"></i></div><h3>No platform settings</h3><p class="mb-0">Run <code>python manage.py seed_platform</code> to create the default settings.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}{{ provider.display_name }} — Provider review — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <a href="{% url 'dashboard:admin_providers' %}" class="small"><i class="bi bi-arrow-left me-1"></i>Back to providers</a>
+    <h1 class="dash-title mt-1 mb-1">{{ provider.display_name }}</h1>
+    <p class="dash-subtitle mb-0">{{ provider.get_category_display }} · {{ provider.district.name }}{% if provider.sector %}, {{ provider.sector.name }}{% endif %} · <span class="badge-soft badge-soft-{{ provider.status|status_tone }}">{{ provider.get_status_display }}</span></p>
+  </div>
+  <a href="{{ provider.get_absolute_url }}" class="btn btn-outline-navy btn-sm" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i>Public profile</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card-rvc card-pad-lg mb-4">
+      <h2 class="h6 mb-3">Application</h2>
+      <div class="small">
+        <div class="d-flex justify-content-between py-1"><span class="text-muted-2">Account</span><span class="fw-600"><a href="{% url 'dashboard:admin_user_detail' provider.user_id %}">{{ provider.user.email }}</a></span></div>
+        <div class="d-flex justify-content-between py-1"><span class="text-muted-2">Contact phone</span><span class="fw-600">{{ provider.phone }}</span></div>
+        <div class="d-flex justify-content-between py-1"><span class="text-muted-2">Contact e-mail</span><span class="fw-600">{{ provider.email }}</span></div>
+        <div class="d-flex justify-content-between py-1"><span class="text-muted-2">Address</span><span class="fw-600 text-end">{{ provider.address }}</span></div>
+        <div class="d-flex justify-content-between py-1"><span class="text-muted-2">Submitted</span><span class="fw-600">{{ provider.submitted_at|date:"d M Y, H:i" }}</span></div>
+        {% if provider.verified_at %}<div class="d-flex justify-content-between py-1"><span class="text-muted-2">Verified</span><span class="fw-600">{{ provider.verified_at|date:"d M Y, H:i" }}</span></div>{% endif %}
+        {% if provider.reviewed_by %}<div class="d-flex justify-content-between py-1"><span class="text-muted-2">Reviewer</span><span class="fw-600">{{ provider.reviewed_by.get_short_name }}</span></div>{% endif %}
+      </div>
+      {% if provider.description %}<hr><div class="small text-muted-2 mb-1">Description</div><p class="small mb-0">{{ provider.description|linebreaksbr }}</p>{% endif %}
+      {% if provider.rejection_reason and provider.status == 'rejected' %}<div class="alert alert-danger small mt-3 mb-0"><strong>Rejection reason:</strong> {{ provider.rejection_reason }}</div>{% endif %}
+      {% if provider.suspended_reason and provider.status == 'suspended' %}<div class="alert alert-danger small mt-3 mb-0"><strong>Suspension reason:</strong> {{ provider.suspended_reason }}</div>{% endif %}
+    </div>
+
+    <div class="card-rvc card-pad-lg">
+      <h2 class="h6 mb-3">Decisions</h2>
+      {% if provider.status == 'pending' or provider.status == 'under_review' %}
+        {% if provider.status == 'pending' %}
+        <form method="post" action="{% url 'dashboard:admin_provider_action' provider.pk %}" class="mb-3">
+          {% csrf_token %}<input type="hidden" name="action" value="start_review">
+          <button type="submit" class="btn btn-outline-navy w-100"><i class="bi bi-search me-1"></i>Mark as under review</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{% url 'dashboard:admin_provider_action' provider.pk %}" class="mb-3">
+          {% csrf_token %}<input type="hidden" name="action" value="approve">
+          <label class="form-label" for="approve-notes">Notes (optional)</label>
+          <input type="text" class="form-control mb-2" id="approve-notes" name="notes" maxlength="255">
+          <button type="submit" class="btn btn-accent w-100" onclick="return confirm('Verify {{ provider.display_name|escapejs }}? They will be able to publish vehicles and trips.');"><i class="bi bi-patch-check me-1"></i>Approve and verify provider</button>
+        </form>
+        <form method="post" action="{% url 'dashboard:admin_provider_action' provider.pk %}">
+          {% csrf_token %}<input type="hidden" name="action" value="reject">
+          <label class="form-label" for="reject-reason">Rejection reason</label>
+          <textarea class="form-control mb-2" id="reject-reason" name="reason" rows="2" required></textarea>
+          <button type="submit" class="btn btn-outline-danger w-100">Reject application</button>
+        </form>
+      {% elif provider.status == 'verified' %}
+        <form method="post" action="{% url 'dashboard:admin_provider_action' provider.pk %}">
+          {% csrf_token %}<input type="hidden" name="action" value="suspend">
+          <label class="form-label" for="suspend-reason">Suspension reason</label>
+          <textarea class="form-control mb-2" id="suspend-reason" name="reason" rows="2" required></textarea>
+          <button type="submit" class="btn btn-outline-danger w-100" onclick="return confirm('Suspend {{ provider.display_name|escapejs }}? Their listings and trips are hidden from customers.');">Suspend provider</button>
+        </form>
+      {% elif provider.status == 'suspended' %}
+        <form method="post" action="{% url 'dashboard:admin_provider_action' provider.pk %}">
+          {% csrf_token %}<input type="hidden" name="action" value="reinstate">
+          <label class="form-label" for="reinstate-notes">Notes (optional)</label>
+          <input type="text" class="form-control mb-2" id="reinstate-notes" name="notes" maxlength="255">
+          <button type="submit" class="btn btn-accent w-100">Reinstate provider</button>
+        </form>
+      {% else %}
+        <p class="small text-muted-2 mb-0">This provider is {{ provider.get_status_display|lower }}. They can update their documents and submit a new review request from their dashboard.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card-rvc mb-4">
+      <div class="panel-head"><h2 class="panel-title"><i class="bi bi-file-earmark-lock me-1"></i>Verification documents</h2></div>
+      <div class="card-pad">
+        {% for c in credentials %}
+        <div class="border rounded-4 p-3 mb-3">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+              <div class="fw-700 text-navy">{{ c.title }}</div>
+              <div class="small text-muted-2">{{ c.get_credential_type_display }}{% if c.document_number %} · No. {{ c.document_number }}{% endif %} · uploaded {{ c.created_at|date:"d M Y" }}</div>
+              <div class="small text-muted-2">{% if c.issued_date %}Issued {{ c.issued_date|date:"d M Y" }}{% endif %}{% if c.expiry_date %} · Expires {{ c.expiry_date|date:"d M Y" }}{% if c.is_expired %} <span class="text-danger fw-600">(expired)</span>{% endif %}{% endif %}</div>
+              {% if c.review_notes %}<div class="small text-muted-2">Review notes: {{ c.review_notes }}</div>{% endif %}
+            </div>
+            <div class="text-end">
+              <span class="badge-soft badge-soft-{{ c.status|status_tone }}">{{ c.get_status_display }}</span>
+              <div class="mt-2"><a href="{% url 'dashboard:provider_credential_file' c.pk %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-download me-1"></i>Open private file</a></div>
+            </div>
+          </div>
+          {% if c.status == 'pending' %}
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <form method="post" action="{% url 'dashboard:admin_provider_action' provider.pk %}" class="d-flex gap-2 flex-grow-1">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="credential_approve">
+              <input type="hidden" name="credential_id" value="{{ c.pk }}">
+              <input type="text" name="notes" class="form-control form-control-sm" placeholder="Notes (optional)" aria-label="Approval notes">
+              <button type="submit" class="btn btn-accent btn-sm">Approve document</button>
+            </form>
+            <form method="post" action="{% url 'dashboard:admin_provider_action' provider.pk %}" class="d-flex gap-2">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="credential_reject">
+              <input type="hidden" name="credential_id" value="{{ c.pk }}">
+              <input type="text" name="notes" class="form-control form-control-sm" placeholder="Reason for rejection" aria-label="Rejection reason" required>
+              <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+            </form>
+          </div>
+          {% endif %}
+        </div>
+        {% empty %}
+          <div class="empty-state py-4"><div class="icon"><i class="bi bi-file-earmark-lock"></i></div><h3>No documents uploaded</h3><p class="mb-0">Documents uploaded by the provider appear here.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card-rvc mb-4">
+      <div class="panel-head"><h2 class="panel-title">Vehicles ({{ vehicles|length }})</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Vehicle</th><th>Daily price</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for v in vehicles %}
+            <tr><td class="fw-600">{{ v.title }}<div class="small-xs text-muted-2">{{ v.registration_number }} · {{ v.category.name }}</div></td><td>{{ v.daily_price|rwf }}</td><td><span class="badge-soft badge-soft-{{ v.status|status_tone }}">{{ v.get_status_display }}</span></td><td class="text-end"><a href="{% url 'dashboard:admin_vehicles' %}?q={{ v.registration_number|urlencode }}" class="btn btn-outline-navy btn-sm">Review</a></td></tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted-2 py-3">No vehicles yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-rvc mb-4">
+      <div class="panel-head"><h2 class="panel-title">Upcoming trips</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Route</th><th>Departure</th><th>Seats</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for t in trips %}
+            <tr><td class="fw-600">{{ t.route.name }}</td><td>{{ t.departure_time|date:"d M Y, H:i" }}</td><td>{{ t.seats_taken }} / {{ t.total_seats }}</td><td><span class="badge-soft badge-soft-{{ t.status|status_tone }}">{{ t.get_status_display }}</span></td></tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted-2 py-3">No trips.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-rvc">
+      <div class="panel-head"><h2 class="panel-title">Verification history</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Date</th><th>Change</th><th>By</th><th>Notes</th></tr></thead>
+          <tbody>
+            {% for v in verifications %}
+            <tr><td class="small">{{ v.created_at|date:"d M Y, H:i" }}</td><td>{{ v.get_from_status_display }} → <span class="badge-soft badge-soft-{{ v.to_status|status_tone }}">{{ v.get_to_status_display }}</span></td><td>{{ v.acted_by.get_short_name|default:"System" }}</td><td class="small text-muted-2">{{ v.notes|default:"—" }}</td></tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted-2 py-3">No history.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

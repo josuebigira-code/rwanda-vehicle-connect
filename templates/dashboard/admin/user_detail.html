@@ -1,0 +1,99 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}{{ account.full_name|default:account.email }} — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <a href="{% url 'dashboard:admin_users' %}" class="small"><i class="bi bi-arrow-left me-1"></i>Back to users</a>
+    <h1 class="dash-title mt-1 mb-1">{{ account.full_name|default:account.email }}</h1>
+    <p class="dash-subtitle mb-0">{{ account.email }} · joined {{ account.date_joined|date:"d M Y" }}{% if account.last_login %} · last sign-in {{ account.last_login|date:"d M Y, H:i" }}{% endif %}</p>
+  </div>
+  <span class="badge-soft badge-soft-{% if account.is_active %}success{% else %}danger{% endif %} fs-6">{% if account.is_active %}Active{% else %}Deactivated{% endif %}</span>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card-rvc card-pad-lg mb-4">
+      <h2 class="h6 mb-3">Account details</h2>
+      <div class="small">
+        <div class="d-flex justify-content-between py-1"><span class="text-muted-2">Role</span><span class="fw-600">{{ account.get_role_display }}</span></div>
+        <div class="d-flex justify-content-between py-1"><span class="text-muted-2">Phone</span><span class="fw-600">{{ account.phone|default:"—" }}</span></div>
+        <div class="d-flex justify-content-between py-1"><span class="text-muted-2">District</span><span class="fw-600">{{ account.profile.district.name|default:"—" }}</span></div>
+        <div class="d-flex justify-content-between py-1"><span class="text-muted-2">Staff access</span><span class="fw-600">{% if account.is_staff %}Yes{% else %}No{% endif %}</span></div>
+        <div class="d-flex justify-content-between py-1"><span class="text-muted-2">Provider profile</span><span class="fw-600">{% if provider %}<a href="{% url 'dashboard:admin_provider_detail' provider.pk %}">{{ provider.display_name }}</a>{% else %}None{% endif %}</span></div>
+      </div>
+      <hr>
+      <h2 class="h6 mb-2">Change role</h2>
+      <form method="post" action="{% url 'dashboard:admin_user_action' account.pk %}" class="d-flex gap-2 mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="change_role">
+        <select name="role" class="form-select form-select-sm" aria-label="Role">
+          {% for value, label in roles %}<option value="{{ value }}" {% if account.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn btn-navy btn-sm" {% if is_self %}disabled title="You cannot change your own role"{% endif %}>Save</button>
+      </form>
+      <form method="post" action="{% url 'dashboard:admin_user_action' account.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="toggle_active">
+        <button type="submit" class="btn {% if account.is_active %}btn-outline-danger{% else %}btn-accent{% endif %} w-100" {% if is_self %}disabled{% endif %} onclick="return confirm('{% if account.is_active %}Deactivate {% else %}Activate {% endif %}{{ account.email|escapejs }}?');">
+          <i class="bi {% if account.is_active %}bi-person-x{% else %}bi-person-check{% endif %} me-1"></i>{% if account.is_active %}Deactivate account{% else %}Activate account{% endif %}
+        </button>
+        {% if is_self %}<div class="form-text">You cannot deactivate or demote your own account.</div>{% endif %}
+      </form>
+    </div>
+    {% if provider %}
+    <div class="card-rvc card-pad">
+      <h2 class="h6 mb-2">Provider summary</h2>
+      <div class="small mb-2">Status: <span class="badge-soft badge-soft-{{ provider.status|status_tone }}">{{ provider.get_status_display }}</span></div>
+      <a href="{% url 'dashboard:admin_provider_detail' provider.pk %}" class="btn btn-outline-navy btn-sm w-100">Open provider application</a>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-lg-8">
+    <div class="card-rvc mb-4">
+      <div class="panel-head"><h2 class="panel-title">Rental bookings</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Reference</th><th>Vehicle</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for b in rental_bookings %}<tr><td><a href="{% url 'rentals:detail' b.reference %}" class="fw-600">{{ b.reference }}</a></td><td>{{ b.vehicle.title }}</td><td>{{ b.total_amount|rwf }}</td><td><span class="badge-soft badge-soft-{{ b.status|status_tone }}">{{ b.get_status_display }}</span></td></tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted-2 py-3">No rental bookings.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-rvc mb-4">
+      <div class="panel-head"><h2 class="panel-title">Seat bookings</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Reference</th><th>Route</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for b in passenger_bookings %}<tr><td><a href="{% url 'shared_transport:booking_detail' b.reference %}" class="fw-600">{{ b.reference }}</a></td><td>{{ b.trip.route.name }}</td><td>{{ b.total_fare|rwf }}</td><td><span class="badge-soft badge-soft-{{ b.status|status_tone }}">{{ b.get_status_display }}</span></td></tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted-2 py-3">No seat bookings.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-rvc mb-4">
+      <div class="panel-head"><h2 class="panel-title">Payments</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Reference</th><th>Purpose</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for p in payments %}<tr><td><a href="{% url 'dashboard:admin_payment_detail' p.pk %}" class="fw-600">{{ p.reference }}</a></td><td>{{ p.get_purpose_display }}</td><td>{{ p.amount|rwf }}</td><td><span class="badge-soft badge-soft-{{ p.status|status_tone }}">{{ p.get_status_display }}</span></td></tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted-2 py-3">No payments.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-rvc">
+      <div class="panel-head"><h2 class="panel-title">Recent activity</h2></div>
+      <div class="card-pad">
+        {% for log in audit_logs %}
+          <div class="d-flex justify-content-between gap-2 border-bottom py-2 small"><span><span class="badge-soft me-1">{{ log.action }}</span>{{ log.description|truncatechars:80 }}</span><span class="text-muted-2 text-nowrap">{{ log.created_at|date:"d M, H:i" }}</span></div>
+        {% empty %}<p class="small text-muted-2 mb-0">No audit entries for this user.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

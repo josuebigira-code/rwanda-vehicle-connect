@@ -1,0 +1,77 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Commissions — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Commissions</h1>
+    <p class="dash-subtitle mb-0">Commission is recorded as owed when a booking is confirmed. Settle owed commission with providers from this page.</p>
+  </div>
+  <a href="{% url 'dashboard:admin_settlements' %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-bank me-1"></i>Settlements</a>
+</div>
+
+<div class="row g-3 mb-4">
+  {% for value, label in statuses %}
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label">{{ label }}</div><div class="stat-value">{{ totals|get_item:value|rwf }}</div><div class="stat-hint">{% if value == 'accrued' %}Recorded as owed{% elif value == 'settled' %}Paid to platform{% elif value == 'waived' %}Waived by admin{% else %}Cancelled bookings{% endif %}</div></div></div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    <form class="card-rvc filter-card mb-3" method="get">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-4"><label class="form-label" for="c-status">Status</label><select name="status" id="c-status" class="form-select"><option value="">Any status</option>{% for value, label in statuses %}<option value="{{ value }}" {% if params.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="col-md-5"><label class="form-label" for="c-provider">Provider</label><select name="provider" id="c-provider" class="form-select"><option value="">Any provider</option>{% for p in providers %}<option value="{{ p.pk }}" {% if params.provider == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.display_name }}</option>{% endfor %}</select></div>
+        <div class="col-md-3 d-grid"><button type="submit" class="btn btn-navy"><i class="bi bi-search me-1"></i>Filter</button></div>
+      </div>
+    </form>
+    <div class="card-rvc">
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Booking</th><th>Provider</th><th>Booking amount</th><th>Rate</th><th>Commission</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for c in commissions %}
+            <tr>
+              <td><span class="fw-600">{{ c.booking_reference }}</span><div class="small-xs text-muted-2">{{ c.created_at|date:"d M Y" }}</div></td>
+              <td>{{ c.provider.display_name }}</td>
+              <td>{{ c.booking_amount|rwf }}</td>
+              <td>{{ c.rate_percent }}%</td>
+              <td class="fw-700">{{ c.amount|rwf }}</td>
+              <td><span class="badge-soft badge-soft-{{ c.status|status_tone }}">{{ c.get_status_display }}</span>{% if c.settlement %}<div class="small-xs text-muted-2">{{ c.settlement.reference }}</div>{% endif %}</td>
+              <td class="text-end">
+                {% if c.status == 'accrued' and not c.settlement %}
+                  <form method="post" action="{% url 'dashboard:admin_commission_action' c.pk %}" class="d-inline" onsubmit="return confirm('Waive this commission of {{ c.amount|escapejs }} RWF?');">
+                    {% csrf_token %}<input type="hidden" name="action" value="waive"><button class="btn btn-outline-danger btn-sm">Waive</button>
+                  </form>
+                {% else %}
+                  <span class="small text-muted-2">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7"><div class="empty-state py-4"><div class="icon"><i class="bi bi-percent"></i></div><h3>No commission records</h3><p class="mb-0">Commission is recorded when a rental or seat booking is confirmed.</p></div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% include "partials/pager.html" with page=page %}
+  </div>
+  <div class="col-xl-4">
+    <div class="card-rvc card-pad-lg">
+      <h2 class="h6 mb-2">Create a settlement</h2>
+      <p class="small text-muted-2">A settlement groups all accrued commission of one provider that is not already in another pending settlement. Mark it as paid when you receive the money.</p>
+      {% for item in payable_providers %}
+        <form method="post" action="{% url 'dashboard:admin_settlement_create' %}" class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-bottom py-2">
+          {% csrf_token %}
+          <input type="hidden" name="provider_id" value="{{ item.provider.pk }}">
+          <span class="small"><strong>{{ item.provider.display_name }}</strong><br><span class="text-muted-2">Owed: {{ item.owed|rwf }}</span></span>
+          <button type="submit" class="btn btn-navy btn-sm" {% if not item.owed %}disabled{% endif %}>Create settlement</button>
+        </form>
+      {% empty %}
+        <p class="small text-muted-2 mb-0">No provider has commission records.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

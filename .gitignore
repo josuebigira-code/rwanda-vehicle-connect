@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Django
+.env
+db.sqlite3
+db.sqlite3-journal
+media/
+private_media/
+staticfiles/
+*.log
+test_run.log
+
+# Local tooling
+.freebuff/
+.idea/
+.vscode/
+.DS_Store

@@ -1,0 +1,65 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Digital tickets — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Digital tickets</h1>
+    <p class="dash-subtitle mb-0">Show your ticket number at boarding. Confirmed bookings only.</p>
+  </div>
+</div>
+
+<h2 class="h5 mb-3">Upcoming</h2>
+{% if upcoming %}
+  <div class="row g-3 mb-5">
+    {% for b in upcoming %}
+    <div class="col-lg-6">
+      <div class="ticket h-100">
+        <div class="ticket-head d-flex justify-content-between gap-2">
+          <div>
+            <div class="small text-uppercase" style="letter-spacing:.1em;color:#9ff0bd;">Ticket</div>
+            <h3 class="h5 mt-1">{{ b.trip.route.origin.name }} → {{ b.trip.route.destination.name }}</h3>
+            <div class="small" style="color:#cfdcec;">{{ b.trip.departure_time|date:"D, d M Y · H:i" }}</div>
+          </div>
+          <i class="bi bi-ticket-perforated fs-2" style="color:#9ff0bd;"></i>
+        </div>
+        <div class="ticket-body">
+          <div class="d-flex justify-content-between gap-3">
+            <div><div class="small text-muted-2">Ticket number</div><div class="ticket-code">{{ b.ticket.ticket_number|default:"Pending" }}</div></div>
+            <div class="text-end"><div class="small text-muted-2">Seat{{ b.passenger_count|pluralize }}</div><div class="d-flex flex-wrap gap-1 justify-content-end">{% for r in b.seat_reservations.all %}{% if r.status == 'booked' %}<span class="ticket-seat">{{ r.seat_number }}</span>{% endif %}{% endfor %}</div></div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <span class="small text-muted-2"><i class="bi bi-geo-alt me-1"></i>{{ b.trip.pickup_location|default:b.trip.route.origin.name }} · {{ b.provider.display_name }}</span>
+            <a href="{% url 'shared_transport:booking_detail' b.reference %}" class="btn btn-outline-navy btn-sm">View ticket</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card-rvc empty-state mb-5"><div class="icon"><i class="bi bi-ticket-perforated"></i></div><h3>No upcoming tickets</h3><p class="mb-3">Confirmed seat bookings appear here as digital tickets.</p><a href="{% url 'shared_transport:search' %}" class="btn btn-accent">Book a seat</a></div>
+{% endif %}
+
+{% if past %}
+<h2 class="h5 mb-3">Past journeys</h2>
+<div class="card-rvc">
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Ticket</th><th>Route</th><th>Departure</th><th>Seats</th><th></th></tr></thead>
+      <tbody>
+        {% for b in past %}
+        <tr>
+          <td class="fw-600">{{ b.ticket.ticket_number|default:b.reference }}</td>
+          <td>{{ b.trip.route.origin.name }} → {{ b.trip.route.destination.name }}</td>
+          <td>{{ b.trip.departure_time|date:"d M Y, H:i" }}</td>
+          <td>{{ b.passenger_count }}</td>
+          <td class="text-end"><a href="{% url 'shared_transport:booking_detail' b.reference %}" class="btn btn-outline-navy btn-sm">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

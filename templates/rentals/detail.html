@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% load rvc %}
+{% block title %}Rental booking {{ booking.reference }} — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="py-4">
+  <div class="container" style="max-width: 1100px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h1 class="h3 mb-1">Rental booking {{ booking.reference }}</h1>
+        <div class="text-muted-2">{{ booking.vehicle.title }} · booked {{ booking.created_at|date:"d M Y, H:i" }}</div>
+      </div>
+      <span class="badge-soft badge-soft-{{ booking.status|status_tone }} fs-6">{{ booking.get_status_display }}</span>
+    </div>
+
+    {% if booking.status == 'pending_approval' %}
+      <div class="alert alert-warning"><i class="bi bi-hourglass-split me-2"></i><strong>The provider is reviewing this request.</strong> You receive a notification when it is approved or rejected. No payment is needed while it is pending approval.</div>
+    {% elif booking.status == 'awaiting_payment' %}
+      <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span><i class="bi bi-credit-card me-2"></i><strong>Payment required to confirm.</strong>{% if booking.payment_due_at %} Complete payment before {{ booking.payment_due_at|date:"d M Y, H:i" }}.{% endif %}</span>
+        <span>
+          {% for p in payments %}{% if p.status == 'pending' or p.status == 'processing' %}<a class="btn btn-accent btn-sm" href="{% url 'payments:checkout' p.reference %}">Continue payment</a>{% endif %}{% endfor %}
+        </span>
+      </div>
+    {% elif booking.status == 'confirmed' %}
+      <div class="alert alert-success"><i class="bi bi-check-circle-fill me-2"></i><strong>Booking confirmed.</strong> Arrive at pickup on {{ booking.start_date|date:"d M Y" }} with your driving licence if you chose self-drive.</div>
+    {% elif booking.status == 'in_progress' %}
+      <div class="alert alert-info"><i class="bi bi-car-front me-2"></i>This rental is in progress. Enjoy your trip.</div>
+    {% elif booking.status == 'cancelled' %}
+      <div class="alert alert-danger"><i class="bi bi-x-octagon me-2"></i>This booking was cancelled{% if booking.cancelled_at %} on {{ booking.cancelled_at|date:"d M Y, H:i" }}{% endif %}.</div>
+    {% elif booking.status == 'rejected' %}
+      <div class="alert alert-danger"><i class="bi bi-x-octagon me-2"></i>The provider could not accept this request{% if booking.provider_response %} — {{ booking.provider_response }}{% endif %}.</div>
+    {% elif booking.status == 'expired' %}
+      <div class="alert alert-secondary"><i class="bi bi-clock me-2"></i>This booking expired because payment was not completed in time.</div>
+    {% endif %}
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card-rvc overflow-hidden mb-4">
+          <div class="row g-0">
+            <div class="col-sm-5">
+              {% if booking.vehicle.primary_image %}
+                <img src="{{ booking.vehicle.primary_image.image.url }}" alt="{{ booking.vehicle.title }}" style="width:100%;height:100%;min-height:170px;object-fit:cover;">
+              {% else %}
+                <div class="vehicle-media h-100"><div class="placeholder-icon"><i class="bi bi-car-front"></i></div></div>
+              {% endif %}
+            </div>
+            <div class="col-sm-7">
+              <div class="card-pad">
+                <h2 class="h5 mb-1">{{ booking.vehicle.title }}</h2>
+                <div class="small text-muted-2 mb-2">{{ booking.vehicle.category.name }} · {{ booking.vehicle.get_transmission_display }} · {{ booking.vehicle.seats }} seats</div>
+                <div class="small"><i class="bi bi-geo-alt me-1"></i>{{ booking.pickup_place.full_name|default:booking.vehicle.location_label }}</div>
+                {% if booking.pickup_address %}<div class="small text-muted-2">{{ booking.pickup_address }}</div>{% endif %}
+                <div class="mt-2">
+                  <a href="{{ booking.vehicle.get_absolute_url }}" class="btn btn-outline-navy btn-sm">View vehicle</a>
+                  <a href="{{ booking.provider.get_absolute_url }}" class="btn btn-outline-navy btn-sm">View provider</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h6 mb-3">Booking details</h2>
+          <div class="row g-3 small">
+            <div class="col-md-6"><div class="text-muted-2">Pickup date</div><div class="fw-600">{{ booking.start_date|date:"l, d F Y" }}</div></div>
+            <div class="col-md-6"><div class="text-muted-2">Return date</div><div class="fw-600">{{ booking.end_date|date:"l, d F Y" }}</div></div>
+            <div class="col-md-6"><div class="text-muted-2">Duration</div><div class="fw-600">{{ booking.days }} day{{ booking.days|pluralize }}</div></div>
+            <div class="col-md-6"><div class="text-muted-2">Arrangement</div><div class="fw-600">{{ booking.get_arrangement_display }}</div></div>
+            <div class="col-md-6"><div class="text-muted-2">Provider</div><div class="fw-600">{{ booking.provider.display_name }}</div></div>
+            <div class="col-md-6"><div class="text-muted-2">Payment arrangement</div><div class="fw-600">{% if booking.payment_policy == 'record_only' %}Pay the provider directly{% elif booking.payment_policy == 'deposit' %}Deposit online, balance to provider{% else %}Full payment online{% endif %}</div></div>
+            {% if booking.driver %}<div class="col-md-6"><div class="text-muted-2">Driver</div><div class="fw-600">{{ booking.driver.full_name }}</div></div>{% endif %}
+          </div>
+          {% if booking.customer_notes %}<hr><div class="small text-muted-2 mb-1">Your notes</div><p class="small mb-0">{{ booking.customer_notes|linebreaksbr }}</p>{% endif %}
+        </div>
+
+        {% if can_review %}
+        <div class="card-rvc card-pad-lg mb-4" id="review">
+          <h2 class="h5 mb-2">Rate this rental</h2>
+          <p class="small text-muted-2">Your review helps other customers and rewards good providers.</p>
+          <form method="post" action="{% url 'reviews:rental' booking.reference %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Your rating</label>
+              <div class="d-flex flex-wrap gap-3">
+                <div class="form-check"><input class="form-check-input" type="radio" name="rating" value="5" id="rr5" required><label class="form-check-label" for="rr5">5 · Excellent</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="rating" value="4" id="rr4"><label class="form-check-label" for="rr4">4 · Good</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="rating" value="3" id="rr3"><label class="form-check-label" for="rr3">3 · Okay</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="rating" value="2" id="rr2"><label class="form-check-label" for="rr2">2 · Poor</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="rating" value="1" id="rr1"><label class="form-check-label" for="rr1">1 · Very bad</label></div>
+              </div>
+            </div>
+            <div class="mb-3"><label class="form-label" for="rr-title">Title (optional)</label><input class="form-control" id="rr-title" name="title" maxlength="150"></div>
+            <div class="mb-3"><label class="form-label" for="rr-comment">Comment (optional)</label><textarea class="form-control" id="rr-comment" name="comment" rows="3"></textarea></div>
+            <button type="submit" class="btn btn-navy">Publish review</button>
+          </form>
+        </div>
+        {% endif %}
+
+        {% if review %}
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h6 mb-2">Your review</h2>
+          <div class="stars">{% for i in "12345" %}<i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star off{% endif %}"></i>{% endfor %}</div>
+          {% if review.title %}<div class="fw-600 mt-1">{{ review.title }}</div>{% endif %}
+          {% if review.comment %}<p class="small text-muted-2 mb-0">{{ review.comment }}</p>{% endif %}
+        </div>
+        {% endif %}
+
+        <div class="card-rvc card-pad-lg">
+          <h2 class="h6 mb-3">Status history</h2>
+          <ul class="timeline">
+            {% for h in status_history %}
+              <li><div class="fw-600 small text-navy">{{ h.get_new_status_display }}</div><div class="small-xs text-muted-2">{{ h.created_at|date:"d M Y, H:i" }}{% if h.changed_by %} · {{ h.changed_by.get_short_name }}{% endif %}{% if h.note %} · {{ h.note }}{% endif %}</div></li>
+            {% empty %}
+              <li><div class="fw-600 small text-navy">{{ booking.get_status_display }}</div><div class="small-xs text-muted-2">{{ booking.created_at|date:"d M Y, H:i" }}</div></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h6 mb-3">Price summary</h2>
+          {% if booking.pricing_snapshot %}
+            {% with snap=booking.pricing_snapshot %}
+            <div class="d-flex justify-content-between small mb-1"><span class="text-muted-2">Vehicle rental ({{ snap.days }} day{{ snap.days|pluralize }} at {{ snap.daily_rate|rwf }})</span><span class="fw-600">{{ snap.rental_subtotal|rwf }}</span></div>
+            {% if snap.chauffeur_fee %}<div class="d-flex justify-content-between small mb-1"><span class="text-muted-2">Chauffeur service ({{ snap.chauffeur_days }} day{{ snap.chauffeur_days|pluralize }})</span><span class="fw-600">{{ snap.chauffeur_fee|rwf }}</span></div>{% endif %}
+            <div class="d-flex justify-content-between border-top pt-2 mt-2 fw-800 text-navy"><span>Total rental</span><span>{{ snap.total_amount|rwf }}</span></div>
+            {% if snap.deposit_amount %}<div class="d-flex justify-content-between small text-muted-2 mt-1"><span>Refundable deposit</span><span>{{ snap.deposit_amount|rwf }}</span></div>{% endif %}
+            <div class="small-xs text-muted-2 mt-2">Prices are locked for this booking. Platform commission ({{ snap.commission_rate }}%) is recorded on the provider's ledger and is not added to your total.</div>
+            {% endwith %}
+          {% else %}
+            <div class="d-flex justify-content-between fw-800 text-navy"><span>Total rental</span><span>{{ booking.total_amount|rwf }}</span></div>
+          {% endif %}
+        </div>
+
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h6 mb-3">Payment history</h2>
+          {% for p in payments %}
+            <div class="d-flex justify-content-between align-items-start gap-2 border-bottom pb-2 mb-2">
+              <div>
+                <div class="fw-600 small">{{ p.reference }} <span class="text-muted-2 fw-400">· {{ p.get_method_display }}</span></div>
+                <div class="small-xs text-muted-2">{{ p.created_at|date:"d M Y, H:i" }} · {{ p.get_purpose_display }}</div>
+                {% for r in p.refunds.all %}<div class="small-xs text-success">Refund {{ r.amount|rwf }}: {{ r.get_status_display }}</div>{% endfor %}
+              </div>
+              <div class="text-end">
+                <div class="fw-700 small">{{ p.amount|rwf }}</div>
+                <span class="badge-soft badge-soft-{{ p.status|status_tone }}">{{ p.get_status_display }}</span>
+              </div>
+            </div>
+          {% empty %}
+            <p class="small text-muted-2 mb-0">No payment records yet. Payment is handled directly between you and the provider unless online payment was requested.</p>
+          {% endfor %}
+        </div>
+
+        {% if can_cancel %}
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h6 mb-2">Cancel this booking</h2>
+          <p class="small text-muted-2">Any online payment is refunded according to the <a href="{% url 'core:help_center' %}#cancellation">cancellation policy</a>.</p>
+          <form method="post" action="{% url 'rentals:cancel' booking.reference %}" onsubmit="return confirm('Cancel booking {{ booking.reference }}?');">
+            {% csrf_token %}
+            {% include "partials/field.html" with field=cancel_form.reason %}
+            {% include "partials/field.html" with field=cancel_form.note %}
+            <button type="submit" class="btn btn-outline-danger w-100">Cancel booking</button>
+          </form>
+        </div>
+        {% endif %}
+
+        {% if is_provider_view %}
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h6 mb-3">Provider actions</h2>
+          <div class="d-grid gap-2">
+            {% if booking.status == 'pending_approval' %}
+              <form method="post" action="{% url 'rentals:provider_action' booking.reference 'approve' %}">{% csrf_token %}<button class="btn btn-accent w-100"><i class="bi bi-check-lg me-1"></i>Approve booking</button></form>
+              <form method="post" action="{% url 'rentals:provider_action' booking.reference 'reject' %}">{% csrf_token %}<input type="hidden" name="reason" value="Provider unavailable"><button class="btn btn-outline-danger w-100">Reject booking</button></form>
+            {% elif booking.status == 'confirmed' %}
+              <form method="post" action="{% url 'rentals:provider_action' booking.reference 'start' %}">{% csrf_token %}<button class="btn btn-navy w-100"><i class="bi bi-play-fill me-1"></i>Mark as started (pickup)</button></form>
+              <form method="post" action="{% url 'rentals:provider_action' booking.reference 'complete' %}">{% csrf_token %}<button class="btn btn-accent w-100"><i class="bi bi-check2-circle me-1"></i>Mark as completed</button></form>
+            {% elif booking.status == 'in_progress' %}
+              <form method="post" action="{% url 'rentals:provider_action' booking.reference 'complete' %}">{% csrf_token %}<button class="btn btn-accent w-100"><i class="bi bi-check2-circle me-1"></i>Mark as completed</button></form>
+            {% else %}
+              <p class="small text-muted-2 mb-0">No provider actions are available for a {{ booking.get_status_display|lower }} booking.</p>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="card-rvc card-pad-lg">
+          <h2 class="h6 mb-2">Need to talk to the provider?</h2>
+          {% if not is_provider_view and user.pk != booking.provider.user_id %}
+            <a href="{% url 'messaging:start' %}?provider={{ booking.provider.slug }}&rental={{ booking.reference }}" class="btn btn-outline-navy w-100 mb-2"><i class="bi bi-chat-dots me-1"></i>Message provider</a>
+          {% endif %}
+          <a href="{% url 'dashboard:customer_rentals' %}" class="btn btn-outline-navy w-100 mb-2">All my rental bookings</a>
+          <a href="{% url 'core:contact' %}" class="btn btn-outline-navy w-100">Contact support</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

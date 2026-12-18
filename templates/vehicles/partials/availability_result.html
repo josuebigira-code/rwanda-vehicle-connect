@@ -1,0 +1,16 @@
+{% load rvc %}
+{% if available and quote %}
+  <div class="alert alert-success py-2 mb-2 small"><i class="bi bi-check-circle-fill me-1"></i>Available from <strong>{{ start_date|date:"d M Y" }}</strong> to <strong>{{ end_date|date:"d M Y" }}</strong></div>
+  <div class="border rounded-3 p-3 mb-2" style="background:var(--navy-50);">
+    <div class="fw-700 text-navy mb-2 small text-uppercase" style="letter-spacing:.06em;">Price breakdown</div>
+    {% for line in quote.breakdown %}
+      <div class="d-flex justify-content-between small mb-1"><span class="text-muted-2">{{ line.label }}</span><span class="fw-600">{{ line.amount|rwf }}</span></div>
+    {% endfor %}
+    <div class="d-flex justify-content-between border-top pt-2 mt-2 fw-700 text-navy"><span>Total for {{ quote.days }} day{{ quote.days|pluralize }}</span><span>{{ quote.total_amount|rwf }}</span></div>
+    {% if quote.deposit_amount %}<div class="d-flex justify-content-between small text-muted-2 mt-1"><span>Refundable deposit (paid to provider)</span><span>{{ quote.deposit_amount|rwf }}</span></div>{% endif %}
+  </div>
+{% elif reason %}
+  <div class="alert alert-warning py-2 mb-2 small"><i class="bi bi-exclamation-triangle-fill me-1"></i>{{ reason }}</div>
+{% else %}
+  <div class="small text-muted-2 mb-2"><i class="bi bi-calendar-check me-1"></i>Choose your dates to check availability and see the total price.</div>
+{% endif %}

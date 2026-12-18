@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load rvc %}
+{% block title %}Route request: {{ route_request.origin.name }} → {{ route_request.destination.name }} — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="py-4">
+  <div class="container" style="max-width: 960px;">
+    <nav aria-label="breadcrumb" class="small mb-3">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'shared_transport:search' %}">Book a seat</a></li>
+        {% if user_is_provider %}<li class="breadcrumb-item"><a href="{% url 'route_requests:demand' %}">Route demand</a></li>{% endif %}
+        <li class="breadcrumb-item active">Route request #{{ route_request.pk }}</li>
+      </ol>
+    </nav>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+      <div>
+        <h1 class="h3 mb-1">{{ route_request.origin.name }} → {{ route_request.destination.name }}</h1>
+        <div class="text-muted-2">Posted by {{ route_request.customer.get_short_name }} on {{ route_request.created_at|date:"d M Y" }}</div>
+      </div>
+      <span class="badge-soft badge-soft-{{ route_request.status|status_tone }} fs-6">{{ route_request.get_status_display }}</span>
+    </div>
+
+    <div class="alert alert-light border small"><i class="bi bi-info-circle me-1"></i>This is a route request, <strong>not a booking</strong>. No seat is reserved and no payment was taken.</div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h6 mb-3">Request details</h2>
+          <div class="row g-3 small">
+            <div class="col-md-6"><div class="text-muted-2">From</div><div class="fw-600">{{ route_request.origin.name }}{% if route_request.origin.district %} · {{ route_request.origin.district.name }} District{% endif %}</div></div>
+            <div class="col-md-6"><div class="text-muted-2">To</div><div class="fw-600">{{ route_request.destination.name }}{% if route_request.destination.district %} · {{ route_request.destination.district.name }} District{% endif %}</div></div>
+            <div class="col-md-6"><div class="text-muted-2">Travel date</div><div class="fw-600">{{ route_request.travel_date|date:"l, d F Y" }}</div></div>
+            <div class="col-md-6"><div class="text-muted-2">Preferred time</div><div class="fw-600">{{ route_request.preferred_time|default:"Any time" }}</div></div>
+            <div class="col-md-6"><div class="text-muted-2">Passengers</div><div class="fw-600">{{ route_request.passengers }}</div></div>
+            <div class="col-md-6"><div class="text-muted-2">Provider interests</div><div class="fw-600">{{ provider_interest_count }}</div></div>
+          </div>
+          {% if route_request.message %}<hr><div class="small text-muted-2 mb-1">Message</div><p class="mb-0">{{ route_request.message|linebreaksbr }}</p>{% endif %}
+        </div>
+
+        {% if matching_trips %}
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h5 mb-3">Matching trips you can book</h2>
+          <div class="row g-3">
+            {% for trip in matching_trips %}<div class="col-md-6">{% include "partials/trip_card.html" with trip=trip %}</div>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if user_is_provider or user_is_admin %}
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h5 mb-3">Interested providers</h2>
+          {% for interest in interests %}
+            <div class="d-flex justify-content-between align-items-start gap-2 border-bottom pb-2 mb-2 small">
+              <div>
+                <div class="fw-600 text-navy">{{ interest.provider.display_name }}</div>
+                {% if interest.message %}<div class="text-muted-2">{{ interest.message }}</div>{% endif %}
+              </div>
+              <span class="text-muted-2">{{ interest.created_at|date:"d M H:i" }}</span>
+            </div>
+          {% empty %}
+            <p class="small text-muted-2 mb-0">No provider has responded yet.</p>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-5">
+        {% if can_express_interest and not is_interested_provider and route_request.status == 'open' %}
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h5">Can you serve this route?</h2>
+          <p class="small text-muted-2">Express your interest so the passenger is notified. Then publish a scheduled trip so passengers can book and pay online.</p>
+          <form method="post" action="{% url 'route_requests:express_interest' route_request.pk %}">
+            {% csrf_token %}
+            <label class="form-label" for="interest-message">Message to the passenger (optional)</label>
+            <textarea class="form-control mb-2" id="interest-message" name="message" rows="3" maxlength="500" placeholder="Example: I can depart at 07:00 from the bus park."></textarea>
+            <button type="submit" class="btn btn-accent w-100"><i class="bi bi-hand-thumbs-up me-1"></i>I can serve this route</button>
+          </form>
+          <a href="{% url 'dashboard:provider_trip_create' %}" class="btn btn-outline-navy w-100 mt-2">Publish a trip</a>
+        </div>
+        {% elif is_interested_provider %}
+          <div class="alert alert-success small"><i class="bi bi-check-circle-fill me-1"></i>You expressed interest in this route. The passenger was notified.</div>
+        {% endif %}
+
+        {% if is_customer and route_request.status == 'open' %}
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h6 mb-2">No longer need this route?</h2>
+          <form method="post" action="{% url 'route_requests:close' route_request.pk %}" onsubmit="return confirm('Close this route request?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger w-100">Close request</button>
+          </form>
+        </div>
+        {% endif %}
+
+        {% if user_is_provider and route_request.status == 'open' %}
+        <div class="card-rvc card-pad-lg">
+          <h2 class="h6 mb-2">Respond to passengers</h2>
+          <p class="small text-muted-2">Route requests show demand. A request alone does not create a trip or a booking.</p>
+          <a href="{% url 'route_requests:demand' %}" class="btn btn-outline-navy w-100">All open route requests</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

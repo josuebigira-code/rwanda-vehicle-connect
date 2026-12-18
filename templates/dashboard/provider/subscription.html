@@ -1,0 +1,86 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Subscription — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Subscription</h1>
+    <p class="dash-subtitle mb-0">Your plan controls how many vehicles you can list and how many trips you can publish each month.</p>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="card-rvc card-pad-lg h-100">
+      <h2 class="h6 text-uppercase text-muted-2" style="letter-spacing:.08em;">Current plan</h2>
+      {% if subscription %}
+        <div class="d-flex align-items-center gap-2 mt-2">
+          <span class="fs-3 fw-800 text-navy">{{ subscription.plan.name }}</span>
+          <span class="badge-soft badge-soft-success">{{ subscription.get_status_display }}</span>
+        </div>
+        <p class="small text-muted-2 mb-2">{% if subscription.end_date %}Active until {{ subscription.end_date|date:"d M Y" }}{% if subscription.days_remaining is not None %} · {{ subscription.days_remaining }} day{{ subscription.days_remaining|pluralize }} left{% endif %}.{% else %}No end date.{% endif %}</p>
+        {% if subscription.plan.description %}<p class="small text-muted-2">{{ subscription.plan.description }}</p>{% endif %}
+      {% else %}
+        <p class="text-muted-2 mt-2 mb-0">You are on the free limits. Choose a plan below to unlock more vehicles and trips.</p>
+      {% endif %}
+      <hr>
+      <div class="row g-3 small">
+        <div class="col-6"><div class="text-muted-2">Vehicles</div><div class="fw-700 text-navy">{{ vehicle_usage }} / {{ vehicle_limit|default:"Unlimited" }}</div></div>
+        <div class="col-6"><div class="text-muted-2">Trips this month</div><div class="fw-700 text-navy">{{ trips_used }}</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card-rvc card-pad-lg h-100">
+      <h2 class="h6 text-uppercase text-muted-2" style="letter-spacing:.08em;">Choose a plan</h2>
+      <form method="post">
+        {% csrf_token %}
+        <div class="d-grid gap-2 mt-2">
+          {% for plan in plans %}
+            <label class="d-flex align-items-start gap-3 p-3 rounded-4 border" style="cursor:pointer;{% if subscription and subscription.plan_id == plan.id %}background:var(--green-50);border-color:var(--green-500) !important;{% endif %}">
+              <input type="radio" name="plan" value="{{ plan.id }}" class="form-check-input mt-1" {% if subscription and subscription.plan_id == plan.id %}checked{% else %}required{% endif %}>
+              <span class="flex-grow-1">
+                <span class="d-flex flex-wrap justify-content-between gap-2">
+                  <span class="fw-700 text-navy">{{ plan.name }}</span>
+                  <span class="fw-700 text-navy">{{ plan.price|rwf }} <span class="small text-muted-2 fw-500">/ {{ plan.get_billing_period_display|lower }}</span></span>
+                </span>
+                {% if plan.description %}<span class="small text-muted-2 d-block">{{ plan.description }}</span>{% endif %}
+                <span class="small text-muted-2 d-block">Up to {{ plan.max_vehicles|default:"unlimited" }} vehicles · {{ plan.max_trips_per_month|default:"unlimited" }} trips per month{% if plan.commission_discount_percent %} · {{ plan.commission_discount_percent }}% commission discount{% endif %}</span>
+              </span>
+            </label>
+          {% empty %}
+            <p class="text-muted-2">No plans are available. Contact support.</p>
+          {% endfor %}
+        </div>
+        <div class="row g-2 align-items-end mt-3">
+          <div class="col-md-7">{% include "partials/field.html" with field=form.method %}</div>
+          <div class="col-md-5 d-grid"><button type="submit" class="btn btn-accent btn-lg">Subscribe</button></div>
+        </div>
+        <p class="small text-muted-2 mt-2 mb-0"><i class="bi bi-shield-check me-1"></i>Paid plans activate only after the online payment is verified. Free plans activate immediately. Payment is made with MTN Mobile Money or Airtel Money through the platform checkout.</p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card-rvc">
+  <div class="panel-head"><h2 class="panel-title">Subscription history</h2></div>
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Plan</th><th>Status</th><th>Start</th><th>End</th><th>Amount</th></tr></thead>
+      <tbody>
+        {% for s in history %}
+        <tr>
+          <td class="fw-600">{{ s.plan.name }}</td>
+          <td><span class="badge-soft badge-soft-{{ s.status|status_tone }}">{{ s.get_status_display }}</span></td>
+          <td>{{ s.start_date|date:"d M Y" }}</td>
+          <td>{{ s.end_date|date:"d M Y"|default:"—" }}</td>
+          <td>{{ s.amount_paid|rwf }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted-2 py-4">No subscriptions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

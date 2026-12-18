@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% load rvc %}
+{% block title %}{{ vehicle.title }} for rent in {{ vehicle.location_label }} — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="py-4">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="small mb-3">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'vehicles:list' %}">Vehicles</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'vehicles:list' %}?category={{ vehicle.category.slug }}">{{ vehicle.category.name }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ vehicle.title }}</li>
+      </ol>
+    </nav>
+
+    {% if not vehicle.is_public %}
+      <div class="alert alert-warning"><i class="bi bi-eye-slash me-1"></i><strong>Preview:</strong> this listing is not visible to customers yet. Current status: {{ vehicle.get_status_display }}.</div>
+    {% endif %}
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card-rvc overflow-hidden mb-4" x-data="{ active: '{% if vehicle.primary_image %}{{ vehicle.primary_image.image.url }}{% endif %}' }">
+          <div class="vehicle-media" style="aspect-ratio: 16/9;">
+            {% if vehicle.primary_image %}
+              <img :src="active" src="{{ vehicle.primary_image.image.url }}" alt="{{ vehicle.primary_image.alt_text|default:vehicle.title }}" style="width:100%;height:100%;object-fit:cover;">
+            {% else %}
+              <div class="placeholder-icon"><i class="bi bi-car-front"></i></div>
+            {% endif %}
+            <div class="vehicle-chip">
+              <span class="badge-soft">{{ vehicle.category.name }}</span>
+              {% if vehicle.is_verified %}<span class="badge-soft badge-soft-success"><i class="bi bi-patch-check-fill"></i>Verified vehicle</span>{% endif %}
+            </div>
+          </div>
+          {% if vehicle.images.count > 1 %}
+          <div class="d-flex gap-2 p-2 overflow-auto" style="background:#fff;">
+            {% for image in vehicle.images.all %}
+              <button type="button" class="btn p-0 border rounded-2 overflow-hidden" style="width:86px;height:60px;flex:0 0 86px;" @click="active = '{{ image.image.url }}'" aria-label="Show photo {{ forloop.counter }}">
+                <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:vehicle.title }}" style="width:100%;height:100%;object-fit:cover;">
+              </button>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="card-rvc card-pad-lg mb-4">
+          <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start mb-2">
+            <div>
+              <h1 class="h3 mb-1">{{ vehicle.title }}{% if vehicle.year %} <span class="text-muted-2 fw-500">({{ vehicle.year }})</span>{% endif %}</h1>
+              <div class="vehicle-meta">
+                <span><i class="bi bi-geo-alt me-1"></i>{{ vehicle.location_label }}</span>
+                {% if vehicle.rating_average %}
+                  <span><i class="bi bi-star-fill text-warning me-1"></i>{{ vehicle.rating_average }} · {{ vehicle.rating_count }} review{{ vehicle.rating_count|pluralize }}</span>
+                {% else %}
+                  <span><i class="bi bi-star me-1"></i>No reviews yet</span>
+                {% endif %}
+                {% if vehicle.total_trips %}<span><i class="bi bi-check2-circle me-1"></i>{{ vehicle.total_trips }} completed trip{{ vehicle.total_trips|pluralize }}</span>{% endif %}
+              </div>
+            </div>
+            {% if user.is_authenticated %}
+              <div class="d-flex align-items-center gap-2">
+                {% include "vehicles/partials/save_button.html" with is_saved=is_saved %}
+                <a href="{% url 'messaging:start' %}?provider={{ vehicle.provider.slug }}" class="btn btn-outline-navy btn-sm"><i class="bi bi-chat-dots me-1"></i>Message provider</a>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="vehicle-specs my-3">
+            <span class="spec-pill"><i class="bi bi-people"></i>{{ vehicle.seats }} seats</span>
+            <span class="spec-pill"><i class="bi bi-gear"></i>{{ vehicle.get_transmission_display }}</span>
+            <span class="spec-pill"><i class="bi bi-fuel-pump"></i>{{ vehicle.get_fuel_type_display }}</span>
+            {% if vehicle.doors %}<span class="spec-pill"><i class="bi bi-door-open"></i>{{ vehicle.doors }} doors</span>{% endif %}
+            {% if vehicle.color %}<span class="spec-pill"><i class="bi bi-palette"></i>{{ vehicle.color }}</span>{% endif %}
+            {% if vehicle.supports_self_drive %}<span class="spec-pill"><i class="bi bi-key"></i>Self-drive</span>{% endif %}
+            {% if vehicle.supports_chauffeur %}<span class="spec-pill"><i class="bi bi-person-badge"></i>Chauffeur-driven</span>{% endif %}
+          </div>
+
+          {% if vehicle.description %}<p class="text-muted-2 mb-3">{{ vehicle.description|linebreaksbr }}</p>{% endif %}
+          {% if vehicle.feature_list %}
+            <h2 class="h6 mb-2">Features</h2>
+            <div class="d-flex flex-wrap gap-2">
+              {% for feature in vehicle.feature_list %}<span class="badge-soft"><i class="bi bi-check2"></i>{{ feature }}</span>{% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h5 mb-3">Rental conditions</h2>
+          <div class="row g-3 small">
+            <div class="col-md-6">
+              <div class="d-flex gap-2"><i class="bi bi-lightning-charge-fill text-accent mt-1"></i><div><strong>{% if vehicle.instant_booking %}Instant booking{% else %}Manual approval by provider{% endif %}</strong><div class="text-muted-2">{% if vehicle.instant_booking %}Your booking is confirmed immediately when the dates are free.{% else %}The provider reviews each request before confirming.{% endif %}</div></div></div>
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex gap-2"><i class="bi bi-shield-check text-accent mt-1"></i><div><strong>Cancellation policy</strong><div class="text-muted-2">Cancel from your booking page. Refund windows for online payments are explained in the <a href="{% url 'core:help_center' %}#cancellation">cancellation policy</a>.</div></div></div>
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex gap-2"><i class="bi bi-cash-coin text-accent mt-1"></i><div><strong>Payment</strong><div class="text-muted-2">Pay the provider as agreed at pickup, unless an online deposit or payment is requested at booking.</div></div></div>
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex gap-2"><i class="bi bi-pin-map text-accent mt-1"></i><div><strong>Pickup</strong><div class="text-muted-2">{{ vehicle.pickup_address|default:vehicle.location_label }}</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-rvc card-pad-lg">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Customer reviews</h2>
+            {% if vehicle.rating_average %}<span class="stars"><i class="bi bi-star-fill"></i><span class="ms-1 fw-700 text-navy">{{ vehicle.rating_average }}</span></span>{% endif %}
+          </div>
+          {% for review in reviews %}
+            <div class="border-bottom pb-3 mb-3">
+              <div class="d-flex justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="avatar-circle">{{ review.author.full_name|initials }}</span>
+                  <div><div class="fw-600 small">{{ review.author.get_short_name }}</div><div class="small-xs text-muted-2">{{ review.created_at|date:"d M Y" }}</div></div>
+                </div>
+                <span class="stars small">{% for i in "12345" %}<i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star off{% endif %}"></i>{% endfor %}</span>
+              </div>
+              {% if review.title %}<div class="fw-600 mt-2">{{ review.title }}</div>{% endif %}
+              {% if review.comment %}<p class="text-muted-2 small mb-0 mt-1">{{ review.comment }}</p>{% endif %}
+            </div>
+          {% empty %}
+            <p class="text-muted-2 small mb-0">No reviews yet. Reviews can be written by customers after a completed rental.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="sticky-lg">
+          <div class="card-rvc card-pad-lg mb-3">
+            <div class="d-flex align-items-end justify-content-between mb-1">
+              <div><span class="price-main fs-3">{{ vehicle.daily_price|rwf }}</span><span class="price-period"> / day</span></div>
+              {% if vehicle.weekly_price %}<span class="badge-soft">Weekly {{ vehicle.weekly_price|rwf }}</span>{% endif %}
+            </div>
+            {% if vehicle.monthly_price %}<div class="small text-muted-2 mb-2">Monthly rate: <strong>{{ vehicle.monthly_price|rwf }}</strong></div>{% endif %}
+            {% if vehicle.supports_chauffeur and vehicle.chauffeur_daily_fee %}<div class="small text-muted-2 mb-2">Chauffeur: <strong>+{{ vehicle.chauffeur_daily_fee|rwf }}</strong> / day</div>{% endif %}
+            {% if vehicle.deposit_amount %}<div class="small text-muted-2 mb-2">Refundable deposit: <strong>{{ vehicle.deposit_amount|rwf }}</strong></div>{% endif %}
+
+            {% if vehicle.is_public %}
+            <form id="booking-form" method="post" action="{% url 'rentals:book' vehicle.pk %}" hx-get="{% url 'vehicles:availability' vehicle.pk %}" hx-target="#availability-box" hx-swap="innerHTML" hx-trigger="change" hx-indicator="#availability-spinner" class="mt-3">
+              {% csrf_token %}
+              {% for field in booking_form %}
+                {% if field.name == "payment_method" %}
+                  <div class="mb-3 d-none" id="payment-method-wrap">{% include "partials/field.html" with field=field %}</div>
+                {% else %}
+                  {% include "partials/field.html" with field=field %}
+                {% endif %}
+              {% endfor %}
+              <div id="availability-spinner" class="htmx-indicator small text-muted-2 mb-2"><span class="spinner-border spinner-border-sm me-1"></span>Checking availability...</div>
+              <div id="availability-box" class="mb-3">{% include "vehicles/partials/availability_result.html" with available=False reason="" %}</div>
+              {% if user.is_authenticated %}
+                <button type="submit" id="book-submit" class="btn btn-accent btn-lg w-100">Book this vehicle</button>
+                <p class="small text-muted-2 text-center mt-2 mb-0"><i class="bi bi-shield-check me-1"></i>No charge now unless online payment is required.</p>
+              {% else %}
+                <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" class="btn btn-accent btn-lg w-100">Sign in to book</a>
+              {% endif %}
+            </form>
+            {% else %}
+              <div class="alert alert-light border small mt-3 mb-0">This listing is not open for booking.</div>
+            {% endif %}
+          </div>
+
+          <div class="card-rvc card-pad">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="avatar-circle">{{ vehicle.provider.display_name|initials }}</span>
+              <div class="min-w-0">
+                <a href="{{ vehicle.provider.get_absolute_url }}" class="fw-700 text-navy d-block text-truncate">{{ vehicle.provider.display_name }}</a>
+                <div class="small-xs text-muted-2">{{ vehicle.provider.get_category_display }} · {{ vehicle.provider.district.name }}</div>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="verified-badge"><i class="bi bi-patch-check-fill"></i>Verified provider</span>
+              <span class="badge-soft"><i class="bi bi-star-fill text-warning"></i>{% if vehicle.provider.rating_average %}{{ vehicle.provider.rating_average }} ({{ vehicle.provider.rating_count }}){% else %}New provider{% endif %}</span>
+            </div>
+            <a href="{{ vehicle.provider.get_absolute_url }}" class="btn btn-outline-navy btn-sm w-100 mt-3">View provider profile</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if similar %}
+    <div class="mt-5">
+      <h2 class="h4 mb-3">Similar vehicles</h2>
+      <div class="row g-4">
+        {% for item in similar %}
+        <div class="col-md-6 col-lg-4">{% include "partials/vehicle_card.html" with vehicle=item %}</div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

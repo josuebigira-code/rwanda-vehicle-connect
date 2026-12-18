@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Customer registration — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-11 col-xl-10">
+        <div class="row g-4">
+          <div class="col-lg-4 d-none d-lg-block">
+            <div class="auth-aside">
+              <span class="eyebrow eyebrow-light"><i class="bi bi-person-plus"></i> Customer account</span>
+              <h2 class="mt-3">Start renting and travelling with confidence.</h2>
+              <ul class="check-list mt-4">
+                <li><i class="bi bi-check-circle-fill"></i><span>Book vehicles instantly from verified providers</span></li>
+                <li><i class="bi bi-check-circle-fill"></i><span>Reserve seats and receive digital tickets</span></li>
+                <li><i class="bi bi-check-circle-fill"></i><span>Pay securely with Mobile Money</span></li>
+                <li><i class="bi bi-check-circle-fill"></i><span>Track every booking in your dashboard</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="auth-card">
+              <h1 class="h3 mb-1">Create your customer account</h1>
+              <p class="text-muted-2 mb-4">It takes about two minutes.</p>
+              <form method="post" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                <div class="row g-3">
+                  <div class="col-md-6">{% include "partials/field.html" with field=form.full_name %}</div>
+                  <div class="col-md-6">{% include "partials/field.html" with field=form.email %}</div>
+                  <div class="col-md-6">{% include "partials/field.html" with field=form.phone %}</div>
+                  <div class="col-md-6">{% include "partials/field.html" with field=form.district %}</div>
+                  <div class="col-md-6">{% include "partials/field.html" with field=form.sector %}</div>
+                  <div class="col-md-6">{% include "partials/field.html" with field=form.password1 %}</div>
+                  <div class="col-md-6">{% include "partials/field.html" with field=form.password2 %}</div>
+                  <div class="col-12">{% include "partials/field.html" with field=form.accept_terms %}</div>
+                </div>
+                <button type="submit" class="btn btn-navy btn-lg w-100 mt-2">Create my account</button>
+              </form>
+              <p class="small text-muted-2 mt-3 mb-0">Already registered? <a href="{% url 'accounts:login' %}">Sign in</a>. Want to list vehicles instead? <a href="{% url 'accounts:register_provider' %}">Register as a provider</a>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

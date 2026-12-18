@@ -1,0 +1,33 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Vehicle categories — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Vehicle categories</h1>
+    <p class="dash-subtitle mb-0">Categories used in search filters and vehicle forms.</p>
+  </div>
+  <a href="{% url 'dashboard:admin_category_create' %}" class="btn btn-navy btn-sm"><i class="bi bi-plus-lg me-1"></i>New category</a>
+</div>
+<div class="card-rvc">
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Category</th><th>Slug</th><th>Icon</th><th>Vehicles</th><th>Order</th><th>Status</th><th class="text-end"></th></tr></thead>
+      <tbody>
+        {% for c in categories %}
+        <tr>
+          <td><i class="bi {{ c.icon }} me-1 text-navy"></i><span class="fw-600">{{ c.name }}</span>{% if c.description %}<div class="small-xs text-muted-2">{{ c.description }}</div>{% endif %}</td>
+          <td><code class="small">{{ c.slug }}</code></td>
+          <td><code class="small">{{ c.icon }}</code></td>
+          <td>{{ c.vehicles.count }}</td>
+          <td>{{ c.sort_order }}</td>
+          <td>{% if c.is_active %}<span class="badge-soft badge-soft-success">Active</span>{% else %}<span class="badge-soft badge-soft-secondary">Hidden</span>{% endif %}</td>
+          <td class="text-end"><a href="{% url 'dashboard:admin_category_edit' c.pk %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state py-4"><div class="icon"><i class="bi bi-tags"></i></div><h3>No categories</h3><p class="mb-3">Create categories or run the platform seed command.</p><a href="{% url 'dashboard:admin_category_create' %}" class="btn btn-navy">New category</a></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

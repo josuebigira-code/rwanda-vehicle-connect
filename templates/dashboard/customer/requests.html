@@ -1,0 +1,33 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}My route requests — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">My route requests</h1>
+    <p class="dash-subtitle mb-0">Requests tell verified providers where you want to travel. A request is not a booking.</p>
+  </div>
+  <a href="{% url 'route_requests:create' %}" class="btn btn-accent btn-sm"><i class="bi bi-plus-lg me-1"></i>New route request</a>
+</div>
+<div class="card-rvc">
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Route</th><th>Travel date</th><th>Passengers</th><th>Responses</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for r in requests %}
+        <tr>
+          <td><span class="fw-600">{{ r.origin.name }} → {{ r.destination.name }}</span><div class="small-xs text-muted-2">Posted {{ r.created_at|date:"d M Y" }}</div></td>
+          <td>{{ r.travel_date|date:"D, d M Y" }}{% if r.preferred_time %} · {{ r.preferred_time }}{% endif %}</td>
+          <td>{{ r.passengers }}</td>
+          <td>{{ r.interests.count }}</td>
+          <td><span class="badge-soft badge-soft-{{ r.status|status_tone }}">{{ r.get_status_display }}</span></td>
+          <td class="text-end"><a href="{% url 'route_requests:detail' r.pk %}" class="btn btn-outline-navy btn-sm">Open</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state py-4"><div class="icon"><i class="bi bi-signpost-split"></i></div><h3>No route requests</h3><p class="mb-3">Can't find a departure? Ask providers to serve your route.</p><a href="{% url 'route_requests:create' %}" class="btn btn-accent">Request a route</a></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

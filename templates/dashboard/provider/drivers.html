@@ -1,0 +1,48 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Drivers — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Drivers</h1>
+    <p class="dash-subtitle mb-0">Drivers for chauffeur-driven rentals and passenger trips. Keep licence expiry dates current.</p>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card-rvc">
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Driver</th><th>Phone</th><th>Licence</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for d in drivers %}
+            <tr>
+              <td class="fw-600">{{ d.full_name }}</td>
+              <td>{{ d.phone }}</td>
+              <td>{{ d.licence_number }}<div class="small-xs {% if not d.licence_is_valid %}text-danger{% else %}text-muted-2{% endif %}">{% if d.licence_expiry %}Expires {{ d.licence_expiry|date:"d M Y" }}{% if not d.licence_is_valid %} · expired{% endif %}{% else %}No expiry recorded{% endif %}</div></td>
+              <td><span class="badge-soft badge-soft-{% if d.status == 'active' %}success{% else %}secondary{% endif %}">{{ d.get_status_display }}</span></td>
+              <td class="text-end">
+                <a href="{% url 'dashboard:provider_driver_edit' d.pk %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
+                <form method="post" action="{% url 'dashboard:provider_driver_delete' d.pk %}" class="d-inline" onsubmit="return confirm('Remove {{ d.full_name|escapejs }}?');">{% csrf_token %}<button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button></form>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5"><div class="empty-state py-4"><div class="icon"><i class="bi bi-person-badge"></i></div><h3>No drivers yet</h3><p class="mb-0">Add drivers so you can assign them to chauffeur bookings and trips.</p></div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card-rvc card-pad-lg">
+      <h2 class="h6 mb-3">Add a driver</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}{% include "partials/field.html" with field=field %}{% endfor %}
+        <button type="submit" class="btn btn-navy w-100">Add driver</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Users — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Users</h1>
+    <p class="dash-subtitle mb-0">Search accounts, change roles and activate or deactivate accounts.</p>
+  </div>
+</div>
+<form class="card-rvc filter-card mb-4" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label" for="u-q">Search</label><input type="search" name="q" id="u-q" class="form-control" value="{{ params.q }}" placeholder="E-mail, name or phone"></div>
+    <div class="col-md-3"><label class="form-label" for="u-role">Role</label><select name="role" id="u-role" class="form-select"><option value="">Any role</option>{% for value, label in roles %}<option value="{{ value }}" {% if params.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><label class="form-label" for="u-active">Status</label><select name="active" id="u-active" class="form-select"><option value="">Any status</option><option value="1" {% if params.active == '1' %}selected{% endif %}>Active</option><option value="0" {% if params.active == '0' %}selected{% endif %}>Deactivated</option></select></div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn btn-navy"><i class="bi bi-search me-1"></i>Filter</button></div>
+  </div>
+</form>
+<div class="card-rvc">
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>User</th><th>Role</th><th>Phone</th><th>District</th><th>Joined</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td><span class="fw-600">{{ u.full_name|default:"—" }}</span><div class="small-xs text-muted-2">{{ u.email }}{% if u.is_staff %} · staff{% endif %}{% if u.is_superuser %} · superuser{% endif %}</div></td>
+          <td><span class="badge-soft badge-soft-{% if u.role == 'admin' %}danger{% elif u.role == 'provider' %}info{% else %}primary{% endif %}">{{ u.get_role_display }}</span></td>
+          <td>{{ u.phone|default:"—" }}</td>
+          <td>{{ u.profile.district.name|default:"—" }}</td>
+          <td class="small">{{ u.date_joined|date:"d M Y" }}</td>
+          <td>{% if u.is_active %}<span class="badge-soft badge-soft-success">Active</span>{% else %}<span class="badge-soft badge-soft-danger">Deactivated</span>{% endif %}</td>
+          <td class="text-end"><a href="{% url 'dashboard:admin_user_detail' u.pk %}" class="btn btn-outline-navy btn-sm">Open</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state py-4"><div class="icon"><i class="bi bi-people"></i></div><h3>No users match your filter</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/pager.html" with page=page %}
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Verification — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Verification &amp; documents</h1>
+    <p class="dash-subtitle mb-0">Status: <span class="badge-soft badge-soft-{{ provider.status|status_tone }}">{{ provider.get_status_display }}</span></p>
+  </div>
+</div>
+
+{% if provider.status == 'verified' %}
+  <div class="alert alert-success"><i class="bi bi-patch-check-fill me-2"></i>Your account is verified{% if provider.verified_at %} since {{ provider.verified_at|date:"d M Y" }}{% endif %}. Keep your documents valid and up to date.</div>
+{% elif provider.status == 'rejected' %}
+  <div class="alert alert-danger"><i class="bi bi-x-octagon-fill me-2"></i><strong>Application rejected.</strong> {{ provider.rejection_reason }} Update your details or documents, then request a new review.</div>
+{% elif provider.status == 'suspended' %}
+  <div class="alert alert-danger"><i class="bi bi-pause-circle-fill me-2"></i><strong>Account suspended.</strong> {{ provider.suspended_reason }} Contact <a href="{% url 'core:contact' %}">support</a> to ask for reinstatement.</div>
+{% elif provider.status == 'under_review' %}
+  <div class="alert alert-info"><i class="bi bi-search me-2"></i>Our team is reviewing your documents. You will receive a notification with the result.</div>
+{% else %}
+  <div class="alert alert-warning"><i class="bi bi-hourglass-split me-2"></i><strong>Application pending.</strong> Upload all required documents below. An administrator reviews your application and verifies your account.</div>
+{% endif %}
+
+{% if issues %}
+  <div class="alert alert-warning">
+    <i class="bi bi-clipboard2-x me-2"></i><strong>Items to complete:</strong>
+    <ul class="mb-1 mt-1 small">{% for issue in issues %}<li>{{ issue }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-xl-6">
+    <div class="card-rvc card-pad-lg mb-4">
+      <h2 class="h6 mb-3">Provider profile</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="profile">
+        {% if profile_form.non_field_errors %}<div class="alert alert-danger">{{ profile_form.non_field_errors }}</div>{% endif %}
+        <div class="row g-3">
+          {% for field in profile_form %}<div class="col-md-6">{% include "partials/field.html" with field=field %}</div>{% endfor %}
+        </div>
+        <button type="submit" class="btn btn-navy mt-2">Save profile</button>
+      </form>
+    </div>
+    {% if provider.status == 'rejected' or provider.status == 'pending' %}
+    <div class="card-rvc card-pad-lg">
+      <h2 class="h6 mb-2">Ready for review?</h2>
+      <p class="small text-muted-2">When your profile and documents are complete, send your application to the review team.</p>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="request_review">
+        <button type="submit" class="btn btn-accent"><i class="bi bi-send me-1"></i>Submit for review</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-xl-6">
+    <div class="card-rvc card-pad-lg mb-4">
+      <h2 class="h6 mb-1">Upload a verification document</h2>
+      <p class="small text-muted-2">National ID or passport, driving licence, business registration certificate, passenger transport licence, tax clearance, insurance. Files are stored privately.</p>
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="document">
+        {% if credential_form.non_field_errors %}<div class="alert alert-danger">{{ credential_form.non_field_errors }}</div>{% endif %}
+        {% for field in credential_form %}{% include "partials/field.html" with field=field %}{% endfor %}
+        <button type="submit" class="btn btn-navy w-100">Upload document</button>
+      </form>
+    </div>
+
+    <div class="card-rvc">
+      <div class="panel-head"><h2 class="panel-title">Uploaded documents</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Document</th><th>Type</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for c in credentials %}
+            <tr>
+              <td><span class="fw-600">{{ c.title }}</span>{% if c.expiry_date %}<div class="small-xs text-muted-2">Expires {{ c.expiry_date|date:"d M Y" }}{% if c.is_expired %} · expired{% endif %}</div>{% endif %}</td>
+              <td>{{ c.get_credential_type_display }}</td>
+              <td><span class="badge-soft badge-soft-{{ c.status|status_tone }}">{{ c.get_status_display }}</span>{% if c.review_notes %}<div class="small-xs text-muted-2">{{ c.review_notes }}</div>{% endif %}</td>
+              <td class="text-end"><a href="{% url 'dashboard:provider_credential_file' c.pk %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-download me-1"></i>Open</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted-2 py-4">No documents uploaded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if verifications %}
+<div class="card-rvc mt-4">
+  <div class="panel-head"><h2 class="panel-title">Review history</h2></div>
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Date</th><th>From</th><th>To</th><th>Reviewer</th><th>Notes</th></tr></thead>
+      <tbody>
+        {% for v in verifications %}
+        <tr>
+          <td>{{ v.created_at|date:"d M Y, H:i" }}</td>
+          <td>{{ v.get_from_status_display }}</td>
+          <td><span class="badge-soft badge-soft-{{ v.to_status|status_tone }}">{{ v.get_to_status_display }}</span></td>
+          <td>{{ v.acted_by.get_short_name|default:"System" }}</td>
+          <td class="small text-muted-2">{{ v.notes|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

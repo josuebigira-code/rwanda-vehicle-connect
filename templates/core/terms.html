@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Terms and conditions — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="section-pad-sm">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="card-rvc card-pad-lg">
+          <span class="eyebrow">Legal</span>
+          <h1 class="mt-2 mb-1">Terms and conditions</h1>
+          <p class="text-muted-2 small">Last updated: {% now "F Y" %}</p>
+
+          <h2 class="h5 mt-4">1. About the platform</h2>
+          <p class="text-muted-2">Rwanda Vehicle Connect is an online marketplace that connects customers with independent vehicle rental providers and passenger transport providers. Providers are independent businesses or individuals; they are not employees or agents of Rwanda Vehicle Connect.</p>
+
+          <h2 class="h5 mt-4">2. Accounts</h2>
+          <p class="text-muted-2">You must give accurate information when you register and keep your login details private. You are responsible for activity on your account. We may suspend accounts that break these terms or the law.</p>
+
+          <h2 class="h5 mt-4">3. Provider verification</h2>
+          <p class="text-muted-2">Only providers whose documents have been reviewed and approved ("Verified") may publish vehicles or trips. Verification confirms that documents were reviewed at a point in time; it is not a guarantee of the quality or safety of any service. Providers must keep their licences, insurance and vehicle documents valid, and must follow all applicable Rwandan laws and regulations, including transport licensing requirements for paid passenger transport.</p>
+
+          <h2 class="h5 mt-4">4. Vehicle rental bookings</h2>
+          <p class="text-muted-2">Instant booking confirms a rental when the vehicle is available for the chosen dates. Providers may choose manual approval, in which case a booking is not confirmed until the provider accepts it. The price shown at booking, including any weekly or monthly rate, chauffeur fee and refundable deposit, is fixed for that booking. The customer and provider agree directly on payment and handover unless the platform enables online payment for the booking. Customers must hold a valid driving licence for self-drive rentals and must not sub-let the vehicle.</p>
+
+          <h2 class="h5 mt-4">5. Passenger transport bookings</h2>
+          <p class="text-muted-2">Trips are scheduled departures and leave at their published departure time, subject to operational delays or cancellations. Seat reservations require online payment before confirmation. Selecting a seat holds it for a limited period; if payment is not verified in time, the seats are released. Each confirmed booking receives a digital ticket that must be presented at boarding. A route request is demand information only and is not a booking or a promise that a trip will operate.</p>
+
+          <h2 class="h5 mt-4">6. Payments, commission and refunds</h2>
+          <p class="text-muted-2">For passenger transport, payments are collected online through the supported payment providers and confirmed only after verification. For vehicle rentals, customers normally pay providers directly; the platform records the commission owed by the provider on confirmed bookings. Refunds follow the cancellation policy published on the platform at the time of cancellation and are made to the original payment method.</p>
+
+          <h2 class="h5 mt-4">7. Cancellations</h2>
+          <p class="text-muted-2">Cancellation windows and refund percentages are published in the Help centre and shown on booking pages. They may be updated by the platform; the policy that applies is the one in force when you cancel.</p>
+
+          <h2 class="h5 mt-4">8. Reviews</h2>
+          <p class="text-muted-2">Only customers with a completed booking may review the provider and vehicle. Reviews must be honest and respectful. Providers may publish one reply to each review. We may remove reviews that are abusive, unlawful or unrelated to a genuine booking.</p>
+
+          <h2 class="h5 mt-4">9. Prohibited conduct</h2>
+          <p class="text-muted-2">Do not upload false documents, impersonate others, share another person's private documents, misuse the messaging system, attempt to access other users' data, or use the platform for unlawful transport operations.</p>
+
+          <h2 class="h5 mt-4">10. Liability</h2>
+          <p class="text-muted-2">The platform provides the marketplace and booking tools. The transport or rental service itself is delivered by the provider. Nothing in these terms limits rights that cannot be limited under applicable Rwandan law.</p>
+
+          <h2 class="h5 mt-4">11. Contact</h2>
+          <p class="text-muted-2 mb-0">Questions about these terms can be sent through our <a href="{% url 'core:contact' %}">contact page</a>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

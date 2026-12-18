@@ -1,0 +1,51 @@
+{% load rvc %}
+{% with trip=trip %}
+<div class="card-rvc card-rvc-lift trip-card">
+  <div class="d-flex justify-content-between align-items-start gap-2">
+    <div class="trip-route">
+      <div class="trip-point">
+        <div class="time">{{ trip.departure_time|date:"H:i" }}</div>
+        <div class="place">{{ trip.route.origin.name }}</div>
+      </div>
+      <div class="trip-line"><span class="line"></span><i class="bi bi-bus-front"></i><span class="line"></span></div>
+      <div class="trip-point text-end">
+        <div class="time">{% if trip.effective_arrival_time %}{{ trip.effective_arrival_time|date:"H:i" }}{% else %}—{% endif %}</div>
+        <div class="place">{{ trip.route.destination.name }}</div>
+      </div>
+    </div>
+    <span class="badge-soft badge-soft-{{ trip.status|status_tone }}">{{ trip.get_status_display }}</span>
+  </div>
+
+  <div class="trip-facts">
+    <span><i class="bi bi-calendar3 me-1"></i>{{ trip.departure_time|date:"D, d M Y" }}</span>
+    <span><i class="bi bi-patch-check me-1"></i>{{ trip.provider.display_name }}</span>
+    {% if trip.vehicle %}<span><i class="bi bi-truck-front me-1"></i>{{ trip.vehicle.category.name }}</span>{% endif %}
+  </div>
+
+  <div>
+    <div class="d-flex justify-content-between small mb-1">
+      <span class="text-muted-2">
+        {% if trip.seats_remaining > 0 %}{{ trip.seats_remaining }} of {{ trip.total_seats }} seats left{% else %}Fully booked{% endif %}
+      </span>
+      {% if trip.status == 'delayed' and trip.delay_minutes %}<span class="text-warning fw-600">Delayed ~{{ trip.delay_minutes }} min</span>{% endif %}
+    </div>
+    <div class="seats-meter {% if trip.seats_remaining == 0 %}full{% elif trip.seats_remaining <= 3 %}low{% endif %}">
+      <span style="width: {% widthratio trip.seats_taken trip.total_seats 100 %}%"></span>
+    </div>
+  </div>
+
+  <div class="trip-footer">
+    <div>
+      <div class="price-main">{{ trip.fare|rwf }} <span class="price-period fw-500">/ seat</span></div>
+      <div class="small-xs text-muted-2">Book by {{ trip.booking_deadline|date:"d M, H:i" }}</div>
+    </div>
+    {% if trip.is_bookable %}
+      <a href="{{ trip.get_absolute_url }}" class="btn btn-accent btn-sm">Book a seat</a>
+    {% elif trip.seats_remaining == 0 and trip.status in 'scheduled delayed' %}
+      <button class="btn btn-outline-secondary btn-sm" disabled>Fully booked</button>
+    {% else %}
+      <a href="{{ trip.get_absolute_url }}" class="btn btn-outline-navy btn-sm">View trip</a>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}

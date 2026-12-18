@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load rvc %}
+{% block title %}{{ conversation.subject }} — Messages — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="section-pad-sm">
+  <div class="container" style="max-width: 860px;">
+    <nav aria-label="breadcrumb" class="small mb-3"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'messaging:inbox' %}">Messages</a></li><li class="breadcrumb-item active">{{ conversation.subject }}</li></ol></nav>
+    <div class="card-rvc overflow-hidden">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 border-bottom">
+        <div class="d-flex align-items-center gap-2 min-w-0">
+          <span class="avatar-circle">{{ other|initials }}</span>
+          <div class="min-w-0">
+            <div class="fw-700 text-navy text-truncate">{{ other.get_full_name|default:other.email }}</div>
+            <div class="small text-muted-2 text-truncate">{{ conversation.subject }}</div>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          {% if conversation.rental_booking %}<a href="{% url 'rentals:detail' conversation.rental_booking.reference %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-car-front me-1"></i>Booking {{ conversation.rental_booking.reference }}</a>{% endif %}
+          {% if conversation.passenger_booking %}<a href="{% url 'shared_transport:booking_detail' conversation.passenger_booking.reference %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-ticket-perforated me-1"></i>Booking {{ conversation.passenger_booking.reference }}</a>{% endif %}
+        </div>
+      </div>
+
+      <div class="chat-body p-3" id="chat-body">
+        {% for message in messages %}
+          {% include "messaging/partials/message.html" with message=message %}
+        {% empty %}
+          <div class="empty-state py-4"><div class="icon"><i class="bi bi-chat-dots"></i></div><h3>No messages yet</h3><p class="mb-0">Write the first message below.</p></div>
+        {% endfor %}
+      </div>
+
+      {% if page_obj.has_previous %}
+      <div class="text-center py-2 border-top"><a href="?page={{ page_obj.previous_page_number }}#chat-body" class="small">Load earlier messages</a></div>
+      {% endif %}
+
+      <form method="post" action="{% url 'messaging:conversation' conversation.pk %}" class="d-flex gap-2 p-3 border-top" style="background:var(--bg);"
+            hx-post="{% url 'messaging:conversation' conversation.pk %}" hx-target="#chat-body" hx-swap="beforeend" hx-on::after-request="this.reset(); document.getElementById('chat-body').scrollTop = document.getElementById('chat-body').scrollHeight;">
+        {% csrf_token %}
+        <label class="visually-hidden" for="reply-body">Message</label>
+        <textarea name="body" id="reply-body" class="form-control" rows="2" maxlength="2000" placeholder="Write a message..." required></textarea>
+        <button type="submit" class="btn btn-navy align-self-end"><i class="bi bi-send me-1"></i>Send</button>
+      </form>
+    </div>
+    <p class="small text-muted-2 mt-2 mb-0"><i class="bi bi-shield-exclamation me-1"></i>Never send passwords, full card numbers or Mobile Money PINs in a message. Payments on the platform go through the checkout page only.</p>
+  </div>
+</section>
+{% endblock %}

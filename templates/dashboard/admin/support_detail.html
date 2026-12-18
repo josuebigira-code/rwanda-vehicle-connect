@@ -1,0 +1,35 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Support: {{ ticket.subject }} — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <a href="{% url 'dashboard:admin_support' %}" class="small"><i class="bi bi-arrow-left me-1"></i>Back to support tickets</a>
+    <h1 class="dash-title mt-1 mb-1">{{ ticket.subject }}</h1>
+    <p class="dash-subtitle mb-0">From {{ ticket.name }} &lt;{{ ticket.email }}&gt; · {{ ticket.created_at|date:"d M Y, H:i" }} · <span class="badge-soft badge-soft-{{ ticket.status|status_tone }}">{{ ticket.get_status_display }}</span></p>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card-rvc card-pad-lg">
+      <h2 class="h6 mb-2">Message</h2>
+      <div class="summary-box small mb-3">{{ ticket.message|linebreaksbr }}</div>
+      <div class="small text-muted-2">Category: {{ ticket.get_category_display }}{% if ticket.user %} · Account: <a href="{% url 'dashboard:admin_user_detail' ticket.user_id %}">{{ ticket.user.email }}</a>{% else %} · Guest message (no account){% endif %}</div>
+      {% if ticket.admin_response %}<hr><h2 class="h6 mb-2">Previous reply</h2><div class="summary-box small">{{ ticket.admin_response|linebreaksbr }}</div>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-rvc card-pad-lg">
+      <h2 class="h6 mb-3">Reply and update status</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% include "partials/field.html" with field=form.admin_response %}
+        {% include "partials/field.html" with field=form.status %}
+        <button type="submit" class="btn btn-navy w-100">Save reply</button>
+      </form>
+      <p class="small text-muted-2 mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>If the ticket has an account, the reply is sent as a notification. Guest messages receive an e-mail reply when e-mail delivery is configured.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

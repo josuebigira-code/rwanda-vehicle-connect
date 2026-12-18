@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load rvc %}
+{% block title %}Message {{ provider.display_name }} — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="section-pad-sm">
+  <div class="container" style="max-width: 680px;">
+    <div class="card-rvc card-pad-lg">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="avatar-circle">{{ provider.display_name|initials }}</span>
+        <div>
+          <div class="fw-700 text-navy">{{ provider.display_name }}</div>
+          <span class="verified-badge small-xs"><i class="bi bi-patch-check-fill"></i>Verified provider</span>
+        </div>
+      </div>
+      <h1 class="h4 mb-1">Send a message</h1>
+      {% if rental_booking %}<p class="small text-muted-2">About rental booking <a href="{% url 'rentals:detail' rental_booking.reference %}">{{ rental_booking.reference }}</a>.</p>{% elif passenger_booking %}<p class="small text-muted-2">About seat booking <a href="{% url 'shared_transport:booking_detail' passenger_booking.reference %}">{{ passenger_booking.reference }}</a>.</p>{% else %}<p class="small text-muted-2">Ask about a vehicle, a trip or a custom rental.</p>{% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="provider" value="{{ provider.slug }}">
+        {% if rental_booking %}<input type="hidden" name="rental" value="{{ rental_booking.reference }}">{% endif %}
+        {% if passenger_booking %}<input type="hidden" name="passenger" value="{{ passenger_booking.reference }}">{% endif %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% include "partials/field.html" with field=form.subject %}
+        {% include "partials/field.html" with field=form.body %}
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-navy"><i class="bi bi-send me-1"></i>Send message</button>
+          <a href="{{ provider.get_absolute_url }}" class="btn btn-outline-navy">Back to profile</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

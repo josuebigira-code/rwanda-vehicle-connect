@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load rvc %}
+{% block title %}{{ provider.display_name }} — Verified provider — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="bg-navy text-white py-4">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <span class="avatar-circle avatar-circle-lg">{{ provider.display_name|initials }}</span>
+      <div class="flex-grow-1">
+        <span class="eyebrow eyebrow-light"><i class="bi bi-patch-check-fill"></i> Verified provider</span>
+        <h1 class="text-white h2 mt-2 mb-1">{{ provider.display_name }}</h1>
+        <div style="color:#cfdcec;">{{ provider.get_category_display }} · {{ provider.district.name }}{% if provider.sector %}, {{ provider.sector.name }}{% endif %}</div>
+      </div>
+      <div class="text-lg-end">
+        {% if provider.rating_count %}
+          <div class="stars fs-5"><i class="bi bi-star-fill"></i></div>
+          <div class="fw-700">{{ provider.rating_average }} <span class="fw-400 small" style="color:#cfdcec;">({{ provider.rating_count }} review{{ provider.rating_count|pluralize }})</span></div>
+        {% else %}
+          <span class="badge-soft">New on the platform</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+<section class="py-4">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h5">About the provider</h2>
+          <p class="text-muted-2 mb-2">{{ provider.description|default:"This verified provider has not added a description yet." }}</p>
+          <div class="d-flex flex-wrap gap-2 small">
+            <span class="badge-soft"><i class="bi bi-geo-alt"></i>{{ provider.district.name }}</span>
+            <span class="badge-soft"><i class="bi bi-calendar-check"></i>Verified {{ provider.verified_at|date:"M Y" }}</span>
+            <span class="badge-soft"><i class="bi bi-briefcase"></i>{{ provider.get_category_display }}</span>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 mb-0">Vehicles to rent</h2>
+          <a href="{% url 'vehicles:list' %}?q={{ provider.business_name|default:provider.user.full_name|urlencode }}" class="small">See more</a>
+        </div>
+        {% if vehicles %}
+          <div class="row g-4 mb-4">
+            {% for vehicle in vehicles %}<div class="col-md-6">{% include "partials/vehicle_card.html" with vehicle=vehicle %}</div>{% endfor %}
+          </div>
+        {% else %}
+          <div class="card-rvc empty-state mb-4"><div class="icon"><i class="bi bi-car-front"></i></div><h3>No active vehicle listings</h3><p class="mb-0">This provider has no published vehicles right now.</p></div>
+        {% endif %}
+
+        <h2 class="h5 mb-3">Upcoming scheduled trips</h2>
+        {% if upcoming_trips %}
+          <div class="row g-3 mb-4">
+            {% for trip in upcoming_trips %}<div class="col-md-6">{% include "partials/trip_card.html" with trip=trip %}</div>{% endfor %}
+          </div>
+        {% else %}
+          <div class="card-rvc empty-state mb-4"><div class="icon"><i class="bi bi-bus-front"></i></div><h3>No upcoming trips</h3><p class="mb-0">This provider has no scheduled trips open for booking right now.</p></div>
+        {% endif %}
+
+        <h2 class="h5 mb-3">Reviews</h2>
+        <div class="card-rvc card-pad-lg">
+          {% for review in reviews %}
+            <div class="border-bottom pb-3 mb-3">
+              <div class="d-flex justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="avatar-circle">{{ review.author.full_name|initials }}</span>
+                  <div><div class="fw-600 small">{{ review.author.get_short_name }}</div><div class="small-xs text-muted-2">{{ review.created_at|date:"d M Y" }}{% if review.vehicle %} · {{ review.vehicle.title }}{% endif %}</div></div>
+                </div>
+                <span class="stars small">{% for i in "12345" %}<i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star off{% endif %}"></i>{% endfor %}</span>
+              </div>
+              {% if review.title %}<div class="fw-600 mt-2">{{ review.title }}</div>{% endif %}
+              {% if review.comment %}<p class="text-muted-2 small mb-0 mt-1">{{ review.comment }}</p>{% endif %}
+              {% if review.provider_reply %}
+                <div class="mt-2 p-2 rounded-3 small" style="background:var(--navy-50);"><strong>{{ provider.display_name }} replied:</strong> {{ review.provider_reply }}</div>
+              {% endif %}
+            </div>
+          {% empty %}
+            <p class="text-muted-2 small mb-0">No reviews yet.</p>
+          {% endfor %}
+          {% if reviews %}<a href="{% url 'providers:reviews' provider.slug %}" class="btn btn-outline-navy btn-sm">All reviews</a>{% endif %}
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card-rvc card-pad-lg sticky-lg">
+          <h2 class="h6 mb-3">Contact this provider</h2>
+          <p class="small text-muted-2">Have a question about a vehicle, a trip or a custom rental? Send a message through the platform.</p>
+          {% if user.is_authenticated %}
+            {% if user.pk == provider.user_id %}
+              <div class="alert alert-light border small mb-0">This is your public provider profile.</div>
+            {% else %}
+              <a href="{% url 'messaging:start' %}?provider={{ provider.slug }}" class="btn btn-navy w-100"><i class="bi bi-chat-dots me-1"></i>Message provider</a>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'accounts:login' %}?next={% url 'providers:detail' provider.slug %}" class="btn btn-navy w-100">Sign in to message</a>
+          {% endif %}
+          <hr>
+          <div class="small text-muted-2">
+            <div class="d-flex gap-2 mb-2"><i class="bi bi-patch-check-fill text-success"></i><span>Identity and business documents reviewed</span></div>
+            <div class="d-flex gap-2 mb-2"><i class="bi bi-shield-lock text-success"></i><span>Private documents are never shown publicly</span></div>
+            <div class="d-flex gap-2"><i class="bi bi-flag text-muted"></i><span>Report a problem: <a href="{% url 'core:contact' %}?category=provider">contact support</a></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

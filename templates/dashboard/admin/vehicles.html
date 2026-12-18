@@ -1,0 +1,88 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Vehicles — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Vehicles</h1>
+    <p class="dash-subtitle mb-0">Approve, reject, suspend or archive vehicle listings. Review vehicle documents before approval.</p>
+  </div>
+</div>
+<form class="card-rvc filter-card mb-4" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-6"><label class="form-label" for="v-q">Search</label><input type="search" name="q" id="v-q" class="form-control" value="{{ params.q }}" placeholder="Make, model, registration or provider"></div>
+    <div class="col-md-4"><label class="form-label" for="v-status">Status</label><select name="status" id="v-status" class="form-select"><option value="">Any status</option>{% for value, label in statuses %}<option value="{{ value }}" {% if params.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn btn-navy"><i class="bi bi-search me-1"></i>Filter</button></div>
+  </div>
+</form>
+
+{% for v in vehicles %}
+<div class="card-rvc card-pad mb-3">
+  <div class="d-flex flex-wrap gap-3">
+    <div class="flex-shrink-0">
+      {% if v.primary_image %}<img src="{{ v.primary_image.image.url }}" alt="" style="width:130px;height:96px;object-fit:cover;border-radius:12px;">{% else %}<span class="feature-icon mb-0" style="width:130px;height:96px;border-radius:12px;"><i class="bi bi-car-front"></i></span>{% endif %}
+    </div>
+    <div class="flex-grow-1 min-w-0">
+      <div class="d-flex flex-wrap justify-content-between gap-2">
+        <div>
+          <a href="{{ v.get_absolute_url }}" class="fw-700 text-navy h6 mb-0 d-inline-block" target="_blank" rel="noopener">{{ v.title }}{% if v.year %} ({{ v.year }}){% endif %}</a>
+          {% if v.is_featured %}<span class="badge-soft badge-soft-info ms-1"><i class="bi bi-star-fill"></i>Featured</span>{% endif %}
+          <div class="small text-muted-2">{{ v.registration_number }} · {{ v.category.name }} · {{ v.seats }} seats · {{ v.location_label }}</div>
+          <div class="small text-muted-2">Provider: <a href="{% url 'dashboard:admin_provider_detail' v.provider_id %}">{{ v.provider.display_name }}</a> ({{ v.provider.get_status_display }}) · {{ v.daily_price|rwf }}/day · {{ v.images.count }} photo{{ v.images.count|pluralize }} · {{ v.documents.count }} doc{{ v.documents.count|pluralize }}</div>
+        </div>
+        <div><span class="badge-soft badge-soft-{{ v.status|status_tone }}">{{ v.get_status_display }}</span>{% if v.is_verified %}<div class="verified-badge small-xs mt-1"><i class="bi bi-patch-check-fill"></i>Approved {{ v.approved_at|date:"d M Y" }}</div>{% endif %}</div>
+      </div>
+      {% if v.rejection_reason and v.status == 'rejected' or v.rejection_reason and v.status == 'suspended' %}<div class="alert alert-warning small py-2 mt-2 mb-0">Reason given: {{ v.rejection_reason }}</div>{% endif %}
+
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        {% if v.status != 'active' %}
+        <form method="post" action="{% url 'dashboard:admin_vehicle_action' v.pk %}">{% csrf_token %}<input type="hidden" name="action" value="approve"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-accent btn-sm" onclick="return confirm('Approve and publish {{ v.title|escapejs }}?');"><i class="bi bi-check-lg me-1"></i>Approve &amp; publish</button></form>
+        {% endif %}
+        <form method="post" action="{% url 'dashboard:admin_vehicle_action' v.pk %}">{% csrf_token %}<input type="hidden" name="action" value="feature"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-outline-navy btn-sm"><i class="bi bi-star me-1"></i>{% if v.is_featured %}Remove featured{% else %}Make featured{% endif %}</button></form>
+        {% if v.status != 'archived' %}
+        <form method="post" action="{% url 'dashboard:admin_vehicle_action' v.pk %}">{% csrf_token %}<input type="hidden" name="action" value="archive"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-outline-navy btn-sm" onclick="return confirm('Archive {{ v.title|escapejs }}?');"><i class="bi bi-archive me-1"></i>Archive</button></form>
+        {% endif %}
+      </div>
+
+      {% if v.documents.all %}
+      <div class="mt-3">
+        <div class="small fw-700 text-navy mb-1">Vehicle documents (private)</div>
+        {% for doc in v.documents.all %}
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border rounded-3 px-2 py-1 mb-1 small">
+          <span><strong>{{ doc.title|default:doc.get_doc_type_display }}</strong> · {{ doc.get_doc_type_display }}{% if doc.expiry_date %} · expires {{ doc.expiry_date|date:"d M Y" }}{% endif %} · <span class="badge-soft badge-soft-{{ doc.status|status_tone }}">{{ doc.get_status_display }}</span>{% if doc.review_notes %} · {{ doc.review_notes }}{% endif %}</span>
+          <span class="d-flex flex-wrap gap-1 align-items-center">
+            <a href="{% url 'dashboard:provider_vehicle_document_file' doc.pk %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-download me-1"></i>Open</a>
+            {% if doc.status != 'verified' %}
+            <form method="post" action="{% url 'dashboard:admin_vehicle_action' v.pk %}">{% csrf_token %}<input type="hidden" name="action" value="document_approve"><input type="hidden" name="document_id" value="{{ doc.pk }}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-accent btn-sm">Verify document</button></form>
+            <form method="post" action="{% url 'dashboard:admin_vehicle_action' v.pk %}" class="d-flex gap-1">{% csrf_token %}<input type="hidden" name="action" value="document_reject"><input type="hidden" name="document_id" value="{{ doc.pk }}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="text" name="reason" class="form-control form-control-sm" style="max-width:190px;" placeholder="Reject reason" required><button class="btn btn-outline-danger btn-sm">Reject</button></form>
+            {% endif %}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="row g-2 mt-2">
+        <div class="col-md-6">
+          <form method="post" action="{% url 'dashboard:admin_vehicle_action' v.pk %}" class="d-flex gap-1">
+            {% csrf_token %}<input type="hidden" name="action" value="reject"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <input type="text" name="reason" class="form-control form-control-sm" placeholder="Reason to reject (sent to provider)" aria-label="Rejection reason" required>
+            <button class="btn btn-outline-danger btn-sm">Reject</button>
+          </form>
+        </div>
+        <div class="col-md-6">
+          <form method="post" action="{% url 'dashboard:admin_vehicle_action' v.pk %}" class="d-flex gap-1">
+            {% csrf_token %}<input type="hidden" name="action" value="suspend"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <input type="text" name="reason" class="form-control form-control-sm" placeholder="Reason to suspend listing" aria-label="Suspension reason" required>
+            <button class="btn btn-outline-danger btn-sm">Suspend</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% empty %}
+  <div class="card-rvc empty-state"><div class="icon"><i class="bi bi-car-front"></i></div><h3>No vehicles match your filter</h3><p class="mb-0">Provider listings appear here as soon as they are submitted.</p></div>
+{% endfor %}
+{% include "partials/pager.html" with page=page %}
+{% endblock %}

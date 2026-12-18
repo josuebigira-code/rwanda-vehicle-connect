@@ -1,0 +1,23 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Edit driver — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <a href="{% url 'dashboard:provider_drivers' %}" class="small"><i class="bi bi-arrow-left me-1"></i>Back to drivers</a>
+    <h1 class="dash-title mt-1 mb-1">Edit driver: {{ driver.full_name }}</h1>
+  </div>
+</div>
+<div class="card-rvc card-pad-lg" style="max-width: 720px;">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-3">
+      {% for field in form %}<div class="col-md-6">{% include "partials/field.html" with field=field %}</div>{% endfor %}
+    </div>
+    <div class="d-flex gap-2 mt-2">
+      <button type="submit" class="btn btn-navy">Save changes</button>
+      <a href="{% url 'dashboard:provider_drivers' %}" class="btn btn-outline-navy">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

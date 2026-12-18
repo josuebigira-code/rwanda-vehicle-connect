@@ -1,0 +1,8 @@
+{% load rvc %}
+<div class="chat-msg {% if message.sender_id == request.user.pk %}mine{% else %}theirs{% endif %}" id="message-{{ message.pk }}">
+  <div class="chat-bubble">{{ message.body|linebreaksbr }}</div>
+  <div class="chat-meta">
+    {% if message.sender_id == request.user.pk %}You{% else %}{{ message.sender.get_short_name }}{% endif %} · {{ message.created_at|date:"d M, H:i" }}
+    {% if message.sender_id == request.user.pk %}<span class="ms-1">Sent</span>{% endif %}
+  </div>
+</div>

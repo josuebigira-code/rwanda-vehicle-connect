@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load rvc %}
+{% block title %}Messages — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="section-pad-sm">
+  <div class="container" style="max-width: 900px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <h1 class="h3 mb-1">Messages</h1>
+        <p class="text-muted-2 mb-0">Conversations about your bookings and questions.</p>
+      </div>
+      <a href="{% url 'providers:directory' %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-patch-check me-1"></i>Find a provider to message</a>
+    </div>
+    <div class="card-rvc">
+      {% for conversation in conversations %}
+        <a href="{% url 'messaging:conversation' conversation.pk %}" class="d-flex align-items-center gap-3 p-3 border-bottom text-navy {% if conversation.unread %}bg-light-rvc{% endif %}">
+          <span class="avatar-circle">{{ conversation.other_user|initials }}</span>
+          <div class="flex-grow-1 min-w-0">
+            <div class="d-flex justify-content-between gap-2">
+              <span class="fw-700 text-truncate">{{ conversation.other_user.get_full_name|default:conversation.other_user.email }}</span>
+              <span class="small-xs text-muted-2 text-nowrap">{{ conversation.last_message_at|date:"d M, H:i"|default:conversation.created_at|date:"d M, H:i" }}</span>
+            </div>
+            <div class="small text-navy fw-600 text-truncate">{{ conversation.subject }}</div>
+            <div class="small text-muted-2 text-truncate">{{ conversation.last_message.body|default:"No messages yet" }}</div>
+          </div>
+          {% if conversation.unread %}<span class="badge rounded-pill text-bg-success">{{ conversation.unread }}</span>{% endif %}
+        </a>
+      {% empty %}
+        <div class="empty-state">
+          <div class="icon"><i class="bi bi-chat-dots"></i></div>
+          <h3>No conversations yet</h3>
+          <p class="mb-3">Start a conversation from a vehicle page, a trip page or a provider profile.</p>
+          <a href="{% url 'providers:directory' %}" class="btn btn-navy">Browse providers</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Admin overview — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Platform overview</h1>
+    <p class="dash-subtitle mb-0">Live figures from the database. No sample or demo data.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'dashboard:admin_providers' %}?status=pending" class="btn btn-navy btn-sm"><i class="bi bi-briefcase me-1"></i>Review providers ({{ pending_providers }})</a>
+    <a href="{% url 'dashboard:admin_vehicles' %}?status=pending" class="btn btn-accent btn-sm"><i class="bi bi-car-front me-1"></i>Review vehicles ({{ pending_vehicles }})</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-people"></i>Users</div><div class="stat-value">{{ user_count }}</div><div class="stat-hint">{{ provider_count }} provider profile{{ provider_count|pluralize }} · {{ verified_providers }} verified</div><span class="stat-icon"><i class="bi bi-people"></i></span></div></div>
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-car-front"></i>Vehicles</div><div class="stat-value">{{ vehicle_count }}</div><div class="stat-hint">{{ pending_vehicles }} waiting for review</div><span class="stat-icon green"><i class="bi bi-car-front"></i></span></div></div>
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-calendar-check"></i>Bookings</div><div class="stat-value">{{ rental_count }}</div><div class="stat-hint">Rentals · {{ passenger_booking_count }} seat booking{{ passenger_booking_count|pluralize }} · {{ trip_count }} trip{{ trip_count|pluralize }}</div><span class="stat-icon"><i class="bi bi-calendar-check"></i></span></div></div>
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-cash-stack"></i>Verified payment volume</div><div class="stat-value">{{ payment_volume|rwf }}</div><div class="stat-hint">Commission owed {{ commission_accrued|rwf }} · settled {{ commission_settled|rwf }}</div><span class="stat-icon amber"><i class="bi bi-cash-stack"></i></span></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-xl-8">
+    <div class="card-rvc h-100">
+      <div class="panel-head"><h2 class="panel-title"><i class="bi bi-graph-up-arrow me-1"></i>Booking value, last 6 months (RWF)</h2></div>
+      <div class="card-pad"><div class="chart-box"><canvas id="adminValueChart" role="img" aria-label="Monthly booking value"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card-rvc h-100">
+      <div class="panel-head"><h2 class="panel-title"><i class="bi bi-pie-chart me-1"></i>Provider statuses</h2></div>
+      <div class="card-pad"><div class="chart-box-sm"><canvas id="providerStatusChart" role="img" aria-label="Provider statuses"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-6">
+    <div class="card-rvc h-100">
+      <div class="panel-head"><h2 class="panel-title">Pending providers</h2><a href="{% url 'dashboard:admin_providers' %}?status=pending" class="small">All</a></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Provider</th><th>Category</th><th>District</th><th></th></tr></thead>
+          <tbody>
+            {% for p in pending_review.providers %}
+            <tr><td class="fw-600">{{ p.display_name }}</td><td>{{ p.get_category_display }}</td><td>{{ p.district.name }}</td><td class="text-end"><a href="{% url 'dashboard:admin_provider_detail' p.pk %}" class="btn btn-outline-navy btn-sm">Review</a></td></tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted-2 py-3">No providers waiting for review.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="card-rvc h-100">
+      <div class="panel-head"><h2 class="panel-title">Vehicles waiting for approval</h2><a href="{% url 'dashboard:admin_vehicles' %}?status=pending" class="small">All</a></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Vehicle</th><th>Provider</th><th>Category</th><th></th></tr></thead>
+          <tbody>
+            {% for v in pending_review.vehicles %}
+            <tr><td class="fw-600">{{ v.title }}</td><td>{{ v.provider.display_name }}</td><td>{{ v.category.name }}</td><td class="text-end"><a href="{% url 'dashboard:admin_vehicles' %}?status=pending&q={{ v.registration_number|urlencode }}" class="btn btn-outline-navy btn-sm">Open list</a></td></tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted-2 py-3">No vehicles waiting for approval.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-xl-6">
+    <div class="card-rvc h-100">
+      <div class="panel-head"><h2 class="panel-title">Recent verified payments</h2><a href="{% url 'dashboard:admin_payments' %}" class="small">All payments</a></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Reference</th><th>Payer</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for p in recent_payments %}
+            <tr><td class="fw-600">{{ p.reference }}</td><td>{{ p.payer.get_short_name|default:"—" }}</td><td>{{ p.amount|rwf }}</td><td><span class="badge-soft badge-soft-{{ p.status|status_tone }}">{{ p.get_status_display }}</span></td><td class="text-end"><a href="{% url 'dashboard:admin_payment_detail' p.pk %}" class="btn btn-outline-navy btn-sm">Open</a></td></tr>
+            {% empty %}<tr><td colspan="5" class="text-center text-muted-2 py-3">No payments yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="card-rvc h-100">
+      <div class="panel-head"><h2 class="panel-title">Support tickets</h2><a href="{% url 'dashboard:admin_support' %}" class="small">All ({{ open_tickets }} open)</a></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Subject</th><th>From</th><th></th></tr></thead>
+          <tbody>
+            {% for t in pending_review.tickets %}
+            <tr><td class="fw-600">{{ t.subject }}</td><td class="small">{{ t.email }}</td><td class="text-end"><a href="{% url 'dashboard:admin_support_detail' t.pk %}" class="btn btn-outline-navy btn-sm">Open</a></td></tr>
+            {% empty %}<tr><td colspan="3" class="text-center text-muted-2 py-3">No open tickets.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card-rvc mt-4">
+  <div class="panel-head"><h2 class="panel-title">Recent audit activity</h2><a href="{% url 'dashboard:admin_audit' %}" class="small">Full audit log</a></div>
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Description</th></tr></thead>
+      <tbody>
+        {% for log in recent_audit %}
+        <tr><td class="small">{{ log.created_at|date:"d M Y, H:i" }}</td><td>{{ log.actor.email|default:"System" }}</td><td><span class="badge-soft">{{ log.action }}</span></td><td class="small text-muted-2">{{ log.description|truncatechars:90 }}</td></tr>
+        {% empty %}<tr><td colspan="4" class="text-center text-muted-2 py-3">No audit entries yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{{ chart_data|json_script:"admin-chart-data" }}
+<script>
+(function () {
+  var data = JSON.parse(document.getElementById("admin-chart-data").textContent);
+  var valueChart = document.getElementById("adminValueChart");
+  if (valueChart && window.Chart) {
+    new Chart(valueChart, {
+      type: "line",
+      data: { labels: data.labels, datasets: [
+        { label: "Rental bookings", data: data.rentals, borderColor: "#0f2a4f", backgroundColor: "rgba(15,42,79,0.12)", fill: true, tension: 0.35 },
+        { label: "Seat bookings", data: data.trips, borderColor: "#16a34a", backgroundColor: "rgba(22,163,74,0.12)", fill: true, tension: 0.35 }
+      ]},
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ": RWF " + Number(c.parsed.y).toLocaleString("en-US"); } } } }, scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return Number(v).toLocaleString("en-US"); } } } } }
+    });
+  }
+  var providerChart = document.getElementById("providerStatusChart");
+  if (providerChart && window.Chart) {
+    new Chart(providerChart, {
+      type: "doughnut",
+      data: { labels: data.provider_status.labels, datasets: [{ data: data.provider_status.values, backgroundColor: ["#d97706", "#2563eb", "#16a34a", "#dc2626", "#64748b"], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } } }
+    });
+  }
+})();
+</script>
+{% endblock %}

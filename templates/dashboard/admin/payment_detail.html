@@ -1,0 +1,94 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Payment {{ payment.reference }} — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <a href="{% url 'dashboard:admin_payments' %}" class="small"><i class="bi bi-arrow-left me-1"></i>Back to payments</a>
+    <h1 class="dash-title mt-1 mb-1">Payment {{ payment.reference }}</h1>
+    <p class="dash-subtitle mb-0">Created {{ payment.created_at|date:"d M Y, H:i" }}{% if payment.paid_at %} · paid {{ payment.paid_at|date:"d M Y, H:i" }}{% endif %}</p>
+  </div>
+  <span class="badge-soft badge-soft-{{ payment.status|status_tone }} fs-6">{{ payment.get_status_display }}</span>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card-rvc card-pad-lg mb-4">
+      <h2 class="h6 mb-3">Details</h2>
+      <div class="row g-3 small">
+        <div class="col-md-6"><div class="text-muted-2">Payer</div><div class="fw-600">{% if payment.payer %}<a href="{% url 'dashboard:admin_user_detail' payment.payer_id %}">{{ payment.payer.full_name|default:payment.payer.email }}</a>{% else %}—{% endif %}</div></div>
+        <div class="col-md-6"><div class="text-muted-2">Provider</div><div class="fw-600">{% if payment.provider %}<a href="{% url 'dashboard:admin_provider_detail' payment.provider_id %}">{{ payment.provider.display_name }}</a>{% else %}Platform{% endif %}</div></div>
+        <div class="col-md-6"><div class="text-muted-2">Purpose</div><div class="fw-600">{{ payment.get_purpose_display }}</div></div>
+        <div class="col-md-6"><div class="text-muted-2">Amount</div><div class="fw-800 fs-5 text-navy">{{ payment.amount|rwf }}</div></div>
+        <div class="col-md-6"><div class="text-muted-2">Method</div><div class="fw-600">{{ payment.get_method_display }}</div></div>
+        <div class="col-md-6"><div class="text-muted-2">Gateway</div><div class="fw-600">{{ payment.gateway|default:"—" }}</div></div>
+        <div class="col-md-6"><div class="text-muted-2">Gateway reference</div><div class="fw-600">{{ payment.gateway_reference|default:"—" }}</div></div>
+        <div class="col-md-6"><div class="text-muted-2">Refunded / refundable</div><div class="fw-600">{{ payment.refunded_total|rwf }} / {{ payment.refundable_amount|rwf }}</div></div>
+        <div class="col-md-6"><div class="text-muted-2">Rental booking</div><div class="fw-600">{% if payment.rental_booking %}<a href="{% url 'rentals:detail' payment.rental_booking.reference %}">{{ payment.rental_booking.reference }}</a>{% else %}—{% endif %}</div></div>
+        <div class="col-md-6"><div class="text-muted-2">Seat booking</div><div class="fw-600">{% if payment.passenger_booking %}<a href="{% url 'shared_transport:booking_detail' payment.passenger_booking.reference %}">{{ payment.passenger_booking.reference }}</a>{% else %}—{% endif %}</div></div>
+      </div>
+      {% if payment.failure_reason %}<div class="alert alert-danger small mt-3 mb-0"><strong>Failure reason:</strong> {{ payment.failure_reason }}</div>{% endif %}
+      {% if payment.instructions %}<div class="alert alert-light border small mt-3 mb-0"><strong>Instructions:</strong> {{ payment.instructions }}</div>{% endif %}
+    </div>
+
+    <div class="card-rvc">
+      <div class="panel-head"><h2 class="panel-title">Gateway transactions</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>When</th><th>Kind</th><th>Reference</th><th>Signature</th><th>Note</th></tr></thead>
+          <tbody>
+            {% for t in transactions %}
+            <tr>
+              <td class="small">{{ t.created_at|date:"d M Y, H:i:s" }}</td>
+              <td><span class="badge-soft">{{ t.get_kind_display }}</span></td>
+              <td class="small">{{ t.reference|default:"—" }}{% if t.idempotency_key %}<div class="small-xs text-muted-2">{{ t.idempotency_key|truncatechars:40 }}</div>{% endif %}</td>
+              <td>{% if t.signature_valid is None %}<span class="small text-muted-2">n/a</span>{% elif t.signature_valid %}<span class="badge-soft badge-soft-success">Valid</span>{% else %}<span class="badge-soft badge-soft-danger">Invalid</span>{% endif %}</td>
+              <td class="small text-muted-2">{{ t.note|default:"" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted-2 py-3">No gateway transactions recorded.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    {% if payment.is_successful and payment.refundable_amount > 0 %}
+    <div class="card-rvc card-pad-lg mb-4">
+      <h2 class="h6 mb-2">Issue a refund</h2>
+      <p class="small text-muted-2">Refundable amount: <strong>{{ payment.refundable_amount|rwf }}</strong>. The gateway refund is attempted automatically. If the gateway does not support refunds, process it manually and complete the refund on the Refunds page.</p>
+      <form method="post" action="{% url 'dashboard:admin_payment_refund' payment.pk %}" onsubmit="return confirm('Issue this refund?');">
+        {% csrf_token %}
+        {% include "partials/field.html" with field=refund_form.amount %}
+        {% include "partials/field.html" with field=refund_form.reason %}
+        <button type="submit" class="btn btn-outline-danger w-100">Record and process refund</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="alert alert-light border small">Refunds are available only for successful payments with a refundable balance.</div>
+    {% endif %}
+
+    <div class="card-rvc">
+      <div class="panel-head"><h2 class="panel-title">Refunds</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Amount</th><th>Reason</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for r in refunds %}
+            <tr>
+              <td class="fw-600">{{ r.amount|rwf }}<div class="small-xs text-muted-2">{{ r.created_at|date:"d M Y" }}</div></td>
+              <td class="small">{{ r.reason }}{% if r.notes %}<div class="small-xs text-muted-2">{{ r.notes }}</div>{% endif %}</td>
+              <td><span class="badge-soft badge-soft-{{ r.status|status_tone }}">{{ r.get_status_display }}</span>{% if r.processed_by %}<div class="small-xs text-muted-2">{{ r.processed_by.get_short_name }}</div>{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center text-muted-2 py-3">No refunds for this payment.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

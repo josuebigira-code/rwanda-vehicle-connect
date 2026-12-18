@@ -1,0 +1,73 @@
+{% load rvc %}
+<header class="site-header">
+  <nav class="navbar navbar-expand-lg navbar-rvc" aria-label="Main navigation">
+    <div class="container">
+      <a class="brand" href="{% url 'core:home' %}">
+        {% include "partials/logo.html" %}
+        <span class="brand-text">
+          <span class="brand-name">Rwanda Vehicle Connect</span>
+          <span class="brand-sub">Rent · Ride · Connect</span>
+        </span>
+      </a>
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-2 text-navy"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav mx-auto my-3 my-lg-0 gap-lg-1">
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'vehicles' %}active{% endif %}" href="{% url 'vehicles:list' %}"><i class="bi bi-car-front me-1"></i>Rent a vehicle</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name in 'search trips trip_detail' and request.resolver_match.namespace == 'shared_transport' %}active{% endif %}" href="{% url 'shared_transport:search' %}"><i class="bi bi-bus-front me-1"></i>Book a seat</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'providers' %}active{% endif %}" href="{% url 'providers:directory' %}"><i class="bi bi-patch-check me-1"></i>Providers</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'core:how_it_works' %}"><i class="bi bi-signpost-split me-1"></i>How it works</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'core:help_center' %}"><i class="bi bi-life-preserver me-1"></i>Help</a></li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap pb-3 pb-lg-0">
+          {% if user.is_authenticated %}
+            <a class="nav-icon-btn" href="{% url 'notifications:list' %}" aria-label="Notifications" title="Notifications">
+              <i class="bi bi-bell fs-5"></i>
+              <span id="nav-notification-badge" hx-get="{% url 'notifications:unread_badge' %}" hx-trigger="every 60s" hx-swap="innerHTML">
+                {% if unread_notifications %}<span class="nav-count">{{ unread_notifications }}</span>{% endif %}
+              </span>
+            </a>
+            <a class="nav-icon-btn" href="{% url 'messaging:inbox' %}" aria-label="Messages" title="Messages">
+              <i class="bi bi-chat-dots fs-5"></i>
+              {% if unread_messages %}<span class="nav-count">{{ unread_messages }}</span>{% endif %}
+            </a>
+            <div class="dropdown" x-data="{ open: false }" @keydown.escape="open = false">
+              <button class="btn btn-link p-0 border-0 text-decoration-none d-flex align-items-center gap-2" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="true">
+                <span class="avatar-circle">{{ user.full_name|default:user.email|initials }}</span>
+                <span class="d-none d-xl-inline text-navy fw-600 small">{{ user.get_short_name }}</span>
+                <i class="bi bi-chevron-down small text-muted"></i>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end dropdown-menu-rvc" :class="{ show: open }" @click.outside="open = false" x-show="open" x-transition.origin.top.right style="display: none;">
+                <div class="dropdown-header-rvc">
+                  <div class="fw-700 text-navy">{{ user.full_name }}</div>
+                  <div class="small-xs">{{ user.email }}</div>
+                </div>
+                <hr class="dropdown-divider my-1">
+                <a class="dropdown-item" href="{% url 'dashboard:home' %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+                {% if user_is_provider %}
+                  <a class="dropdown-item" href="{% url 'dashboard:provider_home' %}"><i class="bi bi-briefcase me-2"></i>{{ user.provider_profile.display_name }}</a>
+                {% endif %}
+                {% if user_is_admin %}
+                  <a class="dropdown-item" href="{% url 'dashboard:admin_home' %}"><i class="bi bi-shield-lock me-2"></i>Admin dashboard</a>
+                {% endif %}
+                <a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i>Profile settings</a>
+                <a class="dropdown-item" href="{% url 'notifications:preferences' %}"><i class="bi bi-sliders me-2"></i>Notification settings</a>
+                <hr class="dropdown-divider my-1">
+                <form method="post" action="{% url 'accounts:logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-2"></i>Sign out</button>
+                </form>
+              </div>
+            </div>
+          {% else %}
+            <a class="btn btn-link text-navy fw-600 text-decoration-none" href="{% url 'accounts:login' %}">Sign in</a>
+            <a class="btn btn-navy" href="{% url 'accounts:register' %}">Create account</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>

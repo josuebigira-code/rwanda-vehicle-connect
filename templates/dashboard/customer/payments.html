@@ -1,0 +1,33 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}My payments — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">My payments</h1>
+    <p class="dash-subtitle mb-0">Online payments made through Mobile Money or the test gateway.</p>
+  </div>
+</div>
+<div class="card-rvc">
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Reference</th><th>Purpose</th><th>Method</th><th>Amount</th><th>Status</th><th>Created</th><th></th></tr></thead>
+      <tbody>
+        {% for p in payments %}
+        <tr>
+          <td><span class="fw-600">{{ p.reference }}</span>{% if p.gateway_reference %}<div class="small-xs text-muted-2">{{ p.gateway_reference }}</div>{% endif %}</td>
+          <td>{{ p.get_purpose_display }}{% if p.passenger_booking %}<div class="small-xs text-muted-2">{{ p.passenger_booking.reference }}</div>{% elif p.rental_booking %}<div class="small-xs text-muted-2">{{ p.rental_booking.reference }}</div>{% endif %}</td>
+          <td>{{ p.get_method_display }}</td>
+          <td class="fw-600">{{ p.amount|rwf }}{% for r in p.refunds.all %}<div class="small-xs text-success">Refund: {{ r.amount|rwf }} ({{ r.get_status_display }})</div>{% endfor %}</td>
+          <td><span class="badge-soft badge-soft-{{ p.status|status_tone }}">{{ p.get_status_display }}</span></td>
+          <td>{{ p.created_at|date:"d M Y" }}</td>
+          <td class="text-end"><a href="{% url 'payments:return' p.reference %}" class="btn btn-outline-navy btn-sm">Details</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state py-4"><div class="icon"><i class="bi bi-credit-card"></i></div><h3>No payments yet</h3><p class="mb-0">Online payments for seat reservations, rental deposits and subscriptions appear here.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Rental bookings — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Rental bookings</h1>
+    <p class="dash-subtitle mb-0">Every vehicle rental booking on the platform.</p>
+  </div>
+</div>
+<form class="card-rvc filter-card mb-4" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-6"><label class="form-label" for="r-q">Search</label><input type="search" name="q" id="r-q" class="form-control" value="{{ params.q }}" placeholder="Reference, customer, provider or registration"></div>
+    <div class="col-md-4"><label class="form-label" for="r-status">Status</label><select name="status" id="r-status" class="form-select"><option value="">Any status</option>{% for value, label in statuses %}<option value="{{ value }}" {% if params.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn btn-navy"><i class="bi bi-search me-1"></i>Filter</button></div>
+  </div>
+</form>
+<div class="card-rvc">
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Reference</th><th>Customer</th><th>Provider / vehicle</th><th>Dates</th><th>Total</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td><span class="fw-600">{{ b.reference }}</span><div class="small-xs text-muted-2">{{ b.created_at|date:"d M Y, H:i" }}</div></td>
+          <td>{{ b.customer.get_short_name }}<div class="small-xs text-muted-2">{{ b.customer.email }}</div></td>
+          <td>{{ b.provider.display_name }}<div class="small-xs text-muted-2">{{ b.vehicle.title }} · {{ b.vehicle.registration_number }}</div></td>
+          <td>{{ b.start_date|date:"d M" }} – {{ b.end_date|date:"d M Y" }}<div class="small-xs text-muted-2">{{ b.days }} day{{ b.days|pluralize }} · {{ b.get_arrangement_display }}</div></td>
+          <td class="fw-600">{{ b.total_amount|rwf }}</td>
+          <td><span class="badge-soft badge-soft-{{ b.status|status_tone }}">{{ b.get_status_display }}</span></td>
+          <td class="text-end"><a href="{% url 'rentals:detail' b.reference %}" class="btn btn-outline-navy btn-sm">Open</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state py-4"><div class="icon"><i class="bi bi-calendar-check"></i></div><h3>No rental bookings match your filter</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/pager.html" with page=page %}
+{% endblock %}

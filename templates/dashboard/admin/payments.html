@@ -1,0 +1,48 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Payments — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Payments</h1>
+    <p class="dash-subtitle mb-0">Payments are marked successful only after gateway verification. Open a payment to see transactions and refunds.</p>
+  </div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-4"><div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-check2-circle"></i>Verified volume</div><div class="stat-value">{{ totals.successful|rwf }}</div><div class="stat-hint">Successful and partially refunded</div></div></div>
+  <div class="col-6 col-lg-4"><div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-hourglass-split"></i>Pending / processing</div><div class="stat-value">{{ totals.pending }}</div><div class="stat-hint">Awaiting provider confirmation</div></div></div>
+  <div class="col-12 col-lg-4"><div class="card-rvc stat-card"><div class="stat-label"><i class="bi bi-x-circle"></i>Failed payments</div><div class="stat-value">{{ totals.failed }}</div><div class="stat-hint">Declined or cancelled by gateway</div></div></div>
+</div>
+<form class="card-rvc filter-card mb-4" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label" for="pay-q">Search</label><input type="search" name="q" id="pay-q" class="form-control" value="{{ params.q }}" placeholder="Reference, gateway ref or payer e-mail"></div>
+    <div class="col-md-3"><label class="form-label" for="pay-status">Status</label><select name="status" id="pay-status" class="form-select"><option value="">Any status</option>{% for value, label in statuses %}<option value="{{ value }}" {% if params.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><label class="form-label" for="pay-purpose">Purpose</label><select name="purpose" id="pay-purpose" class="form-select"><option value="">Any purpose</option>{% for value, label in purposes %}<option value="{{ value }}" {% if params.purpose == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn btn-navy"><i class="bi bi-search me-1"></i>Filter</button></div>
+  </div>
+</form>
+<div class="card-rvc">
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Reference</th><th>Payer</th><th>Purpose</th><th>Method</th><th>Amount</th><th>Status</th><th>Created</th><th></th></tr></thead>
+      <tbody>
+        {% for p in payments %}
+        <tr>
+          <td><span class="fw-600">{{ p.reference }}</span>{% if p.gateway_reference %}<div class="small-xs text-muted-2">{{ p.gateway_reference }}</div>{% endif %}</td>
+          <td>{{ p.payer.get_short_name|default:"—" }}<div class="small-xs text-muted-2">{{ p.payer.email|default:"" }}</div></td>
+          <td>{{ p.get_purpose_display }}{% if p.provider %}<div class="small-xs text-muted-2">{{ p.provider.display_name }}</div>{% endif %}</td>
+          <td>{{ p.get_method_display }}<div class="small-xs text-muted-2">{{ p.gateway|default:"—" }}</div></td>
+          <td class="fw-600">{{ p.amount|rwf }}</td>
+          <td><span class="badge-soft badge-soft-{{ p.status|status_tone }}">{{ p.get_status_display }}</span></td>
+          <td class="small">{{ p.created_at|date:"d M Y, H:i" }}</td>
+          <td class="text-end"><a href="{% url 'dashboard:admin_payment_detail' p.pk %}" class="btn btn-outline-navy btn-sm">Open</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8"><div class="empty-state py-4"><div class="icon"><i class="bi bi-credit-card"></i></div><h3>No payments match your filter</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/pager.html" with page=page %}
+{% endblock %}

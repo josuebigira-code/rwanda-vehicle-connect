@@ -1,0 +1,125 @@
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Q
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.views.generic import TemplateView
+
+from apps.notifications.services import notify_admins
+from .forms import ContactForm
+
+
+class HomeView(TemplateView):
+    template_name = "core/home.html"
+
+    def get_context_data(self, **kwargs):
+        from apps.locations.models import District, Place
+        from apps.providers.models import ProviderProfile
+        from apps.shared_transport.models import TransportRoute, TransportTrip
+        from apps.vehicles.models import Vehicle, VehicleCategory
+
+        ctx = super().get_context_data(**kwargs)
+        from django.utils import timezone
+
+        now = timezone.now()
+        ctx["today"] = timezone.localdate().isoformat()
+        ctx["categories"] = VehicleCategory.objects.filter(is_active=True).order_by("sort_order", "name")
+        ctx["districts"] = District.objects.filter(is_active=True).order_by("name")
+        ctx["places"] = Place.objects.filter(is_active=True).select_related("district").order_by("name")
+        ctx["featured_vehicles"] = (
+            Vehicle.objects.listable()
+            .select_related("category", "district", "provider")
+            .prefetch_related("images")
+            .order_by("-is_featured", "-rating_average", "-created_at")[:6]
+        )
+        ctx["popular_routes"] = (
+            TransportRoute.objects.filter(is_active=True)
+            .annotate(upcoming=Count("trips", filter=Q(trips__departure_time__gte=now)))
+            .filter(upcoming__gt=0)
+            .select_related("origin", "destination")
+            .order_by("-upcoming")[:6]
+        )
+        ctx["trusted_providers"] = (
+            ProviderProfile.objects.verified()
+            .annotate(vehicle_count=Count("vehicles", distinct=True))
+            .order_by("-rating_average", "-rating_count")[:4]
+        )
+        return ctx
+
+
+class HowItWorksView(TemplateView):
+    template_name = "core/how_it_works.html"
+
+
+class AboutView(TemplateView):
+    template_name = "core/about.html"
+
+
+class HelpCenterView(TemplateView):
+    template_name = "core/help.html"
+
+
+class TermsView(TemplateView):
+    template_name = "core/terms.html"
+
+
+class PrivacyView(TemplateView):
+    template_name = "core/privacy.html"
+
+
+class ContactView(TemplateView):
+    template_name = "core/contact.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx.setdefault("form", ContactForm(initial={"name": getattr(self.request.user, "full_name", "") or "", "email": getattr(self.request.user, "email", "") or ""}))
+        return ctx
+
+    def post(self, request, *args, **kwargs):
+        form = ContactForm(request.POST)
+        if not form.is_valid():
+            return render(request, self.template_name, self.get_context_data(form=form))
+        from apps.dashboard.models import SupportTicket
+
+        ticket = SupportTicket.objects.create(
+            user=request.user if request.user.is_authenticated else None,
+            name=form.cleaned_data["name"],
+            email=form.cleaned_data["email"],
+            subject=form.cleaned_data["subject"],
+            category=form.cleaned_data["category"],
+            message=form.cleaned_data["message"],
+        )
+        notify_admins(
+            kind="system",
+            title=f"New support request: {ticket.subject}",
+            body=f"{ticket.name} <{ticket.email}> wrote: {ticket.message[:300]}",
+            url=reverse("dashboard:admin_support_detail", args=[ticket.pk]),
+        )
+        messages.success(
+            request,
+            "Thank you. Your message was received. Our support team will reply by e-mail.",
+        )
+        return redirect(f"{reverse('core:contact')}?sent=1")
+
+
+@login_required
+def contact_redirect(request):  # pragma: no cover - convenience
+    return redirect("core:contact")
+
+
+def health(request):
+    """Lightweight liveness endpoint for load balancers."""
+    return JsonResponse({"status": "ok", "service": "rwanda-vehicle-connect"})
+
+
+def permission_denied(request, exception=None):
+    return render(request, "403.html", status=403)
+
+
+def page_not_found(request, exception=None):
+    return render(request, "404.html", status=404)
+
+
+def server_error(request):
+    return render(request, "500.html", status=500)

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load rvc %}
+{% block title %}Payment {{ payment.reference }} — {{ payment.get_status_display }}{% endblock %}
+{% block content %}
+<section class="section-pad-sm">
+  <div class="container" style="max-width: 660px;">
+    <div class="card-rvc card-pad-lg" {% if payment.status == 'processing' or payment.status == 'pending' %}data-pay-poll="{% url 'payments:status' payment.reference %}" data-pay-return="{% url 'payments:return' payment.reference %}"{% endif %}>
+      {% if payment.is_successful %}
+        <div class="text-center">
+          <div class="feature-icon green mx-auto"><i class="bi bi-check-lg"></i></div>
+          <h1 class="h4">Payment confirmed</h1>
+          <p class="text-muted-2">Thank you. The platform verified this payment with the payment provider.</p>
+        </div>
+      {% elif payment.status == 'failed' %}
+        <div class="text-center">
+          <div class="feature-icon mx-auto" style="background:var(--red-bg,#fde8e8);color:#b42318;"><i class="bi bi-x-lg"></i></div>
+          <h1 class="h4">Payment failed</h1>
+          <p class="text-muted-2">{{ payment.failure_reason|default:"The payment was not completed. No money was taken, or it will be reversed by your provider." }}</p>
+        </div>
+      {% elif payment.status == 'cancelled' %}
+        <div class="text-center">
+          <div class="feature-icon mx-auto"><i class="bi bi-slash-circle"></i></div>
+          <h1 class="h4">Payment cancelled</h1>
+          <p class="text-muted-2">This payment was cancelled. You can start a new booking or payment.</p>
+        </div>
+      {% elif payment.status == 'pending' or payment.status == 'processing' %}
+        <div class="text-center">
+          <div class="spinner-border text-success mx-auto mb-3" role="status" aria-hidden="true"></div>
+          <h1 class="h4">Payment still pending</h1>
+          <p class="text-muted-2">We have not received confirmation yet. This page checks again automatically. Refresh after a minute if nothing changes.</p>
+        </div>
+      {% else %}
+        <div class="text-center">
+          <div class="feature-icon green mx-auto"><i class="bi bi-check-lg"></i></div>
+          <h1 class="h4">{{ payment.get_status_display }}</h1>
+          <p class="text-muted-2">A refund or part-refund was recorded for this payment.</p>
+        </div>
+      {% endif %}
+
+      <div class="summary-box mt-3">
+        <div class="d-flex justify-content-between small mb-1"><span class="text-muted-2">Reference</span><span class="fw-700">{{ payment.reference }}</span></div>
+        <div class="d-flex justify-content-between small mb-1"><span class="text-muted-2">Purpose</span><span class="fw-600">{{ payment.get_purpose_display }}</span></div>
+        <div class="d-flex justify-content-between small mb-1"><span class="text-muted-2">Amount</span><span class="fw-700">{{ payment.amount|rwf }}</span></div>
+        <div class="d-flex justify-content-between small mb-1"><span class="text-muted-2">Method</span><span class="fw-600">{{ payment.get_method_display }}</span></div>
+        <div class="d-flex justify-content-between small mb-1"><span class="text-muted-2">Status</span><span class="badge-soft badge-soft-{{ payment.status|status_tone }}">{{ payment.get_status_display }}</span></div>
+        <div class="d-flex justify-content-between small"><span class="text-muted-2">Created</span><span class="fw-600">{{ payment.created_at|date:"d M Y, H:i" }}</span></div>
+        {% if payment.gateway_reference %}<div class="d-flex justify-content-between small mt-1"><span class="text-muted-2">Provider reference</span><span class="fw-600">{{ payment.gateway_reference }}</span></div>{% endif %}
+      </div>
+
+      {% if payment.status == 'failed' or payment.status == 'cancelled' %}
+        <div class="alert alert-light border small mt-3"><i class="bi bi-info-circle me-1"></i>If seats or dates were held for this payment, they are released when the hold expires. Start a new booking to try again.</div>
+      {% endif %}
+
+      <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+        {% if next_url %}<a href="{{ next_url }}" class="btn btn-navy">View booking</a>{% endif %}
+        {% if payment.passenger_booking and not next_url %}<a href="{% url 'shared_transport:booking_detail' payment.passenger_booking.reference %}" class="btn btn-navy">View booking</a>{% endif %}
+        {% if payment.rental_booking and not next_url %}<a href="{% url 'rentals:detail' payment.rental_booking.reference %}" class="btn btn-navy">View booking</a>{% endif %}
+        {% if payment.purpose == 'subscription' and not next_url %}<a href="{% url 'dashboard:provider_subscription' %}" class="btn btn-navy">View subscription</a>{% endif %}
+        <a href="{% url 'dashboard:customer_payments' %}" class="btn btn-outline-navy">My payments</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

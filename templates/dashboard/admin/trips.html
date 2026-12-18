@@ -1,0 +1,41 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Trips — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Scheduled trips</h1>
+    <p class="dash-subtitle mb-0">All shared transport departures. Open a manifest to check in passengers.</p>
+  </div>
+</div>
+<form class="card-rvc filter-card mb-4" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-6"><label class="form-label" for="t-q">Search</label><input type="search" name="q" id="t-q" class="form-control" value="{{ params.q }}" placeholder="Origin, destination or provider"></div>
+    <div class="col-md-4"><label class="form-label" for="t-status">Status</label><select name="status" id="t-status" class="form-select"><option value="">Any status</option>{% for value, label in statuses %}<option value="{{ value }}" {% if params.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn btn-navy"><i class="bi bi-search me-1"></i>Filter</button></div>
+  </div>
+</form>
+<div class="card-rvc">
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Route</th><th>Provider</th><th>Departure</th><th>Seats</th><th>Fare</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for t in trips %}
+        <tr>
+          <td><span class="fw-600">{{ t.route.origin.name }} → {{ t.route.destination.name }}</span><div class="small-xs text-muted-2">{{ t.vehicle.title|default:"No vehicle assigned" }}</div></td>
+          <td>{{ t.provider.display_name }}</td>
+          <td>{{ t.departure_time|date:"d M Y, H:i" }}<div class="small-xs text-muted-2">Deadline {{ t.booking_deadline|date:"d M, H:i" }}</div></td>
+          <td>{{ t.seats_taken }} / {{ t.total_seats }}</td>
+          <td>{{ t.fare|rwf }}</td>
+          <td><span class="badge-soft badge-soft-{{ t.status|status_tone }}">{{ t.get_status_display }}</span>{% if t.delay_minutes %}<div class="small-xs text-muted-2">+{{ t.delay_minutes }} min</div>{% endif %}</td>
+          <td class="text-end"><a href="{% url 'shared_transport:provider_manifest' t.pk %}" class="btn btn-outline-navy btn-sm">Manifest</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state py-4"><div class="icon"><i class="bi bi-bus-front"></i></div><h3>No trips match your filter</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/pager.html" with page=page %}
+{% endblock %}

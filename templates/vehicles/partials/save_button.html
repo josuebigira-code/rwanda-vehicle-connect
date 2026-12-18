@@ -1,0 +1,7 @@
+<form method="post" action="{% url 'vehicles:save_toggle' vehicle.pk %}" hx-post="{% url 'vehicles:save_toggle' vehicle.pk %}" hx-swap="outerHTML" class="d-inline">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button type="submit" class="{% if is_saved %}saved{% endif %}" aria-label="{% if is_saved %}Remove from saved vehicles{% else %}Save vehicle{% endif %}" title="{% if is_saved %}Saved{% else %}Save{% endif %}">
+    <i class="bi {% if is_saved %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+  </button>
+</form>

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load rvc %}
+{% block title %}Contact us — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="section-pad-sm">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <span class="eyebrow"><i class="bi bi-chat-heart"></i> Contact us</span>
+        <h1 class="mt-2">How can we help?</h1>
+        <p class="text-muted-2">Send us a message and our support team will reply by e-mail. For booking questions you can also message your provider directly from the booking page.</p>
+        <div class="card-rvc card-pad mt-4">
+          <h2 class="h6 mb-3">Other ways to reach us</h2>
+          {% if SUPPORT_EMAIL %}<p class="mb-2"><i class="bi bi-envelope me-2 text-accent"></i><a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a></p>{% endif %}
+          {% if SUPPORT_PHONE %}<p class="mb-2"><i class="bi bi-telephone me-2 text-accent"></i><a href="tel:{{ SUPPORT_PHONE }}">{{ SUPPORT_PHONE }}</a></p>{% endif %}
+          <p class="mb-0 small text-muted-2"><i class="bi bi-clock me-2"></i>Support hours: Monday to Saturday, 08:00 – 20:00 (Rwanda time)</p>
+        </div>
+        <div class="card-rvc card-pad mt-3">
+          <h2 class="h6 mb-2">Before you write</h2>
+          <p class="small text-muted-2 mb-1">You can also check the <a href="{% url 'core:help_center' %}">Help centre</a> for quick answers.</p>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="card-rvc card-pad-lg">
+          {% if request.GET.sent %}
+            <div class="alert alert-success mb-4"><i class="bi bi-check-circle-fill me-2"></i>Your message was received. We will reply by e-mail.</div>
+          {% endif %}
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="row g-3">
+              <div class="col-md-6">{% include "partials/field.html" with field=form.name %}</div>
+              <div class="col-md-6">{% include "partials/field.html" with field=form.email %}</div>
+              <div class="col-md-8">{% include "partials/field.html" with field=form.subject %}</div>
+              <div class="col-md-4">{% include "partials/field.html" with field=form.category %}</div>
+              <div class="col-12">{% include "partials/field.html" with field=form.message %}</div>
+            </div>
+            <button type="submit" class="btn btn-navy btn-lg mt-2"><i class="bi bi-send me-1"></i>Send message</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% load rvc %}
+{% block title %}{{ trip.route.name }} on {{ trip.departure_time|date:"d M Y H:i" }} — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="py-4">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="small mb-3">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'shared_transport:search' %}">Book a seat</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'shared_transport:trips' %}">Available trips</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ trip.route.name }}</li>
+      </ol>
+    </nav>
+
+    {% if trip.status == 'cancelled' %}
+      <div class="alert alert-danger"><i class="bi bi-x-octagon-fill me-2"></i><strong>This trip was cancelled.</strong> {{ trip.cancellation_reason }}</div>
+    {% elif trip.status == 'delayed' %}
+      <div class="alert alert-warning"><i class="bi bi-clock-history me-2"></i><strong>Trip delayed{% if trip.delay_minutes %} by about {{ trip.delay_minutes }} minutes{% endif %}.</strong> {{ trip.status_note }}</div>
+    {% elif trip.status == 'departed' or trip.status == 'arrived' %}
+      <div class="alert alert-secondary"><i class="bi bi-info-circle me-2"></i>This trip has {{ trip.get_status_display|lower }} and can no longer be booked.</div>
+    {% elif not trip.is_bookable %}
+      <div class="alert alert-warning"><i class="bi bi-exclamation-triangle-fill me-2"></i>{% if trip.seats_remaining == 0 %}This trip is fully booked.{% elif trip.provider.status != 'verified' %}This trip is not open for booking because the provider is not verified.{% elif trip.booking_deadline <= now %}Booking closed on {{ trip.booking_deadline|date:"d M Y, H:i" }}.{% else %}This trip is not open for booking.{% endif %}</div>
+    {% endif %}
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card-rvc card-pad-lg mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+              <h1 class="h3 mb-1">{{ trip.route.origin.name }} → {{ trip.route.destination.name }}</h1>
+              <div class="text-muted-2">{{ trip.departure_time|date:"l, d F Y" }} · departure {{ trip.departure_time|date:"H:i" }}{% if trip.effective_arrival_time %} · expected arrival {{ trip.effective_arrival_time|date:"H:i" }}{% endif %}</div>
+            </div>
+            <span class="badge-soft badge-soft-{{ trip.status|status_tone }} fs-6">{{ trip.get_status_display }}</span>
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-6 col-lg-3">
+              <div class="small text-muted-2">Fare per seat</div>
+              <div class="price-main">{{ trip.fare|rwf }}</div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="small text-muted-2">Seats remaining</div>
+              <div class="price-main">{{ trip.seats_remaining }} <span class="price-period">/ {{ trip.total_seats }}</span></div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="small text-muted-2">Booking deadline</div>
+              <div class="fw-700 text-navy">{{ trip.booking_deadline|date:"d M Y, H:i" }}</div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="small text-muted-2">Pickup point</div>
+              <div class="fw-700 text-navy">{{ trip.pickup_location|default:trip.route.origin.name }}</div>
+            </div>
+          </div>
+        </div>
+
+        {% if trip.stops.all %}
+        <div class="card-rvc card-pad-lg mb-4">
+          <h2 class="h5 mb-3">Stops</h2>
+          <ul class="timeline">
+            {% for stop in trip.stops.all %}
+              <li>
+                <div class="fw-600 text-navy">{{ stop.place.name }}{% if forloop.first %} <span class="badge-soft ms-1">Origin</span>{% endif %}{% if forloop.last %} <span class="badge-soft ms-1">Destination</span>{% endif %}</div>
+                <div class="small text-muted-2">{% if stop.scheduled_time %}{{ stop.scheduled_time|date:"H:i" }}{% endif %}{% if stop.place.district %} · {{ stop.place.district.name }} District{% endif %}</div>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <div class="card-rvc card-pad-lg mb-4" id="seats">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 mb-0">Select your seats</h2>
+            <div class="seat-legend">
+              <span><span class="dot" style="background:#fff;"></span>Available</span>
+              <span><span class="dot" style="background:var(--green-600);border-color:var(--green-600);"></span>Selected</span>
+              <span><span class="dot" style="background:var(--amber-bg);border-color:#fcd34d;"></span>On hold</span>
+              <span><span class="dot" style="background:#eef1f5;"></span>Booked</span>
+            </div>
+          </div>
+
+          {% if available_seats and trip.is_bookable %}
+          <form id="seat-form" method="post" action="{% url 'shared_transport:trip_hold' trip.pk %}" x-data="{ selected: [] }" @change="selected = Array.from($el.querySelectorAll('input[name=seats]:checked')).map(i => i.value)">
+            {% csrf_token %}
+            <div class="d-flex flex-column align-items-center mb-4">
+              <div class="small text-muted-2 mb-2"><i class="bi bi-arrow-up"></i> Front / driver</div>
+              <div class="seat-map p-3 rounded-4 border" style="background:var(--bg);">
+                {% for row in seat_rows %}
+                  <div class="seat-row">
+                    {% for seat in row %}
+                      {% if forloop.counter == 2 and row|length > 2 %}<span class="seat-gap"></span>{% endif %}
+                      {% if seat.status == 'available' %}
+                        <label class="seat" :class="{ selected: selected.includes('{{ seat.seat_number }}') }">
+                          <input type="checkbox" name="seats" value="{{ seat.seat_number }}" :disabled="!selected.includes('{{ seat.seat_number }}') && selected.length >= 10">
+                          {{ seat.display_label }}
+                        </label>
+                      {% else %}
+                        <span class="seat {{ seat.status }}" title="Seat {{ seat.display_label }}: {{ seat.get_status_display }}" aria-label="Seat {{ seat.display_label }} {{ seat.get_status_display }}">{{ seat.display_label }}</span>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div id="hold-fields">
+              <div class="row g-3">
+                <div class="col-md-6">{% include "partials/field.html" with field=hold_form.contact_phone %}</div>
+                <div class="col-md-6">{% include "partials/field.html" with field=hold_form.payment_method %}</div>
+                <div class="col-12">{% include "partials/field.html" with field=hold_form.accept_terms %}</div>
+              </div>
+            </div>
+
+            {% if user.is_authenticated %}
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 p-3 rounded-4 mb-3" style="background:var(--green-50);border:1px solid var(--green-100);">
+                <div>
+                  <div class="small text-muted-2">Selected: <strong x-text="selected.length"></strong> seat(s)</div>
+                  <div class="fw-800 text-navy fs-5">Total: RWF <span x-text="(selected.length * {{ trip.fare }}).toLocaleString('en-US')">0</span></div>
+                </div>
+                <button type="submit" class="btn btn-accent btn-lg" :disabled="selected.length === 0">
+                  <i class="bi bi-lock me-1"></i>Hold seats &amp; pay
+                </button>
+              </div>
+              <p class="small text-muted-2 mb-0"><i class="bi bi-clock me-1"></i>Seats are held for a short time while you complete the online payment. The reservation is confirmed only after the payment is verified. Booking closes {{ trip.booking_deadline|date:"d M, H:i" }}.</p>
+            {% else %}
+              <div class="alert alert-light border d-flex flex-wrap align-items-center justify-content-between gap-2 mb-0">
+                <span class="small"><i class="bi bi-person-lock me-1"></i>Sign in to select seats and pay online.</span>
+                <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" class="btn btn-navy">Sign in to book</a>
+              </div>
+            {% endif %}
+          </form>
+          {% else %}
+            <div class="text-center py-4 text-muted-2">
+              <div class="feature-icon mx-auto"><i class="bi bi-ticket-perforated"></i></div>
+              {% if trip.seats_remaining == 0 %}<p class="mb-0">Every seat on this trip is taken.</p>{% else %}<p class="mb-0">Seats for this trip are not open for booking right now.</p>{% endif %}
+            </div>
+          {% endif %}
+        </div>
+
+        {% if reviews %}
+        <div class="card-rvc card-pad-lg">
+          <h2 class="h5 mb-3">Passenger reviews of {{ trip.provider.display_name }}</h2>
+          {% for review in reviews %}
+            <div class="border-bottom pb-2 mb-2">
+              <div class="d-flex justify-content-between"><span class="fw-600 small">{{ review.author.get_short_name }}</span><span class="stars small">{% for i in "12345" %}<i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star off{% endif %}"></i>{% endfor %}</span></div>
+              {% if review.comment %}<p class="small text-muted-2 mb-1">{{ review.comment }}</p>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-4">
+        <div class="sticky-lg">
+          <div class="card-rvc card-pad-lg mb-3">
+            <h2 class="h6 text-uppercase text-muted-2" style="letter-spacing:.08em;">Trip summary</h2>
+            <div class="d-flex align-items-center gap-3 my-3">
+              <div>
+                <div class="fw-800 fs-4 text-navy lh-1">{{ trip.departure_time|date:"H:i" }}</div>
+                <div class="small text-muted-2">{{ trip.route.origin.name }}</div>
+              </div>
+              <div class="trip-line flex-grow-1"><span class="line"></span><i class="bi bi-bus-front"></i><span class="line"></span></div>
+              <div class="text-end">
+                <div class="fw-800 fs-4 text-navy lh-1">{% if trip.effective_arrival_time %}{{ trip.effective_arrival_time|date:"H:i" }}{% else %}—{% endif %}</div>
+                <div class="small text-muted-2">{{ trip.route.destination.name }}</div>
+              </div>
+            </div>
+            <div class="small text-muted-2"><i class="bi bi-calendar3 me-1"></i>{{ trip.departure_time|date:"D, d M Y" }}</div>
+            <hr>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="avatar-circle">{{ trip.provider.display_name|initials }}</span>
+              <div class="min-w-0">
+                <div class="fw-700 small text-navy text-truncate">{{ trip.provider.display_name }}</div>
+                <span class="verified-badge small-xs"><i class="bi bi-patch-check-fill"></i>Verified provider</span>
+              </div>
+            </div>
+            {% if trip.vehicle %}
+              <div class="small text-muted-2 mt-2"><i class="bi bi-truck-front me-1"></i>{{ trip.vehicle.title }} · {{ trip.vehicle.category.name }}</div>
+            {% endif %}
+            {% if user.is_authenticated and user.pk != trip.provider.user_id %}
+              <a href="{% url 'messaging:start' %}?provider={{ trip.provider.slug }}" class="btn btn-outline-navy btn-sm w-100 mt-3"><i class="bi bi-chat-dots me-1"></i>Message provider</a>
+            {% endif %}
+          </div>
+          {% if user_bookings %}
+          <div class="card-rvc card-pad">
+            <h3 class="h6">Your bookings on this trip</h3>
+            {% for b in user_bookings %}
+              <a href="{{ b.get_absolute_url }}" class="d-flex justify-content-between align-items-center small py-1">
+                <span class="fw-600">{{ b.reference }}</span>
+                <span class="badge-soft badge-soft-{{ b.status|status_tone }}">{{ b.get_status_display }}</span>
+              </a>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

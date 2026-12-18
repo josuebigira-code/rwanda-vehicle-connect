@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}How it works — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="bg-navy text-white py-5">
+  <div class="container py-2">
+    <span class="eyebrow eyebrow-light"><i class="bi bi-signpost-split"></i> How it works</span>
+    <h1 class="text-white mt-2 mb-2">Two services. One trusted platform.</h1>
+    <p class="mb-0" style="color:#cfdcec;max-width:720px;">Whether you need a whole vehicle for a few days or a single seat on a scheduled journey, here is exactly how Rwanda Vehicle Connect works.</p>
+  </div>
+</section>
+
+<section class="section-pad-sm">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card-rvc card-pad-lg h-100">
+          <span class="feature-icon"><i class="bi bi-car-front"></i></span>
+          <h2 class="h4">Renting a vehicle</h2>
+          <p class="text-muted-2">For daily, weekly, monthly or custom-date rentals, self-drive or chauffeur-driven.</p>
+          <div class="step-row"><span class="step-number">1</span><div><strong>Search</strong><p class="small text-muted-2 mb-0">Filter by district, sector, town or pickup point, vehicle category, seats, price and rental arrangement.</p></div></div>
+          <div class="step-row"><span class="step-number">2</span><div><strong>Check availability and price</strong><p class="small text-muted-2 mb-0">Select pickup and return dates. The platform checks for overlapping bookings and blocked dates, then shows the full price breakdown.</p></div></div>
+          <div class="step-row"><span class="step-number">3</span><div><strong>Book instantly</strong><p class="small text-muted-2 mb-0">By default a free vehicle is confirmed immediately and you receive a unique booking reference. Providers may choose to approve bookings manually.</p></div></div>
+          <div class="step-row"><span class="step-number">4</span><div><strong>Pay and collect</strong><p class="small text-muted-2 mb-0">Under the standard policy you pay the provider directly as agreed. The platform also supports online deposits or full payment when a provider or the platform enables it.</p></div></div>
+          <div class="step-row"><span class="step-number">5</span><div><strong>Review</strong><p class="small text-muted-2 mb-0">After the rental is completed, leave a rating and review of the vehicle and provider.</p></div></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card-rvc card-pad-lg h-100">
+          <span class="feature-icon green"><i class="bi bi-bus-front"></i></span>
+          <h2 class="h4">Booking a seat</h2>
+          <p class="text-muted-2">For scheduled passenger journeys published by verified transport providers.</p>
+          <div class="step-row"><span class="step-number">1</span><div><strong>Search journeys</strong><p class="small text-muted-2 mb-0">Choose origin, destination, travel date and number of passengers.</p></div></div>
+          <div class="step-row"><span class="step-number">2</span><div><strong>Compare departures</strong><p class="small text-muted-2 mb-0">See departure and expected arrival times, fare per seat, provider, vehicle type, total capacity and seats remaining.</p></div></div>
+          <div class="step-row"><span class="step-number">3</span><div><strong>Select seats</strong><p class="small text-muted-2 mb-0">Pick available seats on the seat map. Your seats are held while you pay.</p></div></div>
+          <div class="step-row"><span class="step-number">4</span><div><strong>Pay online</strong><p class="small text-muted-2 mb-0">Pay with MTN Mobile Money or Airtel Money. The reservation is confirmed only after the payment is verified.</p></div></div>
+          <div class="step-row"><span class="step-number">5</span><div><strong>Travel with your ticket</strong><p class="small text-muted-2 mb-0">Show your digital ticket at boarding. Trips leave at the published time; you are notified of delays, cancellations or departure changes.</p></div></div>
+          <div class="alert alert-light border mt-3 mb-0 small"><i class="bi bi-clock-history me-1"></i><strong>Scheduled departures:</strong> a trip leaves at its published departure time and never waits until it is full.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pb-5">
+  <div class="container">
+    <div class="card-rvc card-pad-lg">
+      <h2 class="h4 mb-3">Can't find a departure? Send a route request.</h2>
+      <p class="text-muted-2">Tell us where you want to travel, on which date and how many passengers you are. Verified providers see the demand and can publish a scheduled trip. A route request is <strong>not a confirmed booking</strong>: you book and pay only when a provider publishes a trip that suits you.</p>
+      <a href="{% url 'route_requests:create' %}" class="btn btn-accent">Request a route</a>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad-sm bg-white border-top" id="providers">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <span class="eyebrow"><i class="bi bi-briefcase"></i> For providers</span>
+        <h2 class="mt-2">From registration to your first booking</h2>
+        <p class="text-muted-2">Individual vehicle owners, rental businesses, private transport providers, transport companies and tour companies are all welcome.</p>
+        <a href="{% url 'accounts:register_provider' %}" class="btn btn-navy">Register as a provider</a>
+      </div>
+      <div class="col-lg-7">
+        <div class="card-rvc card-pad-lg">
+          <div class="step-row"><span class="step-number">1</span><div><strong>Create your provider account</strong><p class="small text-muted-2 mb-0">Tell us your category, district and contact details, and upload your identification. Businesses and paid transport operators also upload their licence.</p></div></div>
+          <div class="step-row"><span class="step-number">2</span><div><strong>Verification</strong><p class="small text-muted-2 mb-0">Our review team checks your documents. Your status moves from Pending to Under review to Verified, or Rejected with a clear reason so you can fix it.</p></div></div>
+          <div class="step-row"><span class="step-number">3</span><div><strong>Publish vehicles and trips</strong><p class="small text-muted-2 mb-0">Add vehicles with photos, prices and availability. Publish scheduled trips with fare, capacity, booking deadline and pickup point. Administrators review vehicle listings before they go live.</p></div></div>
+          <div class="step-row"><span class="step-number">4</span><div><strong>Manage and get paid</strong><p class="small text-muted-2 mb-0">Track bookings, reservations, passengers, messages, reviews and revenue from your dashboard. Customers pay you directly; the platform records the small commission you owe on each confirmed booking.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

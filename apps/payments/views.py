@@ -1,0 +1,173 @@
+import json
+import uuid
+from decimal import Decimal
+
+from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_GET, require_POST
+
+from apps.core.services import log_audit
+from .gateways import get_gateway
+from .gateways.sandbox import SandboxGateway
+from .models import Payment
+from .services import initiate_payment, process_gateway_callback
+
+PAYMENT_ACCESS_STATUSES = (
+    Payment.Status.PENDING,
+    Payment.Status.PROCESSING,
+    Payment.Status.FAILED,
+    Payment.Status.SUCCESSFUL,
+    Payment.Status.PARTIALLY_REFUNDED,
+    Payment.Status.REFUNDED,
+    Payment.Status.CANCELLED,
+)
+
+
+def _can_view_payment(user, payment: Payment) -> bool:
+    if not user.is_authenticated:
+        return False
+    if user.is_platform_admin or payment.payer_id == user.pk:
+        return True
+    return bool(payment.provider and payment.provider.user_id == user.pk)
+
+
+@login_required
+@require_GET
+def checkout(request, reference):
+    """Start or resume a payment with the selected gateway."""
+    payment = get_object_or_404(Payment.objects.select_related("payer"), reference=reference)
+    if payment.payer_id != request.user.pk and not request.user.is_platform_admin:
+        raise Http404("Payment not found.")
+    if payment.status == Payment.Status.SUCCESSFUL:
+        return redirect("payments:return", reference=payment.reference)
+    if payment.status in (Payment.Status.FAILED, Payment.Status.CANCELLED, Payment.Status.REFUNDED):
+        return redirect("payments:return", reference=payment.reference)
+    if payment.status == Payment.Status.PENDING or not payment.checkout_url:
+        payment = initiate_payment(payment)
+    if payment.checkout_url:
+        return redirect(payment.checkout_url)
+    return redirect("payments:pending", reference=payment.reference)
+
+
+@login_required
+@require_GET
+def payment_pending(request, reference):
+    """Shown while a push payment (Mobile Money prompt) awaits confirmation."""
+    payment = get_object_or_404(Payment, reference=reference)
+    if not _can_view_payment(request.user, payment):
+        raise Http404("Payment not found.")
+    if payment.status == Payment.Status.SUCCESSFUL:
+        return redirect("payments:return", reference=payment.reference)
+    return render(request, "payments/pending.html", {"payment": payment})
+
+
+@login_required
+@require_GET
+def payment_return(request, reference):
+    """Gateway return page. Status always comes from the database, never from the URL."""
+    payment = get_object_or_404(Payment.objects.select_related("payer", "provider"), reference=reference)
+    if not _can_view_payment(request.user, payment):
+        raise Http404("Payment not found.")
+    next_url = None
+    if payment.is_successful:
+        if payment.passenger_booking_id:
+            next_url = reverse("shared_transport:booking_detail", args=[payment.passenger_booking.reference])
+        elif payment.rental_booking_id:
+            next_url = reverse("rentals:detail", args=[payment.rental_booking.reference])
+        elif payment.purpose == Payment.Purpose.SUBSCRIPTION:
+            next_url = reverse("dashboard:provider_subscription")
+    return render(request, "payments/return.html", {"payment": payment, "next_url": next_url})
+
+
+@login_required
+@require_GET
+def payment_status(request, reference):
+    """JSON status for polling (HTMX / fetch)."""
+    payment = get_object_or_404(Payment, reference=reference)
+    if not _can_view_payment(request.user, payment):
+        raise Http404("Payment not found.")
+    return JsonResponse(
+        {
+            "reference": payment.reference,
+            "status": payment.status,
+            "is_successful": payment.is_successful,
+            "failure_reason": payment.failure_reason,
+            "redirect_url": reverse("payments:return", args=[payment.reference]),
+        }
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Sandbox gateway (development only)
+# --------------------------------------------------------------------------- #
+def _sandbox_available(payment) -> bool:
+    return settings.DEBUG and settings.PAYMENTS.get("GATEWAY", "sandbox") == "sandbox"
+
+
+@login_required
+@require_GET
+def sandbox_checkout(request, reference):
+    """Test checkout page. Approves or declines a test payment. No real money."""
+    payment = get_object_or_404(Payment, reference=reference)
+    if payment.payer_id != request.user.pk and not request.user.is_platform_admin:
+        raise Http404("Payment not found.")
+    if not _sandbox_available(payment) or payment.gateway not in ("", "sandbox"):
+        raise Http404("Sandbox checkout is not available.")
+    if payment.status == Payment.Status.SUCCESSFUL:
+        return redirect("payments:return", reference=payment.reference)
+    if payment.status == Payment.Status.PENDING:
+        payment = initiate_payment(payment, "sandbox")
+    return render(request, "payments/sandbox_checkout.html", {"payment": payment})
+
+
+@login_required
+@require_POST
+def sandbox_simulate(request, reference):
+    """Build an HMAC-signed callback (as the sandbox provider would) and process it."""
+    payment = get_object_or_404(Payment, reference=reference)
+    if payment.payer_id != request.user.pk and not request.user.is_platform_admin:
+        raise Http404("Payment not found.")
+    if not _sandbox_available(payment) or payment.gateway not in ("", "sandbox"):
+        raise Http404("Sandbox checkout is not available.")
+    if payment.status == Payment.Status.SUCCESSFUL:
+        return redirect("payments:return", reference=payment.reference)
+
+    decision = request.POST.get("decision", "approve")
+    status = "successful" if decision == "approve" else "failed"
+    gateway = SandboxGateway()
+    payload = {
+        "event_id": str(uuid.uuid4()),
+        "reference": payment.reference,
+        "gateway_reference": payment.gateway_reference or f"SBX-{payment.reference}",
+        "status": status,
+        "amount": str(Decimal(payment.amount)),
+        "reason": "Declined by payer in sandbox checkout." if status == "failed" else "",
+    }
+    raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    headers = {gateway.SIGNATURE_HEADER: gateway.sign(raw)}
+    process_gateway_callback("sandbox", headers, raw)
+    return redirect("payments:return", reference=payment.reference)
+
+
+# --------------------------------------------------------------------------- #
+# Real gateway callback endpoint
+# --------------------------------------------------------------------------- #
+@csrf_exempt
+@require_POST
+def gateway_callback(request, gateway_name):
+    """CSRF-exempt endpoint for payment providers. Authenticated by signature
+    verification / server-to-server confirmation inside the service layer."""
+    try:
+        body = request.body
+    except Exception:
+        body = b""
+    headers = {key: value for key, value in request.headers.items()}
+    result = process_gateway_callback(gateway_name, headers, body)
+    if result.get("ok"):
+        return JsonResponse({"received": True, "status": result.get("status", "pending")})
+    log_audit(None, "payment.callback_rejected", description=f"{gateway_name}: {result.get('error', '')}"[:300])
+    return JsonResponse({"received": False, "error": result.get("error", "Rejected")}, status=400)

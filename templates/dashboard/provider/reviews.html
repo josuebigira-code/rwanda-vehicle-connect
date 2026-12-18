@@ -1,0 +1,35 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Reviews — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Reviews</h1>
+    <p class="dash-subtitle mb-0">{% if rating %}Average rating {{ rating }} from {{ rating_count }} review{{ rating_count|pluralize }}.{% else %}No rating yet. Reviews come from completed rentals and trips.{% endif %}</p>
+  </div>
+</div>
+{% for review in reviews %}
+  <div class="card-rvc card-pad mb-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+      <div>
+        <div class="fw-700 text-navy">{{ review.title|default:"Review" }}</div>
+        <div class="small text-muted-2">{{ review.author.get_short_name }} · {{ review.created_at|date:"d M Y" }}{% if review.vehicle %} · {{ review.vehicle.title }}{% endif %} · <span class="badge-soft badge-soft-{% if review.rental_booking %}info{% else %}primary{% endif %}">{% if review.rental_booking %}Rental{% else %}Trip{% endif %}</span></div>
+      </div>
+      <span class="stars">{% for i in "12345" %}<i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star off{% endif %}"></i>{% endfor %}</span>
+    </div>
+    {% if review.comment %}<p class="small text-muted-2 mt-2">{{ review.comment }}</p>{% endif %}
+    {% if review.provider_reply %}
+      <div class="summary-box small mt-2"><strong>Your reply:</strong> {{ review.provider_reply }}<div class="small-xs text-muted-2 mt-1">{{ review.replied_at|date:"d M Y, H:i" }}</div></div>
+    {% else %}
+      <form method="post" action="{% url 'reviews:reply' review.pk %}" class="mt-2">
+        {% csrf_token %}
+        <label class="form-label" for="reply-{{ review.pk }}">Reply to this review</label>
+        <textarea class="form-control mb-2" id="reply-{{ review.pk }}" name="reply" rows="2" maxlength="1000" placeholder="Thank the customer or explain what you improved." required></textarea>
+        <button type="submit" class="btn btn-navy btn-sm">Publish reply</button>
+      </form>
+    {% endif %}
+  </div>
+{% empty %}
+  <div class="card-rvc empty-state"><div class="icon"><i class="bi bi-star"></i></div><h3>No reviews yet</h3><p class="mb-0">Deliver great service and ask customers to review after each completed booking.</p></div>
+{% endfor %}
+{% endblock %}

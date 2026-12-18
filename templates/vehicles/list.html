@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load rvc %}
+{% block title %}Browse vehicles for rent — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="bg-navy text-white py-4">
+  <div class="container">
+    <span class="eyebrow eyebrow-light"><i class="bi bi-car-front"></i> Vehicle rental marketplace</span>
+    <h1 class="text-white h2 mt-2 mb-1">Find a vehicle for your trip</h1>
+    <p class="mb-0" style="color:#cfdcec;">Self-drive or chauffeur-driven vehicles from verified providers across Rwanda.</p>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-3">
+        <form class="card-rvc filter-card" method="get" action="{% url 'vehicles:list' %}" hx-get="{% url 'vehicles:list' %}" hx-target="#vehicle-results" hx-push-url="true" hx-trigger="change, submit" hx-indicator="#results-loading">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="panel-title"><i class="bi bi-funnel me-1"></i>Filters</h2>
+            <a href="{% url 'vehicles:list' %}" class="small">Clear</a>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="f-q">Search</label>
+            <input type="search" name="q" id="f-q" class="form-control" value="{{ filters.q }}" placeholder="Make, model, town...">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="f-district">District</label>
+            <select name="district" id="f-district" class="form-select">
+              <option value="">All districts</option>
+              {% for d in districts %}<option value="{{ d.pk }}" {% if filters.district == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="f-category">Vehicle type</label>
+            <select name="category" id="f-category" class="form-select">
+              <option value="">Any type</option>
+              {% for c in categories %}<option value="{{ c.slug }}" {% if filters.category == c.slug or filters.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="f-arrangement">Rental arrangement</label>
+            <select name="arrangement" id="f-arrangement" class="form-select">
+              <option value="">Self-drive or chauffeur</option>
+              <option value="self_drive" {% if filters.arrangement == "self_drive" %}selected{% endif %}>Self-drive</option>
+              <option value="chauffeur" {% if filters.arrangement == "chauffeur" %}selected{% endif %}>Chauffeur-driven</option>
+            </select>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label" for="f-start">Pickup</label>
+              <input type="date" name="start_date" id="f-start" class="form-control" value="{{ date_info.start_date|date:'Y-m-d'|default:'' }}" min="{% now 'Y-m-d' %}">
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="f-end">Return</label>
+              <input type="date" name="end_date" id="f-end" class="form-control" value="{{ date_info.end_date|date:'Y-m-d'|default:'' }}" min="{% now 'Y-m-d' %}">
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label" for="f-min">Min RWF / day</label>
+              <input type="number" name="min_price" id="f-min" class="form-control" min="0" step="1000" value="{{ filters.min_price }}">
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="f-max">Max RWF / day</label>
+              <input type="number" name="max_price" id="f-max" class="form-control" min="0" step="1000" value="{{ filters.max_price }}">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="f-seats">Minimum seats</label>
+            <select name="seats" id="f-seats" class="form-select">
+              <option value="">Any capacity</option>
+              {% for n in "2,4,5,7,10,15,25,40"|split_ints %}
+                <option value="{{ n }}" {% if filters.seats == n|stringformat:"s" %}selected{% endif %}>{{ n }}+ seats</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="f-sort">Sort by</label>
+            <select name="sort" id="f-sort" class="form-select">
+              <option value="recommended" {% if filters.sort == "recommended" or not filters.sort %}selected{% endif %}>Recommended</option>
+              <option value="price_asc" {% if filters.sort == "price_asc" %}selected{% endif %}>Price: low to high</option>
+              <option value="price_desc" {% if filters.sort == "price_desc" %}selected{% endif %}>Price: high to low</option>
+              <option value="rating" {% if filters.sort == "rating" %}selected{% endif %}>Top rated</option>
+              <option value="seats" {% if filters.sort == "seats" %}selected{% endif %}>Most seats</option>
+              <option value="newest" {% if filters.sort == "newest" %}selected{% endif %}>Newest</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-navy w-100 mt-2"><i class="bi bi-search me-1"></i>Apply filters</button>
+        </form>
+      </div>
+      <div class="col-lg-9">
+        <div id="results-loading" class="htmx-indicator mb-2 text-muted-2 small"><span class="spinner-border spinner-border-sm me-2"></span>Updating results...</div>
+        <div id="vehicle-results">
+          {% include "vehicles/partials/results.html" %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

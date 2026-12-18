@@ -1,0 +1,49 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}My seat bookings — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">My seat bookings</h1>
+    <p class="dash-subtitle mb-0">Reservations for scheduled trips.</p>
+  </div>
+  <a href="{% url 'shared_transport:search' %}" class="btn btn-accent btn-sm"><i class="bi bi-bus-front me-1"></i>Find a trip</a>
+</div>
+
+<div class="card-rvc filter-card mb-4">
+  <form method="get" class="d-flex flex-wrap align-items-end gap-2">
+    <div class="flex-grow-1" style="min-width:220px;">
+      <label class="form-label" for="status">Filter by status</label>
+      <select name="status" id="status" class="form-select" onchange="this.form.submit()">
+        <option value="">All statuses</option>
+        {% for value, label in statuses %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-outline-navy">Apply</button>
+    {% if status_filter %}<a href="{% url 'dashboard:customer_trips' %}" class="btn btn-link">Clear</a>{% endif %}
+  </form>
+</div>
+
+<div class="card-rvc">
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Reference</th><th>Route</th><th>Departure</th><th>Passengers</th><th>Total</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td><span class="fw-600">{{ b.reference }}</span><div class="small-xs text-muted-2">{{ b.created_at|date:"d M Y" }}</div></td>
+          <td>{{ b.trip.route.origin.name }} → {{ b.trip.route.destination.name }}<div class="small-xs text-muted-2">{{ b.provider.display_name }}</div></td>
+          <td>{{ b.trip.departure_time|date:"d M Y, H:i" }}</td>
+          <td>{{ b.passenger_count }}</td>
+          <td class="fw-600">{{ b.total_fare|rwf }}</td>
+          <td><span class="badge-soft badge-soft-{{ b.status|status_tone }}">{{ b.get_status_display }}</span></td>
+          <td class="text-end"><a href="{% url 'shared_transport:booking_detail' b.reference %}" class="btn btn-outline-navy btn-sm">Open</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state py-4"><div class="icon"><i class="bi bi-bus-front"></i></div><h3>No seat bookings</h3><p class="mb-3">Reserve a seat on a scheduled departure to see it here.</p><a href="{% url 'shared_transport:search' %}" class="btn btn-accent">Find a trip</a></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

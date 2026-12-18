@@ -1,0 +1,21 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}{% if category %}Edit category {{ category.name }}{% else %}New category{% endif %} — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <a href="{% url 'dashboard:admin_categories' %}" class="small"><i class="bi bi-arrow-left me-1"></i>Back to categories</a>
+    <h1 class="dash-title mt-1 mb-1">{% if category %}Edit category: {{ category.name }}{% else %}New vehicle category{% endif %}</h1>
+  </div>
+</div>
+<div class="card-rvc card-pad-lg" style="max-width: 680px;">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}{% include "partials/field.html" with field=field %}{% endfor %}
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-navy">Save category</button>
+      <a href="{% url 'dashboard:admin_categories' %}" class="btn btn-outline-navy">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

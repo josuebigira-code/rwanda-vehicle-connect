@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Available trips — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="bg-navy text-white py-4">
+  <div class="container">
+    <span class="eyebrow eyebrow-light"><i class="bi bi-bus-front"></i> Scheduled departures</span>
+    <h1 class="text-white h2 mt-2 mb-3">Available trips</h1>
+    <form class="row g-2 align-items-end" method="get" action="{% url 'shared_transport:trips' %}" hx-get="{% url 'shared_transport:trips' %}" hx-target="#trip-results" hx-push-url="true" hx-trigger="change, submit" hx-indicator="#trip-loading">
+      <div class="col-6 col-lg-3">
+        <label class="form-label text-white-50 small" for="t-origin">From</label>
+        <select name="origin" id="t-origin" class="form-select">
+          <option value="">Any origin</option>
+          {% for p in places %}<option value="{{ p.pk }}" {% if info.origin == p.pk %}selected{% endif %}>{{ p.full_name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-3">
+        <label class="form-label text-white-50 small" for="t-destination">To</label>
+        <select name="destination" id="t-destination" class="form-select">
+          <option value="">Any destination</option>
+          {% for p in places %}<option value="{{ p.pk }}" {% if info.destination == p.pk %}selected{% endif %}>{{ p.full_name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label text-white-50 small" for="t-date">Travel date</label>
+        <input type="date" name="date" id="t-date" class="form-control" value="{{ info.date|date:'Y-m-d'|default:'' }}" min="{{ today }}">
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label text-white-50 small" for="t-passengers">Passengers</label>
+        <input type="number" name="passengers" id="t-passengers" class="form-control" value="{{ info.passengers|default:1 }}" min="1" max="10">
+      </div>
+      <div class="col-lg-2 d-grid">
+        <button type="submit" class="btn btn-accent"><i class="bi bi-search me-1"></i>Search</button>
+      </div>
+    </form>
+  </div>
+</section>
+<section class="py-4">
+  <div class="container">
+    <div id="trip-loading" class="htmx-indicator mb-2 small text-muted-2"><span class="spinner-border spinner-border-sm me-2"></span>Searching departures...</div>
+    <div id="trip-results">
+      {% include "shared_transport/partials/trip_results.html" %}
+    </div>
+  </div>
+</section>
+{% endblock %}

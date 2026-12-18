@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load rvc %}
+{% block body_class %}dashboard-body{% endblock %}
+{% block title %}{% block dash_title %}Dashboard{% endblock %} — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  <aside class="dash-sidebar" id="dashSidebar" aria-label="Dashboard navigation">
+    <div class="dash-user">
+      <span class="avatar-circle">{{ user.full_name|default:user.email|initials }}</span>
+      <div class="min-w-0">
+        <div class="name text-truncate">{{ user.get_short_name|default:user.email }}</div>
+        <div class="role text-truncate">{% if dashboard_role == 'admin' %}Administrator{% elif dashboard_role == 'provider' %}{{ user.provider_profile.display_name|default:"Provider"|truncatechars:26 }}{% else %}Customer{% endif %}</div>
+      </div>
+    </div>
+
+    {% if dashboard_role == 'admin' %}
+    <nav class="dash-nav">
+      <div class="dash-nav-label">Platform</div>
+      <a href="{% url 'dashboard:admin_home' %}" class="{% if request.resolver_match.url_name == 'admin_home' %}active{% endif %}"><i class="bi bi-speedometer2"></i>Overview</a>
+      <a href="{% url 'dashboard:admin_users' %}" class="{% if request.resolver_match.url_name == 'admin_users' or request.resolver_match.url_name == 'admin_user_detail' %}active{% endif %}"><i class="bi bi-people"></i>Users</a>
+      <a href="{% url 'dashboard:admin_providers' %}" class="{% if request.resolver_match.url_name == 'admin_providers' or request.resolver_match.url_name == 'admin_provider_detail' %}active{% endif %}"><i class="bi bi-briefcase"></i>Providers</a>
+      <a href="{% url 'dashboard:admin_vehicles' %}" class="{% if request.resolver_match.url_name == 'admin_vehicles' %}active{% endif %}"><i class="bi bi-car-front"></i>Vehicles</a>
+      <div class="dash-nav-label">Bookings</div>
+      <a href="{% url 'dashboard:admin_rentals' %}" class="{% if request.resolver_match.url_name == 'admin_rentals' %}active{% endif %}"><i class="bi bi-calendar-check"></i>Rental bookings</a>
+      <a href="{% url 'dashboard:admin_trips' %}" class="{% if request.resolver_match.url_name == 'admin_trips' %}active{% endif %}"><i class="bi bi-bus-front"></i>Trips</a>
+      <a href="{% url 'dashboard:admin_reservations' %}" class="{% if request.resolver_match.url_name == 'admin_reservations' %}active{% endif %}"><i class="bi bi-ticket-perforated"></i>Seat reservations</a>
+      <div class="dash-nav-label">Money</div>
+      <a href="{% url 'dashboard:admin_payments' %}" class="{% if request.resolver_match.url_name == 'admin_payments' or request.resolver_match.url_name == 'admin_payment_detail' %}active{% endif %}"><i class="bi bi-credit-card"></i>Payments</a>
+      <a href="{% url 'dashboard:admin_refunds' %}" class="{% if request.resolver_match.url_name == 'admin_refunds' %}active{% endif %}"><i class="bi bi-arrow-counterclockwise"></i>Refunds</a>
+      <a href="{% url 'dashboard:admin_commissions' %}" class="{% if request.resolver_match.url_name == 'admin_commissions' %}active{% endif %}"><i class="bi bi-percent"></i>Commissions</a>
+      <a href="{% url 'dashboard:admin_settlements' %}" class="{% if request.resolver_match.url_name == 'admin_settlements' or request.resolver_match.url_name == 'admin_settlement_detail' %}active{% endif %}"><i class="bi bi-bank"></i>Settlements</a>
+      <div class="dash-nav-label">Configuration</div>
+      <a href="{% url 'dashboard:admin_settings' %}" class="{% if request.resolver_match.url_name == 'admin_settings' or request.resolver_match.url_name == 'admin_setting_edit' %}active{% endif %}"><i class="bi bi-sliders"></i>Platform settings</a>
+      <a href="{% url 'dashboard:admin_plans' %}" class="{% if request.resolver_match.url_name == 'admin_plans' or request.resolver_match.url_name == 'admin_plan_edit' %}active{% endif %}"><i class="bi bi-award"></i>Subscription plans</a>
+      <a href="{% url 'dashboard:admin_categories' %}" class="{% if request.resolver_match.url_name == 'admin_categories' or request.resolver_match.url_name == 'admin_category_edit' %}active{% endif %}"><i class="bi bi-tags"></i>Vehicle categories</a>
+      <a href="{% url 'dashboard:admin_locations' %}" class="{% if request.resolver_match.url_name == 'admin_locations' %}active{% endif %}"><i class="bi bi-geo-alt"></i>Locations</a>
+      <div class="dash-nav-label">Support &amp; audit</div>
+      <a href="{% url 'dashboard:admin_support' %}" class="{% if request.resolver_match.url_name == 'admin_support' or request.resolver_match.url_name == 'admin_support_detail' %}active{% endif %}"><i class="bi bi-life-preserver"></i>Support tickets</a>
+      <a href="{% url 'dashboard:admin_audit' %}" class="{% if request.resolver_match.url_name == 'admin_audit' %}active{% endif %}"><i class="bi bi-journal-text"></i>Audit log</a>
+    </nav>
+    {% elif dashboard_role == 'provider' %}
+    <nav class="dash-nav">
+      <div class="dash-nav-label">Overview</div>
+      <a href="{% url 'dashboard:provider_home' %}" class="{% if request.resolver_match.url_name == 'provider_home' %}active{% endif %}"><i class="bi bi-speedometer2"></i>Dashboard</a>
+      <div class="dash-nav-label">Vehicles</div>
+      <a href="{% url 'dashboard:provider_vehicles' %}" class="{% if request.resolver_match.url_name == 'provider_vehicles' or request.resolver_match.url_name == 'provider_vehicle_create' or request.resolver_match.url_name == 'provider_vehicle_edit' %}active{% endif %}"><i class="bi bi-car-front"></i>My vehicles</a>
+      <a href="{% url 'dashboard:provider_vehicle_create' %}" class="{% if request.resolver_match.url_name == 'provider_vehicle_create' %}{% endif %}"><i class="bi bi-plus-circle"></i>Add a vehicle</a>
+      <div class="dash-nav-label">Shared transport</div>
+      <a href="{% url 'dashboard:provider_trips' %}" class="{% if request.resolver_match.url_name == 'provider_trips' or request.resolver_match.url_name == 'provider_trip_create' or request.resolver_match.url_name == 'provider_trip_edit' %}active{% endif %}"><i class="bi bi-bus-front"></i>Trips &amp; schedule</a>
+      <a href="{% url 'route_requests:demand' %}" class="{% if request.resolver_match.url_name == 'demand' %}active{% endif %}"><i class="bi bi-signpost-split"></i>Route demand</a>
+      <a href="{% url 'dashboard:provider_drivers' %}" class="{% if request.resolver_match.url_name == 'provider_drivers' or request.resolver_match.url_name == 'provider_driver_edit' %}active{% endif %}"><i class="bi bi-person-badge"></i>Drivers</a>
+      <div class="dash-nav-label">Bookings</div>
+      <a href="{% url 'dashboard:provider_bookings' %}" class="{% if request.resolver_match.url_name == 'provider_bookings' %}active{% endif %}"><i class="bi bi-calendar-check"></i>Rental bookings</a>
+      <a href="{% url 'dashboard:provider_reservations' %}" class="{% if request.resolver_match.url_name == 'provider_reservations' %}active{% endif %}"><i class="bi bi-ticket-perforated"></i>Seat reservations</a>
+      <a href="{% url 'dashboard:provider_reviews' %}" class="{% if request.resolver_match.url_name == 'provider_reviews' %}active{% endif %}"><i class="bi bi-star"></i>Reviews</a>
+      <div class="dash-nav-label">Account</div>
+      <a href="{% url 'dashboard:provider_finance' %}" class="{% if request.resolver_match.url_name == 'provider_finance' %}active{% endif %}"><i class="bi bi-cash-coin"></i>Finance</a>
+      <a href="{% url 'dashboard:provider_subscription' %}" class="{% if request.resolver_match.url_name == 'provider_subscription' %}active{% endif %}"><i class="bi bi-award"></i>Subscription</a>
+      <a href="{% url 'dashboard:provider_verification' %}" class="{% if request.resolver_match.url_name == 'provider_verification' %}active{% endif %}"><i class="bi bi-patch-check"></i>Verification</a>
+    </nav>
+    {% else %}
+    <nav class="dash-nav">
+      <div class="dash-nav-label">Overview</div>
+      <a href="{% url 'dashboard:customer_home' %}" class="{% if request.resolver_match.url_name == 'customer_home' %}active{% endif %}"><i class="bi bi-speedometer2"></i>Dashboard</a>
+      <div class="dash-nav-label">My bookings</div>
+      <a href="{% url 'dashboard:customer_rentals' %}" class="{% if request.resolver_match.url_name == 'customer_rentals' %}active{% endif %}"><i class="bi bi-car-front"></i>Rental bookings</a>
+      <a href="{% url 'dashboard:customer_trips' %}" class="{% if request.resolver_match.url_name == 'customer_trips' %}active{% endif %}"><i class="bi bi-bus-front"></i>Seat bookings</a>
+      <a href="{% url 'dashboard:customer_tickets' %}" class="{% if request.resolver_match.url_name == 'customer_tickets' %}active{% endif %}"><i class="bi bi-ticket-perforated"></i>Digital tickets</a>
+      <a href="{% url 'dashboard:customer_payments' %}" class="{% if request.resolver_match.url_name == 'customer_payments' %}active{% endif %}"><i class="bi bi-credit-card"></i>Payments</a>
+      <div class="dash-nav-label">Saved &amp; requests</div>
+      <a href="{% url 'dashboard:customer_saved' %}" class="{% if request.resolver_match.url_name == 'customer_saved' %}active{% endif %}"><i class="bi bi-heart"></i>Saved vehicles</a>
+      <a href="{% url 'dashboard:customer_requests' %}" class="{% if request.resolver_match.url_name == 'customer_requests' %}active{% endif %}"><i class="bi bi-signpost-split"></i>Route requests</a>
+      <a href="{% url 'dashboard:customer_reviews' %}" class="{% if request.resolver_match.url_name == 'customer_reviews' %}active{% endif %}"><i class="bi bi-star"></i>My reviews</a>
+      <div class="dash-nav-label">Account</div>
+      <a href="{% url 'messaging:inbox' %}"><i class="bi bi-chat-dots"></i>Messages{% if unread_messages %}<span class="badge rounded-pill text-bg-success ms-auto">{{ unread_messages }}</span>{% endif %}</a>
+      <a href="{% url 'notifications:list' %}"><i class="bi bi-bell"></i>Notifications{% if unread_notifications %}<span class="badge rounded-pill text-bg-success ms-auto">{{ unread_notifications }}</span>{% endif %}</a>
+      <a href="{% url 'accounts:profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}"><i class="bi bi-person"></i>Profile settings</a>
+    </nav>
+    {% endif %}
+    <div class="dash-nav-label">Shortcuts</div>
+    <nav class="dash-nav">
+      {% if dashboard_role == 'admin' %}
+        <a href="{% url 'core:home' %}"><i class="bi bi-globe2"></i>View public site</a>
+      {% else %}
+        <a href="{% url 'vehicles:list' %}"><i class="bi bi-search"></i>Find a vehicle</a>
+        <a href="{% url 'shared_transport:search' %}"><i class="bi bi-search"></i>Find a trip</a>
+        <a href="{% url 'messaging:inbox' %}"><i class="bi bi-chat-dots"></i>Messages{% if unread_messages %}<span class="badge rounded-pill text-bg-success ms-auto">{{ unread_messages }}</span>{% endif %}</a>
+        <a href="{% url 'notifications:list' %}"><i class="bi bi-bell"></i>Notifications</a>
+      {% endif %}
+    </nav>
+  </aside>
+  <div class="dash-backdrop d-none" data-dash-backdrop></div>
+
+  <main class="dash-main">
+    <div class="dash-mobile-bar">
+      <button type="button" class="dash-mobile-toggle" data-dash-toggle aria-label="Open dashboard menu"><i class="bi bi-list me-1"></i>Menu</button>
+      <a href="{% url 'dashboard:home' %}" class="fw-700 text-navy">Dashboard</a>
+    </div>
+    {% block dash_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

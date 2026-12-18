@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Help centre — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="bg-navy text-white py-5">
+  <div class="container py-2">
+    <span class="eyebrow eyebrow-light"><i class="bi bi-life-preserver"></i> Help centre</span>
+    <h1 class="text-white mt-2 mb-2">Answers to common questions</h1>
+    <p class="mb-0" style="color:#cfdcec;">Find quick answers about bookings, payments, cancellations and provider accounts.</p>
+  </div>
+</section>
+<section class="section-pad-sm">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="accordion" id="faq">
+          <div class="accordion-item border-0 card-rvc mb-3 overflow-hidden">
+            <h2 class="accordion-header"><button class="accordion-button collapsed fw-700" data-bs-toggle="collapse" data-bs-target="#q1">How do I rent a vehicle?</button></h2>
+            <div id="q1" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body text-muted-2">Search vehicles, open the vehicle page, choose your pickup and return dates and the arrangement (self-drive or chauffeur-driven). The platform checks availability and shows the price. Press “Book” to confirm. Most vehicles use instant booking; if a provider reviews bookings manually you will be told before you book.</div></div>
+          </div>
+          <div class="accordion-item border-0 card-rvc mb-3 overflow-hidden">
+            <h2 class="accordion-header"><button class="accordion-button collapsed fw-700" data-bs-toggle="collapse" data-bs-target="#q2">How do I book a seat on a scheduled trip?</button></h2>
+            <div id="q2" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body text-muted-2">Search by origin, destination, date and number of passengers. Open a trip, select your seats on the seat map and pay online. Your seats are held for a limited time (15 minutes by default) while you complete the payment. The reservation is confirmed only after the payment is verified, and your digital ticket is issued immediately.</div></div>
+          </div>
+          <div class="accordion-item border-0 card-rvc mb-3 overflow-hidden">
+            <h2 class="accordion-header"><button class="accordion-button collapsed fw-700" data-bs-toggle="collapse" data-bs-target="#q3">Do trips wait until the bus is full?</button></h2>
+            <div id="q3" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body text-muted-2">No. Trips leave at their published departure time. They only change for operational reasons: delays or cancellations. You receive a notification if a trip is delayed, cancelled or its departure time changes.</div></div>
+          </div>
+          <div class="accordion-item border-0 card-rvc mb-3 overflow-hidden" id="cancellation">
+            <h2 class="accordion-header"><button class="accordion-button collapsed fw-700" data-bs-toggle="collapse" data-bs-target="#q4">What are the cancellation policies?</button></h2>
+            <div id="q4" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body text-muted-2">
+              <p><strong>Rentals:</strong> you can cancel a booking that is pending, awaiting payment or confirmed. If you paid online, cancellations made at least the published number of days before pickup (3 days by default) are refunded in full. Later cancellations receive the published partial refund. If the provider cancels, you receive a full refund of online payments. Rentals already in progress cannot be cancelled online.</p>
+              <p class="mb-0"><strong>Seats:</strong> cancellations made at least the published number of hours before departure (24 hours by default) are refunded in full. Later cancellations receive the published partial refund. If a trip is cancelled by the provider, every passenger is refunded in full automatically.</p>
+            </div></div>
+          </div>
+          <div class="accordion-item border-0 card-rvc mb-3 overflow-hidden">
+            <h2 class="accordion-header"><button class="accordion-button collapsed fw-700" data-bs-toggle="collapse" data-bs-target="#q5">Which payment methods are supported?</button></h2>
+            <div id="q5" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body text-muted-2">The platform is built for MTN Mobile Money and Airtel Money. In development, a clearly marked sandbox gateway is used that moves no real money. A payment is never confirmed because of a browser redirect: the platform checks an authenticated gateway callback or asks the payment provider for the payment status directly.</div></div>
+          </div>
+          <div class="accordion-item border-0 card-rvc mb-3 overflow-hidden">
+            <h2 class="accordion-header"><button class="accordion-button collapsed fw-700" data-bs-toggle="collapse" data-bs-target="#q6">What happens if I cannot find a journey?</button></h2>
+            <div id="q6" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body text-muted-2">Post a route request with your origin, destination, travel date, preferred time and number of passengers. Verified providers see the demand and can publish a scheduled trip. A route request is not a booking and never guarantees a departure.</div></div>
+          </div>
+          <div class="accordion-item border-0 card-rvc mb-3 overflow-hidden">
+            <h2 class="accordion-header"><button class="accordion-button collapsed fw-700" data-bs-toggle="collapse" data-bs-target="#q7">Why can't I book from a provider yet?</button></h2>
+            <div id="q7" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body text-muted-2">Only verified providers can publish vehicles and trips. A provider is verified after our team checks the identity, business and licence documents (including transport licences where required). Until then, their listings stay hidden and cannot be booked.</div></div>
+          </div>
+          <div class="accordion-item border-0 card-rvc mb-3 overflow-hidden">
+            <h2 class="accordion-header"><button class="accordion-button collapsed fw-700" data-bs-toggle="collapse" data-bs-target="#q8">How do refunds work?</button></h2>
+            <div id="q8" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body text-muted-2">Refunds are recorded against the original payment and processed through the same payment gateway. You receive a notification when a refund is processed. When the payment provider does not support automated refunds, our team processes the refund manually and records it on your payment.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card-rvc card-pad-lg">
+          <h2 class="h5">Still need help?</h2>
+          <p class="text-muted-2">Our support team is ready to help with bookings, payments and provider questions.</p>
+          <a href="{% url 'core:contact' %}" class="btn btn-navy w-100 mb-2"><i class="bi bi-envelope me-1"></i>Contact support</a>
+          {% if user.is_authenticated %}<a href="{% url 'messaging:inbox' %}" class="btn btn-outline-navy w-100">Go to my messages</a>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

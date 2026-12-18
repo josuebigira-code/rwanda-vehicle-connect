@@ -1,0 +1,21 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Saved vehicles — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Saved vehicles</h1>
+    <p class="dash-subtitle mb-0">Vehicles you saved for later.</p>
+  </div>
+  <a href="{% url 'vehicles:list' %}" class="btn btn-navy btn-sm"><i class="bi bi-search me-1"></i>Browse vehicles</a>
+</div>
+{% if saved %}
+  <div class="row g-4">
+    {% for item in saved %}
+      <div class="col-md-6 col-xl-4">{% include "partials/vehicle_card.html" with vehicle=item.vehicle is_saved=True %}</div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card-rvc empty-state"><div class="icon"><i class="bi bi-heart"></i></div><h3>No saved vehicles</h3><p class="mb-3">Tap the heart on a vehicle card to save it here.</p><a href="{% url 'vehicles:list' %}" class="btn btn-navy">Browse vehicles</a></div>
+{% endif %}
+{% endblock %}

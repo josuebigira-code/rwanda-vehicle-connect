@@ -1,0 +1,33 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Locations — Admin — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Locations</h1>
+    <p class="dash-subtitle mb-0">Reference data for all 30 districts of Rwanda. Seeded from the NISR administrative dataset; managed with <code>python manage.py seed_locations</code>.</p>
+  </div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-2"><div class="card-rvc stat-card"><div class="stat-label">Districts</div><div class="stat-value">{{ district_count }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="card-rvc stat-card"><div class="stat-label">Sectors</div><div class="stat-value">{{ sector_count }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="card-rvc stat-card"><div class="stat-label">Cells</div><div class="stat-value">{{ cell_count }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="card-rvc stat-card"><div class="stat-label">Villages</div><div class="stat-value">{{ village_count }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="card-rvc stat-card"><div class="stat-label">Places</div><div class="stat-value">{{ place_count }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="card-rvc stat-card"><div class="stat-label">Districts listed</div><div class="stat-value">{{ districts|length }}</div></div></div>
+</div>
+<div class="card-rvc">
+  <div class="panel-head"><h2 class="panel-title">Districts</h2></div>
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>District</th><th>Province</th><th>Sectors</th></tr></thead>
+      <tbody>
+        {% for d in districts %}
+        <tr><td class="fw-600">{{ d.name }}</td><td>{{ d.get_province_display }}</td><td>{{ d.sector_total }}</td></tr>
+        {% empty %}
+        <tr><td colspan="3" class="text-center text-muted-2 py-4">No districts loaded. Run <code>python manage.py seed_locations</code>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

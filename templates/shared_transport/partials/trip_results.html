@@ -1,0 +1,30 @@
+{% load rvc %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div class="text-muted-2 small">
+    <strong class="text-navy">{{ result_count }}</strong> departure{{ result_count|pluralize }} found
+    {% if info.origin or info.destination %} for {{ info.passengers }} passenger{{ info.passengers|pluralize }}{% endif %}
+    {% if info.date %} on {{ info.date|date:"D, d M Y" }}{% endif %}
+  </div>
+  {% if info.origin and info.destination %}
+    <a class="small" href="{% url 'route_requests:create' %}"><i class="bi bi-send me-1"></i>Request this route instead</a>
+  {% endif %}
+</div>
+{% if info.error %}<div class="alert alert-warning small">{{ info.error }}</div>{% endif %}
+{% if trips %}
+<div class="row g-4">
+  {% for trip in trips %}
+    <div class="col-lg-6">{% include "partials/trip_card.html" with trip=trip %}</div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card-rvc empty-state">
+  <div class="icon"><i class="bi bi-bus-front"></i></div>
+  <h3>No scheduled departures match your search</h3>
+  <p class="mb-3">Try another date, reduce the number of passengers or search a nearby town. You can also send a route request so providers know you want this journey.</p>
+  <div class="d-flex flex-wrap gap-2 justify-content-center">
+    <a href="{% url 'shared_transport:trips' %}" class="btn btn-outline-navy">Clear search</a>
+    <a href="{% url 'route_requests:create' %}" class="btn btn-accent">Request a route</a>
+  </div>
+</div>
+{% endif %}
+{% include "partials/pagination.html" %}

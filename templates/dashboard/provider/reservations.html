@@ -1,0 +1,51 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Seat reservations — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Seat reservations</h1>
+    <p class="dash-subtitle mb-0">Online seat bookings for your scheduled trips. Check passengers in from the trip manifest.</p>
+  </div>
+  <a href="{% url 'dashboard:provider_trips' %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-bus-front me-1"></i>Trips</a>
+</div>
+<div class="card-rvc filter-card mb-4">
+  <form method="get" class="d-flex flex-wrap align-items-end gap-2">
+    <div class="flex-grow-1" style="min-width:220px;">
+      <label class="form-label" for="status">Filter by status</label>
+      <select name="status" id="status" class="form-select" onchange="this.form.submit()">
+        <option value="">All statuses</option>
+        {% for value, label in statuses %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-outline-navy">Apply</button>
+    {% if status_filter %}<a href="{% url 'dashboard:provider_reservations' %}" class="btn btn-link">Clear</a>{% endif %}
+  </form>
+</div>
+<div class="card-rvc">
+  <div class="table-wrap">
+    <table class="table table-rvc">
+      <thead><tr><th>Reference</th><th>Passenger</th><th>Route</th><th>Departure</th><th>Seats</th><th>Total</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td><span class="fw-600">{{ b.reference }}</span>{% if b.ticket %}<div class="small-xs text-muted-2">{{ b.ticket.ticket_number }}</div>{% endif %}</td>
+          <td>{{ b.customer.get_short_name }}<div class="small-xs text-muted-2">{{ b.contact_phone|default:b.customer.phone }}</div></td>
+          <td>{{ b.trip.route.origin.name }} → {{ b.trip.route.destination.name }}</td>
+          <td>{{ b.trip.departure_time|date:"d M Y, H:i" }}</td>
+          <td>{{ b.passenger_count }}</td>
+          <td class="fw-600">{{ b.total_fare|rwf }}</td>
+          <td><span class="badge-soft badge-soft-{{ b.status|status_tone }}">{{ b.get_status_display }}</span></td>
+          <td class="text-end">
+            <a href="{% url 'shared_transport:booking_detail' b.reference %}" class="btn btn-outline-navy btn-sm">Open</a>
+            {% if b.status == 'confirmed' or b.status == 'pending_payment' %}<a href="{% url 'shared_transport:provider_manifest' b.trip_id %}" class="btn btn-navy btn-sm">Manifest</a>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8"><div class="empty-state py-4"><div class="icon"><i class="bi bi-ticket-perforated"></i></div><h3>No seat reservations</h3><p class="mb-0">When passengers reserve seats on your trips they appear here.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

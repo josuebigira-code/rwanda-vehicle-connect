@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Privacy policy — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="section-pad-sm">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="card-rvc card-pad-lg">
+          <span class="eyebrow">Legal</span>
+          <h1 class="mt-2 mb-1">Privacy policy</h1>
+          <p class="text-muted-2 small">Last updated: {% now "F Y" %}</p>
+
+          <h2 class="h5 mt-4">1. Information we collect</h2>
+          <p class="text-muted-2">We collect the details you give us when you register and use the platform: name, e-mail address, phone number, district and sector, and — for providers — business details, identification documents, licence documents and vehicle documents. We also record booking, payment, message and notification activity.</p>
+
+          <h2 class="h5 mt-4">2. How we use information</h2>
+          <p class="text-muted-2">We use your information to operate your account, process bookings and payments, verify providers, send booking and trip notifications, prevent fraud, resolve disputes and improve the platform.</p>
+
+          <h2 class="h5 mt-4">3. Identity and licence documents</h2>
+          <p class="text-muted-2">Provider identity, licence and vehicle documents are stored in a private storage area that is not publicly accessible. They are accessible only to the provider who uploaded them and to authorised platform reviewers. These documents are never shown on public profiles.</p>
+
+          <h2 class="h5 mt-4">4. Sharing</h2>
+          <p class="text-muted-2">A provider receives the information needed to deliver your booking (your name and contact details). Customers see the public profile of verified providers. Payment providers receive the information required to process your payment. We share data with authorities only when the law requires it.</p>
+
+          <h2 class="h5 mt-4">5. Payment data</h2>
+          <p class="text-muted-2">We do not store mobile money PINs or card numbers. We store payment references, amounts, statuses and gateway transaction records needed for reconciliation, refunds and dispute resolution.</p>
+
+          <h2 class="h5 mt-4">6. Security</h2>
+          <p class="text-muted-2">Passwords are stored using secure hashing. Access to dashboards and records is role-based. Payment callbacks are verified and processed idempotently. Actions that affect money, verification and account status are recorded in an audit log.</p>
+
+          <h2 class="h5 mt-4">7. Your choices</h2>
+          <p class="text-muted-2">You can update your personal information and notification preferences from your account settings. You can contact support to ask about access to or correction of your data.</p>
+
+          <h2 class="h5 mt-4">8. Retention</h2>
+          <p class="text-muted-2">We keep booking, payment and audit records for as long as needed to provide the service and meet legal obligations. Some records are kept after an account is closed where required for financial reconciliation and dispute resolution.</p>
+
+          <h2 class="h5 mt-4">9. Contact</h2>
+          <p class="text-muted-2 mb-0">For privacy questions, use our <a href="{% url 'core:contact' %}">contact page</a>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

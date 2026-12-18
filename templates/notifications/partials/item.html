@@ -1,0 +1,23 @@
+{% load rvc %}
+<div class="notif-item {% if not notification.is_read %}unread{% endif %} d-flex gap-3 p-3 border-bottom" id="notification-{{ notification.pk }}">
+  <span class="feature-icon green mb-0 flex-shrink-0" style="width:40px;height:40px;font-size:1.05rem;">
+    <i class="bi {% if notification.kind == 'payment' or notification.kind == 'refund' %}bi-credit-card{% elif notification.kind == 'message' %}bi-chat-dots{% elif notification.kind == 'booking' or notification.kind == 'booking_confirmed' or notification.kind == 'booking_cancelled' %}bi-calendar-check{% elif notification.kind == 'trip_reminder' or notification.kind == 'trip_change' %}bi-bus-front{% elif notification.kind == 'provider_verification' or notification.kind == 'subscription' %}bi-patch-check{% else %}bi-bell{% endif %}"></i>
+  </span>
+  <div class="flex-grow-1 min-w-0">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+      <span class="fw-{% if notification.is_read %}600{% else %}700{% endif %} text-navy">{{ notification.title }}</span>
+      <span class="small-xs text-muted-2 text-nowrap">{{ notification.created_at|date:"d M Y, H:i" }}</span>
+    </div>
+    {% if notification.body %}<div class="small text-muted-2 mt-1">{{ notification.body }}</div>{% endif %}
+    <div class="d-flex flex-wrap gap-2 mt-2">
+      {% if notification.url %}
+        <form method="post" action="{% url 'notifications:open' notification.pk %}">{% csrf_token %}<button type="submit" class="btn btn-outline-navy btn-sm">Open</button></form>
+      {% endif %}
+      {% if not notification.is_read %}
+        <form method="post" action="{% url 'notifications:mark_read' notification.pk %}" hx-post="{% url 'notifications:mark_read' notification.pk %}" hx-target="#notification-{{ notification.pk }}" hx-swap="outerHTML">{% csrf_token %}<button type="submit" class="btn btn-link btn-sm text-decoration-none p-0 ms-1">Mark as read</button></form>
+      {% else %}
+        <span class="small-xs text-muted-2">Read</span>
+      {% endif %}
+    </div>
+  </div>
+</div>

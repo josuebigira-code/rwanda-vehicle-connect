@@ -1,0 +1,67 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}{% if trip %}Edit trip{% else %}Publish a trip{% endif %} — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <a href="{% url 'dashboard:provider_trips' %}" class="small"><i class="bi bi-arrow-left me-1"></i>Back to trips</a>
+    <h1 class="dash-title mt-1 mb-1">{% if trip %}Edit trip{% else %}Publish a scheduled trip{% endif %}</h1>
+    <p class="dash-subtitle mb-0">{% if trip %}{{ trip.route.name }} · {{ trip.departure_time|date:"d M Y, H:i" }}{% else %}Passengers book specific seats and pay online. The trip leaves at the published departure time, never when full.{% endif %}</p>
+  </div>
+  {% if trip %}<a href="{% url 'shared_transport:provider_manifest' trip.pk %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-people me-1"></i>Open manifest</a>{% endif %}
+</div>
+
+{% if issues %}
+  <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>{% for i in issues %}{{ i }} {% endfor %}<a href="{% url 'dashboard:provider_verification' %}">Open verification</a></div>
+{% endif %}
+{% if not provider.is_verified %}
+  <div class="alert alert-warning"><i class="bi bi-patch-check me-2"></i>Your account must be verified before a trip can be published.</div>
+{% endif %}
+{% if not trip and not provider.vehicles.exists %}
+  <div class="alert alert-light border"><i class="bi bi-info-circle me-2"></i>You have no approved vehicles yet. You can still set the number of seats and fare directly. <a href="{% url 'dashboard:provider_vehicle_create' %}">Add a vehicle</a> to assign one to trips.</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="card-rvc card-pad-lg mb-4">
+        <h2 class="h6 mb-3">Route and timing</h2>
+        <div class="row g-3">
+          <div class="col-12">{% include "partials/field.html" with field=form.route %}</div>
+          <div class="col-md-6">{% include "partials/field.html" with field=form.departure_time %}</div>
+          <div class="col-md-6">{% include "partials/field.html" with field=form.expected_arrival_time %}</div>
+          <div class="col-md-6">{% include "partials/field.html" with field=form.booking_deadline %}</div>
+          <div class="col-md-6">{% include "partials/field.html" with field=form.pickup_place %}</div>
+          <div class="col-12">{% include "partials/field.html" with field=form.pickup_location %}</div>
+        </div>
+      </div>
+      <div class="card-rvc card-pad-lg mb-4">
+        <h2 class="h6 mb-3">Seats, fare and crew</h2>
+        <div class="row g-3">
+          <div class="col-md-6">{% include "partials/field.html" with field=form.total_seats %}</div>
+          <div class="col-md-6">{% include "partials/field.html" with field=form.fare %}</div>
+          <div class="col-md-6">{% include "partials/field.html" with field=form.vehicle %}</div>
+          <div class="col-md-6">{% include "partials/field.html" with field=form.driver %}</div>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-accent btn-lg">{% if trip %}Save changes{% else %}Publish trip{% endif %}</button>
+        <a href="{% url 'dashboard:provider_trips' %}" class="btn btn-outline-navy btn-lg">Cancel</a>
+      </div>
+    </form>
+  </div>
+  <div class="col-lg-4">
+    <div class="card-rvc card-pad-lg">
+      <h2 class="h6 mb-2">Good to know</h2>
+      <ul class="check-list small text-muted-2">
+        <li><i class="bi bi-check-circle-fill"></i><span>Every seat is created automatically from "Total seats" and customers pick their seat on a seat map.</span></li>
+        <li><i class="bi bi-check-circle-fill"></i><span>Seats are held only while the customer pays, then confirmed after the payment is verified.</span></li>
+        <li><i class="bi bi-check-circle-fill"></i><span>If you change the departure time, confirmed passengers are notified.</span></li>
+        <li><i class="bi bi-check-circle-fill"></i><span>Cancelling a trip from the manifest cancels all bookings and records full refunds.</span></li>
+        <li><i class="bi bi-check-circle-fill"></i><span>Platform commission is recorded as owed when a seat booking is confirmed.</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
