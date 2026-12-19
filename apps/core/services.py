@@ -6,6 +6,8 @@ provides platform-setting access, reference generation and audit logging.
 from decimal import Decimal, InvalidOperation
 import secrets
 
+from django.core.cache import cache
+
 from .models import AuditLog, PlatformSetting
 
 
@@ -65,6 +67,21 @@ def create_reference(prefix: str, length: int = 6) -> str:
 
 
 import ipaddress
+
+
+def check_rate_limit(request, scope: str, limit: int, window_seconds: int) -> bool:
+    """Return True when the request is allowed, False when it is over the limit."""
+    ip = client_ip(request) or "unknown"
+    key = f"rate_limit:{scope}:{ip}"
+    count = cache.get(key, 0)
+    if count >= limit:
+        return False
+    try:
+        cache.add(key, 0, window_seconds)
+        cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, window_seconds)
+    return True
 
 
 def client_ip(request):

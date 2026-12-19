@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.core.decorators import rate_limit
 from apps.core.services import log_audit
 from .gateways import get_gateway
 from .gateways.sandbox import SandboxGateway
@@ -37,6 +38,7 @@ def _can_view_payment(user, payment: Payment) -> bool:
 
 @login_required
 @require_GET
+@rate_limit("payments", limit=60, window_seconds=60)
 def checkout(request, reference):
     """Start or resume a payment with the selected gateway."""
     payment = get_object_or_404(Payment.objects.select_related("payer"), reference=reference)
@@ -127,6 +129,7 @@ def sandbox_checkout(request, reference):
 
 @login_required
 @require_POST
+@rate_limit("payments", limit=30, window_seconds=60)
 def sandbox_simulate(request, reference):
     """Build an HMAC-signed callback (as the sandbox provider would) and process it."""
     payment = get_object_or_404(Payment, reference=reference)

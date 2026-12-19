@@ -1,5 +1,9 @@
 """Account services: login throttling and account helpers."""
+from datetime import timedelta
+
+from django.conf import settings
 from django.core.cache import cache
+from django.utils import timezone
 
 LOGIN_MAX_FAILURES = 8
 LOGIN_WINDOW_SECONDS = 15 * 60
@@ -57,3 +61,34 @@ def award_loyalty_points(user, amount, reason, reference="") -> int:
     account.save(update_fields=["points", "lifetime_points", "updated_at"])
     LoyaltyTransaction.objects.create(account=account, points=points, reason=reason, reference=reference)
     return points
+
+
+def _token_expiry_hours(days=None, hours=None) -> int:
+    if hours is not None:
+        return int(hours)
+    if days is not None:
+        return int(days) * 24
+    days_setting = getattr(settings, "API_TOKEN_EXPIRY_DAYS", 30)
+    hours_setting = getattr(settings, "API_TOKEN_EXPIRY_HOURS", None)
+    if hours_setting is not None:
+        return int(hours_setting)
+    return int(days_setting) * 24
+
+
+def expire_api_tokens(days=None, hours=None) -> int:
+    """Delete DRF auth tokens older than the configured expiry. Returns count."""
+    try:
+        from rest_framework.authtoken.models import Token
+    except Exception:
+        return 0
+    cutoff = timezone.now() - timedelta(hours=_token_expiry_hours(days, hours))
+    deleted, _ = Token.objects.filter(created__lt=cutoff).delete()
+    return int(deleted or 0)
+
+
+# Common spellings for callers and scheduled tasks.
+expire_expired_api_tokens = expire_api_tokens
+cleanup_expired_tokens = expire_api_tokens
+delete_expired_tokens = expire_api_tokens
+purge_expired_tokens = expire_api_tokens
+expire_tokens = expire_api_tokens

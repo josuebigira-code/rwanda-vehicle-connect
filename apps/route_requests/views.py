@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, ListView
 
 from apps.locations.models import Place
+from apps.core.decorators import rate_limit
 from apps.providers.models import ProviderProfile
 from .forms import InterestForm, RouteRequestForm
 from .models import RouteRequest, RouteRequestInterest
@@ -16,6 +17,7 @@ from .services import RouteRequestError, close_route_request, create_route_reque
 
 
 @login_required
+@rate_limit("route_requests", limit=20, window_seconds=60)
 def create_request(request):
     form = RouteRequestForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -90,6 +92,7 @@ class RouteRequestDetailView(LoginRequiredMixin, DetailView):
 
 @login_required
 @require_POST
+@rate_limit("route_requests", limit=30, window_seconds=60)
 def express_interest_view(request, pk):
     route_request = get_object_or_404(RouteRequest.objects.select_related("customer"), pk=pk)
     provider_profile = getattr(request.user, "provider_profile", None)
@@ -120,6 +123,7 @@ def express_interest_view(request, pk):
 
 @login_required
 @require_POST
+@rate_limit("route_requests", limit=30, window_seconds=60)
 def close_request(request, pk):
     route_request = get_object_or_404(RouteRequest, pk=pk)
     try:

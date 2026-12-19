@@ -14,6 +14,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 
+from apps.core.decorators import rate_limit
 from apps.core.services import log_audit
 from apps.notifications.services import notify
 from .forms import (
@@ -31,6 +32,7 @@ def register_choice(request):
     return render(request, "accounts/register_choice.html")
 
 
+@rate_limit("register", limit=20, window_seconds=60)
 def register_customer(request):
     if request.user.is_authenticated:
         return redirect("dashboard:home")
@@ -51,6 +53,7 @@ def register_customer(request):
     return render(request, "accounts/register_customer.html", {"form": form})
 
 
+@rate_limit("register", limit=20, window_seconds=60)
 def register_provider(request):
     if request.user.is_authenticated:
         return redirect("dashboard:home")
@@ -67,6 +70,7 @@ def register_provider(request):
     return render(request, "accounts/register_provider.html", {"form": form})
 
 
+@rate_limit("login", limit=30, window_seconds=60)
 def login_view(request):
     if request.user.is_authenticated:
         return redirect("dashboard:home")

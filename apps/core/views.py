@@ -9,7 +9,10 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
+from django.utils.decorators import method_decorator
 from django.views.generic import TemplateView
+
+from apps.core.decorators import rate_limit
 
 from apps.notifications.services import notify_admins
 from .forms import ContactForm
@@ -73,6 +76,7 @@ class PrivacyView(TemplateView):
     template_name = "core/privacy.html"
 
 
+@method_decorator(rate_limit("contact", limit=20, window_seconds=60), name="post")
 class ContactView(TemplateView):
     template_name = "core/contact.html"
 

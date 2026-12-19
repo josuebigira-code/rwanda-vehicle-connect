@@ -15,6 +15,7 @@ def run_scheduled_tasks() -> dict:
     Each job runs in its own try block so one failure does not stop the others.
     Jobs are idempotent and safe to run more often than their schedule.
     """
+    from apps.accounts.services import expire_api_tokens
     from apps.payments.services import refresh_pending_payments
     from apps.rentals.services import expire_unpaid_rentals
     from apps.shared_transport.services import release_expired_holds, send_upcoming_trip_reminders
@@ -26,6 +27,7 @@ def run_scheduled_tasks() -> dict:
         ("refresh_pending_payments", refresh_pending_payments),
         ("send_upcoming_trip_reminders", send_upcoming_trip_reminders),
         ("expire_subscriptions", expire_due_subscriptions),
+        ("expire_api_tokens", expire_api_tokens),
     )
     results = {}
     for name, job in jobs:

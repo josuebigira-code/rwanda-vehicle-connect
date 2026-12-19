@@ -306,7 +306,7 @@ CELERY_TASK_SOFT_TIME_LIMIT = env_int("CELERY_TASK_SOFT_TIME_LIMIT", 240)
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
-        "rest_framework.authentication.TokenAuthentication",
+        "apps.accounts.authentication.ExpiringTokenAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticatedOrReadOnly",
@@ -335,6 +335,37 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
 }
+
+# --------------------------------------------------------------------------- #
+# API tokens
+# --------------------------------------------------------------------------- #
+# DRF auth tokens expire after this many days/hours. The scheduled task
+# `expire_api_tokens` removes stale rows; ExpiringTokenAuthentication rejects
+# them on use.
+API_TOKEN_EXPIRY_DAYS = env_int("API_TOKEN_EXPIRY_DAYS", 30)
+API_TOKEN_EXPIRY_HOURS = env_int("API_TOKEN_EXPIRY_HOURS", API_TOKEN_EXPIRY_DAYS * 24)
+
+# --------------------------------------------------------------------------- #
+# Error tracking (Sentry) - optional. Set SENTRY_DSN to enable.
+# --------------------------------------------------------------------------- #
+SENTRY_DSN = os.getenv("SENTRY_DSN", "").strip()
+SENTRY_ENVIRONMENT = os.getenv("SENTRY_ENVIRONMENT", "production" if not DEBUG else "development")
+SENTRY_TRACES_SAMPLE_RATE = float(os.getenv("SENTRY_TRACES_SAMPLE_RATE", "0.0" if DEBUG else "0.1"))
+if SENTRY_DSN:
+    try:
+        import sentry_sdk
+        from sentry_sdk.integrations.django import DjangoIntegration
+        from sentry_sdk.integrations.logging import LoggingIntegration
+
+        sentry_sdk.init(
+            dsn=SENTRY_DSN,
+            environment=SENTRY_ENVIRONMENT,
+            traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
+            integrations=[DjangoIntegration(), LoggingIntegration(event_level=None)],
+            send_default_pii=False,
+        )
+    except Exception:  # pragma: no cover - keep app running if SDK is missing
+        pass
 
 # --------------------------------------------------------------------------- #
 # Payments (gateways are NOT connected unless credentials are configured)

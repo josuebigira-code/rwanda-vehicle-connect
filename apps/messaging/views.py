@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 from django.views.generic import ListView
 
+from apps.core.decorators import rate_limit
 from apps.providers.models import ProviderProfile
 from .forms import ReplyForm, StartConversationForm
 from .models import Conversation, Message
@@ -55,6 +56,7 @@ class ConversationDetailView(LoginRequiredMixin, ListView):
             return self._handle_post(request)
         return super().dispatch(request, *args, **kwargs)
 
+    @rate_limit("messaging", limit=60, window_seconds=60)
     def _handle_post(self, request):
         form = ReplyForm(request.POST)
         if not form.is_valid():
@@ -78,6 +80,7 @@ class ConversationDetailView(LoginRequiredMixin, ListView):
 
 
 @login_required
+@rate_limit("messaging", limit=30, window_seconds=60)
 def start_conversation(request):
     provider = get_object_or_404(ProviderProfile, slug=request.POST.get("provider") or request.GET.get("provider"))
     rental_booking = None

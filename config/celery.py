@@ -42,4 +42,8 @@ app.conf.beat_schedule = {
         "task": "apps.payments.tasks.refresh_pending_payments",
         "schedule": 120.0,
     },
+    "expire-api-tokens": {
+        "task": "apps.accounts.tasks.expire_api_tokens",
+        "schedule": 86400.0,
+    },
 }
