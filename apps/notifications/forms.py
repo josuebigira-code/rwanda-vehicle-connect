@@ -11,7 +11,7 @@ class NotificationPreferenceForm(forms.ModelForm):
         labels = {
             "in_app": "Show notifications inside the website",
             "email": "Send me e-mail notifications",
-            "sms": "SMS notifications (not yet available)",
+            "sms": "Send me SMS notifications",
             "booking_updates": "Booking updates and cancellations",
             "trip_updates": "Trip reminders and departure changes",
             "messages": "New messages from customers or providers",
@@ -21,5 +21,12 @@ class NotificationPreferenceForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["sms"].disabled = True
-        self.fields["sms"].help_text = "SMS is planned but no SMS provider is connected yet."
+        from .sms import sms_is_configured, sms_provider
+
+        if not sms_is_configured():
+            self.fields["sms"].disabled = True
+            self.fields["sms"].help_text = "SMS is not configured on this site yet."
+        elif sms_provider() == "console":
+            self.fields["sms"].help_text = "Sent to the phone number in your profile. Development mode logs the message."
+        else:
+            self.fields["sms"].help_text = "Sent to the phone number in your profile."

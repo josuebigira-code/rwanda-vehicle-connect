@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Rwanda Vehicle Connect — Rent a vehicle or book a seat across Rwanda{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}Rwanda Vehicle Connect links customers with verified vehicle rental providers and scheduled passenger transport across all 30 districts of Rwanda.{% endblock %}">
+  <meta name="description" content="{% block meta_description %}{% trans 'Rwanda Vehicle Connect links customers with verified vehicle rental providers and scheduled passenger transport across all 30 districts of Rwanda.' %}{% endblock %}">
   <meta name="theme-color" content="#0a1f3c">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
@@ -35,7 +35,7 @@
   </div>
   <div class="bg-overlay" aria-hidden="true"></div>
   {% endblock %}
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <a class="skip-link" href="#main-content">{% trans "Skip to main content" %}</a>
   {% include "partials/navbar.html" %}
   {% include "partials/messages.html" %}
   <main id="main-content">

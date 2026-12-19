@@ -84,6 +84,7 @@ All configuration is read from environment variables. See `.env.example` for the
 | `CRON_SECRET` | Shared secret for the scheduled-task endpoint `/internal/tasks/run/`. Empty disables it. |
 | `STORAGE_BACKEND`, `AWS_*` | Durable media storage: `local` (default) or `s3` for AWS S3, Cloudflare R2, MinIO and DigitalOcean Spaces. See below. |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_TIMEOUT`, `DEFAULT_FROM_EMAIL` | SMTP e-mail delivery. `EMAIL_TIMEOUT` is in seconds (default 10). |
+| `SMS_PROVIDER`, `SMS_SENDER_ID`, `AFRICASTALKING_*`, `TWILIO_*` | SMS notifications. `SMS_PROVIDER` is `console`, `africastalking` or `twilio`. See below. |
 | `PAYMENT_GATEWAY` | `sandbox`, `mtn_momo` or `airtel_money`. The sandbox gateway is disabled when `DJANGO_DEBUG=False`. |
 | `MTN_MOMO_*` | MTN Mobile Money API credentials. |
 | `AIRTEL_MONEY_*` | Airtel Money API credentials. |
@@ -125,7 +126,7 @@ celery -A config beat --loglevel=info
 
 Or on Render use a cron job that runs `python manage.py run_scheduled_tasks` every 5 minutes (see the commented entry in `render.yaml`).
 
-The jobs are: seat-hold release, unpaid rental expiry, 24-hour trip reminders, and subscription expiry. They are safe to run more often than their schedule.
+The jobs are: seat-hold release, unpaid rental expiry, pending Mobile Money status refresh, 24-hour trip reminders, and subscription expiry. They are safe to run more often than their schedule.
 
 ### E-mail delivery
 In production the SMTP backend is the default. Set `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_PORT`, `EMAIL_USE_TLS` and `DEFAULT_FROM_EMAIL` in the environment. Any SMTP provider works (your mail host, Gmail with an app password, Brevo, Resend, Mailgun). Test it with:
@@ -134,7 +135,31 @@ In production the SMTP backend is the default. Set `EMAIL_HOST`, `EMAIL_HOST_USE
 python manage.py send_test_email --to you@example.com
 ```
 
-E-mails cover password reset, booking and payment notifications, and support replies. SMS is not connected yet.
+E-mails cover password reset, booking and payment notifications, and support replies.
+
+### SMS notifications
+Users can switch SMS on in Notification settings. `SMS_PROVIDER=console` (the default) writes the message to the log. To send real SMS, set `SMS_PROVIDER`:
+
+- **africastalking**: set `AFRICASTALKING_USERNAME`, `AFRICASTALKING_API_KEY` and `SMS_SENDER_ID` (an approved sender ID, or leave the default).
+- **twilio**: set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM_NUMBER` (a Twilio number that can reach Rwanda).
+
+Test it from the host shell:
+
+```bash
+python manage.py send_test_sms --to 0788123456
+```
+
+SMS is sent only to users who enabled the SMS switch and have a phone number in their profile.
+
+### Payment gateway check
+Check the payment setup without moving money:
+
+```bash
+python manage.py payment_gateway_check
+python manage.py payment_gateway_check --test-auth
+```
+
+The command shows the selected gateway, checks its credentials, and with `--test-auth` asks the provider for an access token. The scheduled task `refresh_pending_payments` checks payments still processing and confirms them with the provider when a callback was lost.
 
 ### API documentation and versioning
 The REST API is versioned under `/api/v1/`. The old `/api/` paths stay available as an alias. Interactive documentation:
@@ -144,8 +169,8 @@ The REST API is versioned under `/api/v1/`. The old `/api/` paths stay available
 - OpenAPI schema: `/api/schema/`
 
 ### Pending external integrations
-- **MTN MoMo and Airtel Money**: adapters exist and use the real API endpoints, but they have not been tested against live credentials. Set the credentials in `.env` and test in each provider's sandbox before production.
-- **SMS / e-mail delivery**: notifications are stored in the database. E-mail uses the console backend in development. Configure `DJANGO_EMAIL_BACKEND` for real e-mail.
+- **MTN MoMo and Airtel Money**: adapters exist and are covered by offline tests with mocked responses, but they have not been tested against live credentials. Set the credentials in `.env` and run `python manage.py payment_gateway_check --test-auth` with each provider's sandbox before production. Airtel Money refunds are not automated; an admin processes them in the Airtel portal and marks the refund done.
+- **Translations**: key public pages (navigation, footer, home, sign in, registration choice, vehicle search, trip search) are translated for Kinyarwanda, French and Swahili. Dashboard and remaining pages are still English only. After editing a `.po` file run `python tools/compile_messages.py` to rebuild the `.mo` files without GNU gettext.
 
 ## Project structure
 

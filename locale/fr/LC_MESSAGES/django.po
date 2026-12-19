@@ -36,3 +36,363 @@ msgstr "Se connecter"
 
 msgid "Create account"
 msgstr "Créer un compte"
+
+msgid "Skip to main content"
+msgstr "Aller au contenu principal"
+
+msgid "Main navigation"
+msgstr "Navigation principale"
+
+msgid "Toggle navigation"
+msgstr "Afficher le menu"
+
+msgid "Toggle dark mode"
+msgstr "Changer le mode sombre"
+
+msgid "Toggle dark/light mode"
+msgstr "Changer le mode sombre/clair"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Dashboard"
+msgstr "Tableau de bord"
+
+msgid "Admin dashboard"
+msgstr "Tableau de bord administrateur"
+
+msgid "Profile settings"
+msgstr "Paramètres du profil"
+
+msgid "Notification settings"
+msgstr "Paramètres de notification"
+
+msgid "Sign out"
+msgstr "Se déconnecter"
+
+msgid "Services"
+msgstr "Services"
+
+msgid "Company"
+msgstr "Entreprise"
+
+msgid "Legal"
+msgstr "Mentions légales"
+
+msgid "Request a route"
+msgstr "Demander un itinéraire"
+
+msgid "Find providers"
+msgstr "Trouver des prestataires"
+
+msgid "About us"
+msgstr "À propos"
+
+msgid "Contact us"
+msgstr "Nous contacter"
+
+msgid "Help centre"
+msgstr "Centre d'aide"
+
+msgid "Become a provider"
+msgstr "Devenir prestataire"
+
+msgid "Provider sign in"
+msgstr "Connexion prestataire"
+
+msgid "Provider guide"
+msgstr "Guide du prestataire"
+
+msgid "Terms and conditions"
+msgstr "Conditions générales"
+
+msgid "Privacy policy"
+msgstr "Politique de confidentialité"
+
+msgid "Cancellation policies"
+msgstr "Politiques d'annulation"
+
+msgid "All rights reserved."
+msgstr "Tous droits réservés."
+
+msgid "Prices in Rwandan francs (RWF) · Times shown in Rwanda time (Africa/Kigali)"
+msgstr "Prix en francs rwandais (RWF) · Heures affichées à l'heure du Rwanda (Africa/Kigali)"
+
+msgid "A nationwide marketplace that connects customers with verified vehicle rental providers and scheduled passenger transport across all 30 districts of Rwanda."
+msgstr "Une place de marché nationale qui relie les clients aux loueurs de véhicules vérifiés et au transport en commun planifié dans les 30 districts du Rwanda."
+
+msgid "Rwanda Vehicle Connect links customers with verified vehicle rental providers and scheduled passenger transport across all 30 districts of Rwanda."
+msgstr "Rwanda Vehicle Connect relie les clients aux loueurs de véhicules vérifiés et au transport planifié de passagers dans les 30 districts du Rwanda."
+
+msgid "Serving all 30 districts of Rwanda"
+msgstr "Présents dans les 30 districts du Rwanda"
+
+msgid "Rent a vehicle or book a seat."
+msgstr "Louez un véhicule ou réservez une place."
+
+msgid "Travel Rwanda with confidence."
+msgstr "Voyagez au Rwanda en toute confiance."
+
+msgid "Rwanda Vehicle Connect brings verified vehicle owners, rental companies and passenger transport providers together in one trusted marketplace."
+msgstr "Rwanda Vehicle Connect réunit les propriétaires vérifiés, les sociétés de location et les transporteurs de passagers sur une même place de marché de confiance."
+
+msgid "Verified providers"
+msgstr "Prestataires vérifiés"
+
+msgid "Instant booking"
+msgstr "Réservation instantanée"
+
+msgid "Mobile Money payments"
+msgstr "Paiements Mobile Money"
+
+msgid "Digital tickets"
+msgstr "Billets numériques"
+
+msgid "Pickup location"
+msgstr "Lieu de prise en charge"
+
+msgid "All districts"
+msgstr "Tous les districts"
+
+msgid "Pickup date"
+msgstr "Date de prise en charge"
+
+msgid "Return date"
+msgstr "Date de retour"
+
+msgid "Vehicle type"
+msgstr "Type de véhicule"
+
+msgid "Any vehicle"
+msgstr "Tout véhicule"
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "Daily, weekly and monthly rates. Self-drive or chauffeur-driven."
+msgstr "Tarifs journaliers, hebdomadaires et mensuels. Avec ou sans chauffeur."
+
+msgid "From"
+msgstr "De"
+
+msgid "Choose origin"
+msgstr "Choisir le départ"
+
+msgid "To"
+msgstr "À"
+
+msgid "Choose destination"
+msgstr "Choisir la destination"
+
+msgid "Travel date"
+msgstr "Date du voyage"
+
+msgid "Passengers"
+msgstr "Passagers"
+
+msgid "Scheduled departures leave on time. Compare providers, fares and seats remaining."
+msgstr "Les départs planifiés partent à l'heure. Comparez les prestataires, les tarifs et les places restantes."
+
+msgid "Featured vehicles"
+msgstr "Véhicules à la une"
+
+msgid "Find the right vehicle for your trip"
+msgstr "Trouvez le véhicule adapté à votre voyage"
+
+msgid "Book instantly from verified owners and rental companies across Rwanda."
+msgstr "Réservez immédiatement auprès de propriétaires et de sociétés vérifiés partout au Rwanda."
+
+msgid "Browse all vehicles"
+msgstr "Voir tous les véhicules"
+
+msgid "Vehicle listings are on the way"
+msgstr "Les annonces de véhicules arrivent bientôt"
+
+msgid "Popular routes"
+msgstr "Itinéraires populaires"
+
+msgid "Scheduled journeys across Rwanda"
+msgstr "Trajets planifiés partout au Rwanda"
+
+msgid "Reserve your seat in advance. Pay with Mobile Money and get a digital ticket."
+msgstr "Réservez votre place à l'avance. Payez par Mobile Money et recevez un billet numérique."
+
+msgid "Search trips"
+msgstr "Rechercher un trajet"
+
+msgid "No scheduled trips published yet"
+msgstr "Aucun trajet planifié n'est encore publié"
+
+msgid "Simple, transparent and secure"
+msgstr "Simple, transparent et sécurisé"
+
+msgid "Trusted providers"
+msgstr "Prestataires de confiance"
+
+msgid "Verified by our review team"
+msgstr "Vérifiés par notre équipe"
+
+msgid "Provider directory"
+msgstr "Annuaire des prestataires"
+
+msgid "Why Rwanda Vehicle Connect"
+msgstr "Pourquoi Rwanda Vehicle Connect"
+
+msgid "Built for trust on every booking"
+msgstr "Conçu pour la confiance à chaque réservation"
+
+msgid "For providers"
+msgstr "Pour les prestataires"
+
+msgid "Register as a provider"
+msgstr "S'inscrire comme prestataire"
+
+msgid "Learn more"
+msgstr "En savoir plus"
+
+msgid "Welcome back"
+msgstr "Bon retour"
+
+msgid "Your bookings, tickets and payments in one place."
+msgstr "Vos réservations, billets et paiements au même endroit."
+
+msgid "Track rental bookings and seat reservations"
+msgstr "Suivez vos locations et réservations de places"
+
+msgid "Show digital tickets at boarding"
+msgstr "Présentez vos billets numériques à l'embarquement"
+
+msgid "Message providers about your booking"
+msgstr "Écrivez aux prestataires au sujet de votre réservation"
+
+msgid "Providers: manage vehicles, trips and revenue"
+msgstr "Prestataires : gérez véhicules, trajets et revenus"
+
+msgid "Use the e-mail address you registered with."
+msgstr "Utilisez l'adresse e-mail de votre inscription."
+
+msgid "Forgot your password?"
+msgstr "Mot de passe oublié ?"
+
+msgid "New here? Create an account"
+msgstr "Nouveau ici ? Créez un compte"
+
+msgid "Create an account"
+msgstr "Créer un compte"
+
+msgid "How will you use Rwanda Vehicle Connect?"
+msgstr "Comment allez-vous utiliser Rwanda Vehicle Connect ?"
+
+msgid "Choose the account that fits you. You can always contact support to change your account type."
+msgstr "Choisissez le compte qui vous convient. Vous pouvez contacter le support pour changer le type de compte."
+
+msgid "I want to rent or travel"
+msgstr "Je veux louer ou voyager"
+
+msgid "I provide vehicles or transport"
+msgstr "Je propose des véhicules ou du transport"
+
+msgid "Create a customer account"
+msgstr "Créer un compte client"
+
+msgid "Already have an account?"
+msgstr "Vous avez déjà un compte ?"
+
+msgid "Vehicle rental marketplace"
+msgstr "Location de véhicules"
+
+msgid "Find a vehicle for your trip"
+msgstr "Trouvez un véhicule pour votre voyage"
+
+msgid "Self-drive or chauffeur-driven vehicles from verified providers across Rwanda."
+msgstr "Véhicules avec ou sans chauffeur proposés par des prestataires vérifiés partout au Rwanda."
+
+msgid "Filters"
+msgstr "Filtres"
+
+msgid "Clear"
+msgstr "Effacer"
+
+msgid "District"
+msgstr "District"
+
+msgid "Any type"
+msgstr "Tous les types"
+
+msgid "Rental arrangement"
+msgstr "Type de location"
+
+msgid "Self-drive or chauffeur"
+msgstr "Avec ou sans chauffeur"
+
+msgid "Self-drive"
+msgstr "Sans chauffeur"
+
+msgid "Chauffeur-driven"
+msgstr "Avec chauffeur"
+
+msgid "Pickup"
+msgstr "Prise en charge"
+
+msgid "Return"
+msgstr "Retour"
+
+msgid "Min RWF / day"
+msgstr "Min RWF / jour"
+
+msgid "Max RWF / day"
+msgstr "Max RWF / jour"
+
+msgid "Minimum seats"
+msgstr "Places minimum"
+
+msgid "Any capacity"
+msgstr "Toute capacité"
+
+msgid "Sort by"
+msgstr "Trier par"
+
+msgid "Recommended"
+msgstr "Recommandé"
+
+msgid "Price: low to high"
+msgstr "Prix : croissant"
+
+msgid "Price: high to low"
+msgstr "Prix : décroissant"
+
+msgid "Top rated"
+msgstr "Mieux notés"
+
+msgid "Most seats"
+msgstr "Plus de places"
+
+msgid "Newest"
+msgstr "Plus récents"
+
+msgid "Apply filters"
+msgstr "Appliquer les filtres"
+
+msgid "Updating results..."
+msgstr "Mise à jour des résultats..."
+
+msgid "Shared passenger transport"
+msgstr "Transport en commun de passagers"
+
+msgid "Find your scheduled journey"
+msgstr "Trouvez votre trajet planifié"
+
+msgid "Search departures by origin, destination and date. Pick a seat, pay online and travel with your digital ticket."
+msgstr "Recherchez les départs par origine, destination et date. Choisissez une place, payez en ligne et voyagez avec votre billet numérique."
+
+msgid "Routes with upcoming departures"
+msgstr "Itinéraires avec départs à venir"
+
+msgid "No scheduled trips are published yet"
+msgstr "Aucun trajet planifié n'est encore publié"
+
+msgid "Scheduled departures leave on time"
+msgstr "Les départs planifiés partent à l'heure"
+
+msgid "Can't find your journey?"
+msgstr "Vous ne trouvez pas votre trajet ?"

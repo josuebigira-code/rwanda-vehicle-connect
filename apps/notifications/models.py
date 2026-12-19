@@ -28,6 +28,7 @@ class Notification(TimeStampedModel):
     is_read = models.BooleanField(default=False, db_index=True)
     read_at = models.DateTimeField(null=True, blank=True)
     email_sent = models.BooleanField(default=False)
+    sms_sent = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["-created_at"]
@@ -41,7 +42,7 @@ class NotificationPreference(TimeStampedModel):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notification_preference")
     in_app = models.BooleanField(default=True)
     email = models.BooleanField(default=True, help_text="Send notification e-mails.")
-    sms = models.BooleanField(default=False, help_text="Reserved for future SMS integration.")
+    sms = models.BooleanField(default=False, help_text="Send notification SMS messages.")
     booking_updates = models.BooleanField(default=True)
     trip_updates = models.BooleanField(default=True)
     messages = models.BooleanField(default=True)

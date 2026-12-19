@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load rvc %}
+{% load rvc i18n %}
 {% block title %}Rwanda Vehicle Connect — Rent a vehicle or book a seat across Rwanda{% endblock %}
 {% block content %}
 
@@ -7,14 +7,14 @@
   <div class="container">
     <div class="row">
       <div class="col-lg-9">
-        <span class="eyebrow eyebrow-light"><i class="bi bi-geo-alt-fill"></i> Serving all 30 districts of Rwanda</span>
-        <h1 class="mt-3">Rent a vehicle or book a seat.<br>Travel Rwanda with confidence.</h1>
-        <p class="lead mt-3">Rwanda Vehicle Connect brings verified vehicle owners, rental companies and passenger transport providers together in one trusted marketplace.</p>
+        <span class="eyebrow eyebrow-light"><i class="bi bi-geo-alt-fill"></i> {% trans "Serving all 30 districts of Rwanda" %}</span>
+        <h1 class="mt-3">{% trans "Rent a vehicle or book a seat." %}<br>{% trans "Travel Rwanda with confidence." %}</h1>
+        <p class="lead mt-3">{% trans "Rwanda Vehicle Connect brings verified vehicle owners, rental companies and passenger transport providers together in one trusted marketplace." %}</p>
         <div class="hero-points mt-3">
-          <span><i class="bi bi-patch-check-fill me-1"></i>Verified providers</span>
-          <span><i class="bi bi-lightning-charge-fill me-1"></i>Instant booking</span>
-          <span><i class="bi bi-shield-lock-fill me-1"></i>Mobile Money payments</span>
-          <span><i class="bi bi-ticket-perforated-fill me-1"></i>Digital tickets</span>
+          <span><i class="bi bi-patch-check-fill me-1"></i>{% trans "Verified providers" %}</span>
+          <span><i class="bi bi-lightning-charge-fill me-1"></i>{% trans "Instant booking" %}</span>
+          <span><i class="bi bi-shield-lock-fill me-1"></i>{% trans "Mobile Money payments" %}</span>
+          <span><i class="bi bi-ticket-perforated-fill me-1"></i>{% trans "Digital tickets" %}</span>
         </div>
       </div>
     </div>
@@ -26,10 +26,10 @@
     <div class="search-card">
       <ul class="nav nav-tabs search-tabs" role="tablist">
         <li class="nav-item" role="presentation">
-          <button class="nav-link active" id="rent-tab" data-bs-toggle="tab" data-bs-target="#tab-rent" type="button" role="tab" aria-controls="tab-rent" aria-selected="true"><i class="bi bi-car-front"></i>Rent a vehicle</button>
+          <button class="nav-link active" id="rent-tab" data-bs-toggle="tab" data-bs-target="#tab-rent" type="button" role="tab" aria-controls="tab-rent" aria-selected="true"><i class="bi bi-car-front"></i>{% trans "Rent a vehicle" %}</button>
         </li>
         <li class="nav-item" role="presentation">
-          <button class="nav-link" id="seat-tab" data-bs-toggle="tab" data-bs-target="#tab-seat" type="button" role="tab" aria-controls="tab-seat" aria-selected="false"><i class="bi bi-bus-front"></i>Book a seat</button>
+          <button class="nav-link" id="seat-tab" data-bs-toggle="tab" data-bs-target="#tab-seat" type="button" role="tab" aria-controls="tab-seat" aria-selected="false"><i class="bi bi-bus-front"></i>{% trans "Book a seat" %}</button>
         </li>
       </ul>
       <div class="tab-content">
@@ -37,64 +37,64 @@
           <form method="get" action="{% url 'vehicles:list' %}">
             <div class="row g-3 align-items-end">
               <div class="col-md-6 col-lg-3">
-                <label class="form-label" for="home-pickup">Pickup location</label>
+                <label class="form-label" for="home-pickup">{% trans "Pickup location" %}</label>
                 <select name="district" id="home-pickup" class="form-select">
-                  <option value="">All districts</option>
+                  <option value="">{% trans "All districts" %}</option>
                   {% for d in districts %}<option value="{{ d.pk }}">{{ d.name }}</option>{% endfor %}
                 </select>
               </div>
               <div class="col-6 col-md-3 col-lg-2">
-                <label class="form-label" for="home-start">Pickup date</label>
+                <label class="form-label" for="home-start">{% trans "Pickup date" %}</label>
                 <input type="date" name="start_date" id="home-start" class="form-control" min="{{ today }}">
               </div>
               <div class="col-6 col-md-3 col-lg-2">
-                <label class="form-label" for="home-end">Return date</label>
+                <label class="form-label" for="home-end">{% trans "Return date" %}</label>
                 <input type="date" name="end_date" id="home-end" class="form-control" min="{{ today }}">
               </div>
               <div class="col-md-6 col-lg-3">
-                <label class="form-label" for="home-cat">Vehicle type</label>
+                <label class="form-label" for="home-cat">{% trans "Vehicle type" %}</label>
                 <select name="category" id="home-cat" class="form-select">
-                  <option value="">Any vehicle</option>
+                  <option value="">{% trans "Any vehicle" %}</option>
                   {% for c in categories %}<option value="{{ c.slug }}">{{ c.name }}</option>{% endfor %}
                 </select>
               </div>
               <div class="col-lg-2 d-grid">
-                <button type="submit" class="btn btn-navy"><i class="bi bi-search me-1"></i>Search</button>
+                <button type="submit" class="btn btn-navy"><i class="bi bi-search me-1"></i>{% trans "Search" %}</button>
               </div>
             </div>
-            <div class="search-tip mt-2"><i class="bi bi-info-circle me-1"></i>Daily, weekly and monthly rates. Self-drive or chauffeur-driven.</div>
+            <div class="search-tip mt-2"><i class="bi bi-info-circle me-1"></i>{% trans "Daily, weekly and monthly rates. Self-drive or chauffeur-driven." %}</div>
           </form>
         </div>
         <div class="tab-pane fade" id="tab-seat" role="tabpanel" aria-labelledby="seat-tab">
           <form method="get" action="{% url 'shared_transport:trips' %}">
             <div class="row g-3 align-items-end">
               <div class="col-md-6 col-lg-3">
-                <label class="form-label" for="home-origin">From</label>
+                <label class="form-label" for="home-origin">{% trans "From" %}</label>
                 <select name="origin" id="home-origin" class="form-select">
-                  <option value="">Choose origin</option>
+                  <option value="">{% trans "Choose origin" %}</option>
                   {% for p in places %}<option value="{{ p.pk }}">{{ p.full_name }}</option>{% endfor %}
                 </select>
               </div>
               <div class="col-md-6 col-lg-3">
-                <label class="form-label" for="home-destination">To</label>
+                <label class="form-label" for="home-destination">{% trans "To" %}</label>
                 <select name="destination" id="home-destination" class="form-select">
-                  <option value="">Choose destination</option>
+                  <option value="">{% trans "Choose destination" %}</option>
                   {% for p in places %}<option value="{{ p.pk }}">{{ p.full_name }}</option>{% endfor %}
                 </select>
               </div>
               <div class="col-6 col-md-3 col-lg-2">
-                <label class="form-label" for="home-date">Travel date</label>
+                <label class="form-label" for="home-date">{% trans "Travel date" %}</label>
                 <input type="date" name="date" id="home-date" class="form-control" min="{{ today }}">
               </div>
               <div class="col-6 col-md-3 col-lg-2">
-                <label class="form-label" for="home-passengers">Passengers</label>
+                <label class="form-label" for="home-passengers">{% trans "Passengers" %}</label>
                 <input type="number" name="passengers" id="home-passengers" class="form-control" value="1" min="1" max="10">
               </div>
               <div class="col-lg-2 d-grid">
-                <button type="submit" class="btn btn-accent"><i class="bi bi-search me-1"></i>Search</button>
+                <button type="submit" class="btn btn-accent"><i class="bi bi-search me-1"></i>{% trans "Search" %}</button>
               </div>
             </div>
-            <div class="search-tip mt-2"><i class="bi bi-clock-history me-1"></i>Scheduled departures leave on time. Compare providers, fares and seats remaining.</div>
+            <div class="search-tip mt-2"><i class="bi bi-clock-history me-1"></i>{% trans "Scheduled departures leave on time. Compare providers, fares and seats remaining." %}</div>
           </form>
         </div>
       </div>
@@ -124,11 +124,11 @@
   <div class="container">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
       <div>
-        <span class="eyebrow"><i class="bi bi-star-fill"></i> Featured vehicles</span>
-        <h2 class="mt-2 mb-1">Find the right vehicle for your trip</h2>
-        <p class="text-muted-2 mb-0">Book instantly from verified owners and rental companies across Rwanda.</p>
+        <span class="eyebrow"><i class="bi bi-star-fill"></i> {% trans "Featured vehicles" %}</span>
+        <h2 class="mt-2 mb-1">{% trans "Find the right vehicle for your trip" %}</h2>
+        <p class="text-muted-2 mb-0">{% trans "Book instantly from verified owners and rental companies across Rwanda." %}</p>
       </div>
-      <a href="{% url 'vehicles:list' %}" class="btn btn-outline-navy">Browse all vehicles <i class="bi bi-arrow-right ms-1"></i></a>
+      <a href="{% url 'vehicles:list' %}" class="btn btn-outline-navy">{% trans "Browse all vehicles" %} <i class="bi bi-arrow-right ms-1"></i></a>
     </div>
     {% if featured_vehicles %}
     <div class="row g-4">
@@ -139,9 +139,9 @@
     {% else %}
     <div class="card-rvc empty-state">
       <div class="icon"><i class="bi bi-car-front"></i></div>
-      <h3>Vehicle listings are on the way</h3>
+      <h3>{% trans "Vehicle listings are on the way" %}</h3>
       <p class="mb-3">Verified providers are joining now. Are you a vehicle owner or rental company? List your vehicle and start receiving bookings.</p>
-      <a href="{% url 'accounts:register_provider' %}" class="btn btn-navy">Become a provider</a>
+      <a href="{% url 'accounts:register_provider' %}" class="btn btn-navy">{% trans "Become a provider" %}</a>
     </div>
     {% endif %}
   </div>
@@ -152,11 +152,11 @@
   <div class="container">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
       <div>
-        <span class="eyebrow"><i class="bi bi-bus-front"></i> Popular routes</span>
-        <h2 class="mt-2 mb-1">Scheduled journeys across Rwanda</h2>
-        <p class="text-muted-2 mb-0">Reserve your seat in advance. Pay with Mobile Money and get a digital ticket.</p>
+        <span class="eyebrow"><i class="bi bi-bus-front"></i> {% trans "Popular routes" %}</span>
+        <h2 class="mt-2 mb-1">{% trans "Scheduled journeys across Rwanda" %}</h2>
+        <p class="text-muted-2 mb-0">{% trans "Reserve your seat in advance. Pay with Mobile Money and get a digital ticket." %}</p>
       </div>
-      <a href="{% url 'shared_transport:search' %}" class="btn btn-outline-navy">Search trips <i class="bi bi-arrow-right ms-1"></i></a>
+      <a href="{% url 'shared_transport:search' %}" class="btn btn-outline-navy">{% trans "Search trips" %} <i class="bi bi-arrow-right ms-1"></i></a>
     </div>
     {% if popular_routes %}
     <div class="row g-3">
@@ -176,9 +176,9 @@
     {% else %}
     <div class="card-rvc empty-state">
       <div class="icon"><i class="bi bi-signpost-split"></i></div>
-      <h3>No scheduled trips published yet</h3>
+      <h3>{% trans "No scheduled trips published yet" %}</h3>
       <p class="mb-3">Transport providers are joining the platform. If you need a journey, post a route request and providers will see your demand.</p>
-      <a href="{% url 'route_requests:create' %}" class="btn btn-accent">Request a route</a>
+      <a href="{% url 'route_requests:create' %}" class="btn btn-accent">{% trans "Request a route" %}</a>
     </div>
     {% endif %}
   </div>
@@ -188,13 +188,13 @@
 <section class="section-pad bg-white border-top border-bottom" style="background:#fff;">
   <div class="container">
     <div class="text-center mb-5">
-      <span class="eyebrow"><i class="bi bi-signpost-split"></i> How it works</span>
-      <h2 class="mt-2">Simple, transparent and secure</h2>
+      <span class="eyebrow"><i class="bi bi-signpost-split"></i> {% trans "How it works" %}</span>
+      <h2 class="mt-2">{% trans "Simple, transparent and secure" %}</h2>
     </div>
     <div class="row g-4">
       <div class="col-lg-6">
         <div class="card-rvc card-pad-lg h-100">
-          <div class="d-flex align-items-center gap-2 mb-3"><span class="feature-icon mb-0"><i class="bi bi-car-front"></i></span><h3 class="h5 mb-0">Rent a vehicle</h3></div>
+          <div class="d-flex align-items-center gap-2 mb-3"><span class="feature-icon mb-0"><i class="bi bi-car-front"></i></span><h3 class="h5 mb-0">{% trans "Rent a vehicle" %}</h3></div>
           <div class="step-row"><span class="step-number">1</span><div><strong>Search and compare</strong><p class="text-muted-2 mb-0 small">Filter by district, vehicle type, seats, price and arrangement.</p></div></div>
           <div class="step-row"><span class="step-number">2</span><div><strong>Choose your dates</strong><p class="text-muted-2 mb-0 small">We check availability and show the full price. Weekly and monthly rates apply automatically.</p></div></div>
           <div class="step-row"><span class="step-number">3</span><div><strong>Book instantly</strong><p class="text-muted-2 mb-0 small">Most providers confirm immediately. You receive your booking reference and pay the provider as agreed.</p></div></div>
@@ -203,7 +203,7 @@
       </div>
       <div class="col-lg-6">
         <div class="card-rvc card-pad-lg h-100">
-          <div class="d-flex align-items-center gap-2 mb-3"><span class="feature-icon green mb-0"><i class="bi bi-bus-front"></i></span><h3 class="h5 mb-0">Book a seat</h3></div>
+          <div class="d-flex align-items-center gap-2 mb-3"><span class="feature-icon green mb-0"><i class="bi bi-bus-front"></i></span><h3 class="h5 mb-0">{% trans "Book a seat" %}</h3></div>
           <div class="step-row"><span class="step-number">1</span><div><strong>Find your journey</strong><p class="text-muted-2 mb-0 small">Search by origin, destination, travel date and number of passengers.</p></div></div>
           <div class="step-row"><span class="step-number">2</span><div><strong>Pick your seat</strong><p class="text-muted-2 mb-0 small">See the full seat map with real-time availability and compare fares.</p></div></div>
           <div class="step-row"><span class="step-number">3</span><div><strong>Pay online</strong><p class="text-muted-2 mb-0 small">Your seats are held while you pay with MTN Mobile Money or Airtel Money.</p></div></div>
@@ -220,10 +220,10 @@
   <div class="container">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
       <div>
-        <span class="eyebrow"><i class="bi bi-patch-check-fill"></i> Trusted providers</span>
-        <h2 class="mt-2 mb-1">Verified by our review team</h2>
+        <span class="eyebrow"><i class="bi bi-patch-check-fill"></i> {% trans "Trusted providers" %}</span>
+        <h2 class="mt-2 mb-1">{% trans "Verified by our review team" %}</h2>
       </div>
-      <a href="{% url 'providers:directory' %}" class="btn btn-outline-navy">Provider directory <i class="bi bi-arrow-right ms-1"></i></a>
+      <a href="{% url 'providers:directory' %}" class="btn btn-outline-navy">{% trans "Provider directory" %} <i class="bi bi-arrow-right ms-1"></i></a>
     </div>
     <div class="row g-4">
       {% for provider in trusted_providers %}
@@ -238,8 +238,8 @@
 <section class="section-pad-sm">
   <div class="container">
     <div class="text-center mb-5">
-      <span class="eyebrow"><i class="bi bi-shield-check"></i> Why Rwanda Vehicle Connect</span>
-      <h2 class="mt-2">Built for trust on every booking</h2>
+      <span class="eyebrow"><i class="bi bi-shield-check"></i> {% trans "Why Rwanda Vehicle Connect" %}</span>
+      <h2 class="mt-2">{% trans "Built for trust on every booking" %}</h2>
     </div>
     <div class="row g-4">
       <div class="col-md-6 col-lg-4"><div class="card-rvc feature-card"><span class="feature-icon"><i class="bi bi-patch-check"></i></span><h3 class="h6">Verified providers, real badges</h3><p class="text-muted-2 small mb-0">Identity, business and licence documents are reviewed before a provider is verified. Verified badges only appear after approval.</p></div></div>
@@ -258,13 +258,13 @@
     <div class="cta-band">
       <div class="row align-items-center g-4">
         <div class="col-lg-8">
-          <span class="eyebrow eyebrow-light"><i class="bi bi-briefcase"></i> For providers</span>
+          <span class="eyebrow eyebrow-light"><i class="bi bi-briefcase"></i> {% trans "For providers" %}</span>
           <h2 class="mt-2 mb-2">Own a vehicle or run a transport business?</h2>
           <p class="mb-0" style="color:#cfdcec;">Join Rwanda Vehicle Connect, publish your vehicles and scheduled trips, manage bookings and grow your revenue. Individuals with one vehicle are welcome.</p>
         </div>
         <div class="col-lg-4 d-flex flex-column flex-sm-row flex-lg-column gap-2 justify-content-lg-end">
-          <a href="{% url 'accounts:register_provider' %}" class="btn btn-accent btn-lg">Register as a provider</a>
-          <a href="{% url 'core:how_it_works' %}#providers" class="btn btn-ghost-light btn-lg">Learn more</a>
+          <a href="{% url 'accounts:register_provider' %}" class="btn btn-accent btn-lg">{% trans "Register as a provider" %}</a>
+          <a href="{% url 'core:how_it_works' %}#providers" class="btn btn-ghost-light btn-lg">{% trans "Learn more" %}</a>
         </div>
       </div>
     </div>

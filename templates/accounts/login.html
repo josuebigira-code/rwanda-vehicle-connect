@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Sign in — Rwanda Vehicle Connect{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Sign in" %} — Rwanda Vehicle Connect{% endblock %}
 {% block content %}
 <section class="auth-wrap">
   <div class="container">
@@ -8,20 +9,20 @@
         <div class="row g-0 g-lg-4 align-items-stretch">
           <div class="col-lg-5 d-none d-lg-block">
             <div class="auth-aside">
-              <span class="eyebrow eyebrow-light"><i class="bi bi-shield-check"></i> Welcome back</span>
-              <h2 class="mt-3">Your bookings, tickets and payments in one place.</h2>
+              <span class="eyebrow eyebrow-light"><i class="bi bi-shield-check"></i> {% trans "Welcome back" %}</span>
+              <h2 class="mt-3">{% trans "Your bookings, tickets and payments in one place." %}</h2>
               <ul class="check-list mt-4">
-                <li><i class="bi bi-check-circle-fill"></i><span>Track rental bookings and seat reservations</span></li>
-                <li><i class="bi bi-check-circle-fill"></i><span>Show digital tickets at boarding</span></li>
-                <li><i class="bi bi-check-circle-fill"></i><span>Message providers about your booking</span></li>
-                <li><i class="bi bi-check-circle-fill"></i><span>Providers: manage vehicles, trips and revenue</span></li>
+                <li><i class="bi bi-check-circle-fill"></i><span>{% trans "Track rental bookings and seat reservations" %}</span></li>
+                <li><i class="bi bi-check-circle-fill"></i><span>{% trans "Show digital tickets at boarding" %}</span></li>
+                <li><i class="bi bi-check-circle-fill"></i><span>{% trans "Message providers about your booking" %}</span></li>
+                <li><i class="bi bi-check-circle-fill"></i><span>{% trans "Providers: manage vehicles, trips and revenue" %}</span></li>
               </ul>
             </div>
           </div>
           <div class="col-lg-7">
             <div class="auth-card">
-              <h1 class="h3 mb-1">Sign in</h1>
-              <p class="text-muted-2 mb-4">Use the e-mail address you registered with.</p>
+              <h1 class="h3 mb-1">{% trans "Sign in" %}</h1>
+              <p class="text-muted-2 mb-4">{% trans "Use the e-mail address you registered with." %}</p>
               <form method="post" novalidate>
                 {% csrf_token %}
                 {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
@@ -30,11 +31,11 @@
                 {% endif %}
                 {% include "partials/field.html" with field=form.username %}
                 {% include "partials/field.html" with field=form.password %}
-                <button type="submit" class="btn btn-navy btn-lg w-100 mt-2">Sign in</button>
+                <button type="submit" class="btn btn-navy btn-lg w-100 mt-2">{% trans "Sign in" %}</button>
               </form>
               <div class="d-flex justify-content-between flex-wrap gap-2 mt-3 small">
-                <a href="{% url 'accounts:password_reset' %}">Forgot your password?</a>
-                <a href="{% url 'accounts:register' %}">New here? Create an account</a>
+                <a href="{% url 'accounts:password_reset' %}">{% trans "Forgot your password?" %}</a>
+                <a href="{% url 'accounts:register' %}">{% trans "New here? Create an account" %}</a>
               </div>
             </div>
           </div>

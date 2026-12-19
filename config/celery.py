@@ -38,4 +38,8 @@ app.conf.beat_schedule = {
         "task": "apps.shared_transport.tasks.send_upcoming_trip_reminders",
         "schedule": 300.0,
     },
+    "refresh-pending-payments": {
+        "task": "apps.payments.tasks.refresh_pending_payments",
+        "schedule": 120.0,
+    },
 }

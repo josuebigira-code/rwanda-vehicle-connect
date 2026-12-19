@@ -258,6 +258,19 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Rwanda Vehicle Connect <no
 SERVER_EMAIL = os.getenv("SERVER_EMAIL", DEFAULT_FROM_EMAIL)
 
 # --------------------------------------------------------------------------- #
+# SMS notifications (console | africastalking | twilio)
+# --------------------------------------------------------------------------- #
+SMS_PROVIDER = os.getenv("SMS_PROVIDER", "console").strip().lower()
+SMS_SENDER_ID = os.getenv("SMS_SENDER_ID", "RwandaVC")
+SMS_TIMEOUT = env_int("SMS_TIMEOUT", 10)
+AFRICASTALKING_USERNAME = os.getenv("AFRICASTALKING_USERNAME", "")
+AFRICASTALKING_API_KEY = os.getenv("AFRICASTALKING_API_KEY", "")
+AFRICASTALKING_BASE_URL = os.getenv("AFRICASTALKING_BASE_URL", "https://api.africastalking.com")
+TWILIO_ACCOUNT_SID = os.getenv("TWILIO_ACCOUNT_SID", "")
+TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN", "")
+TWILIO_FROM_NUMBER = os.getenv("TWILIO_FROM_NUMBER", "")
+
+# --------------------------------------------------------------------------- #
 # Cache
 # --------------------------------------------------------------------------- #
 REDIS_URL = os.getenv("REDIS_URL", "")

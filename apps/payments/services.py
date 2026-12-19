@@ -301,6 +301,44 @@ def _on_payment_failed(payment: Payment):
         )
 
 
+def refresh_pending_payments(minutes: int = 3, max_age_hours: int = 24) -> int:
+    """Ask the gateway for the final status of payments still processing.
+
+    Covers the case where a provider callback was lost. Only payments with a
+    gateway reference and an older than `minutes` age are checked.
+    """
+    from datetime import timedelta
+
+    now = timezone.now()
+    qs = Payment.objects.filter(
+        status=Payment.Status.PROCESSING,
+        gateway__in=("mtn_momo", "airtel_money"),
+        gateway_reference__gt="",
+        created_at__gte=now - timedelta(hours=max_age_hours),
+        created_at__lte=now - timedelta(minutes=minutes),
+    )
+    changed = 0
+    for payment in qs.iterator():
+        try:
+            gateway = get_gateway(payment.gateway)
+            result = gateway.verify_status(payment)
+        except Exception:
+            logger.exception("Could not refresh payment status for %s", payment.reference)
+            continue
+        if result is None or not result.valid or result.status == "pending":
+            continue
+        if result.reference and result.reference != payment.reference:
+            logger.warning("Gateway status reference mismatch for %s", payment.reference)
+            continue
+        if result.status == "successful" and result.amount is None:
+            # Never mark a payment successful without a confirmed amount.
+            continue
+        outcome = apply_payment_result(payment, result=result, gateway_name=gateway.name)
+        if outcome.get("status") in (Payment.Status.SUCCESSFUL, Payment.Status.FAILED):
+            changed += 1
+    return changed
+
+
 # --------------------------------------------------------------------------- #
 # Refunds
 # --------------------------------------------------------------------------- #

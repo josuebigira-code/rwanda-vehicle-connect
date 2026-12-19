@@ -36,3 +36,363 @@ msgstr "Injira"
 
 msgid "Create account"
 msgstr "Fungura konti"
+
+msgid "Skip to main content"
+msgstr "Simbukira ku bikubiyemo by'ibanze"
+
+msgid "Main navigation"
+msgstr "Menu nkuru"
+
+msgid "Toggle navigation"
+msgstr "Hindura menu"
+
+msgid "Toggle dark mode"
+msgstr "Hindura uburyo bw'umwijima"
+
+msgid "Toggle dark/light mode"
+msgstr "Hindura uburyo bw'umwijima n'urumuri"
+
+msgid "Language"
+msgstr "Ururimi"
+
+msgid "Dashboard"
+msgstr "Imbonerahamwe"
+
+msgid "Admin dashboard"
+msgstr "Imbonerahamwe y'ubuyobozi"
+
+msgid "Profile settings"
+msgstr "Igenamiterere ry'umwirondoro"
+
+msgid "Notification settings"
+msgstr "Igenamiterere ry'amatangazo"
+
+msgid "Sign out"
+msgstr "Sohoka"
+
+msgid "Services"
+msgstr "Serivisi"
+
+msgid "Company"
+msgstr "Ikigo"
+
+msgid "Legal"
+msgstr "Amategeko"
+
+msgid "Request a route"
+msgstr "Saba inzira"
+
+msgid "Find providers"
+msgstr "Shakisha abatanga serivisi"
+
+msgid "About us"
+msgstr "Abo turi bo"
+
+msgid "Contact us"
+msgstr "Twandikire"
+
+msgid "Help centre"
+msgstr "Ikigo cy'ubufasha"
+
+msgid "Become a provider"
+msgstr "Ba umutanga serivisi"
+
+msgid "Provider sign in"
+msgstr "Injira nka mutanga serivisi"
+
+msgid "Provider guide"
+msgstr "Ubuyobozi bw'abatanga serivisi"
+
+msgid "Terms and conditions"
+msgstr "Amabwiriza n'ibiteganyijwe"
+
+msgid "Privacy policy"
+msgstr "Politiki y'ibanga"
+
+msgid "Cancellation policies"
+msgstr "Amabwiriza yo guhagarika"
+
+msgid "All rights reserved."
+msgstr "Uburenganzira bwose burabungabungwa."
+
+msgid "Prices in Rwandan francs (RWF) · Times shown in Rwanda time (Africa/Kigali)"
+msgstr "Ibiciro mu mafaranga yu Rwanda (RWF) · Ibihe bigaragazwa mu masaha yu Rwanda (Africa/Kigali)"
+
+msgid "A nationwide marketplace that connects customers with verified vehicle rental providers and scheduled passenger transport across all 30 districts of Rwanda."
+msgstr "Isoko igihugu cyose ihuza abakiriya n'abatanga imodoka zikodeshwa bagenzurwe n'ubwikorezi bw'abagenzi buteganyijwe mu turere twose 30 tw'u Rwanda."
+
+msgid "Rwanda Vehicle Connect links customers with verified vehicle rental providers and scheduled passenger transport across all 30 districts of Rwanda."
+msgstr "Rwanda Vehicle Connect ihuza abakiriya n'abatanga imodoka zikodeshwa bagenzurwe ndetse n'ubwikorezi bw'abagenzi buteganyijwe mu turere twose 30 tw'u Rwanda."
+
+msgid "Serving all 30 districts of Rwanda"
+msgstr "Dukorera mu turere twose 30 tw'u Rwanda"
+
+msgid "Rent a vehicle or book a seat."
+msgstr "Kodesha imodoka cyangwa ubike umwanya."
+
+msgid "Travel Rwanda with confidence."
+msgstr "Sura u Rwanda ufite icyizere."
+
+msgid "Rwanda Vehicle Connect brings verified vehicle owners, rental companies and passenger transport providers together in one trusted marketplace."
+msgstr "Rwanda Vehicle Connect ihuza ba nyirimodoka bagenzurwe, amasosiyete akodesha imodoka n'abatwara abagenzi ahantu hamwe hizewe."
+
+msgid "Verified providers"
+msgstr "Abatanga serivisi bagenzurwe"
+
+msgid "Instant booking"
+msgstr "Gufata ako kanya"
+
+msgid "Mobile Money payments"
+msgstr "Kwishyura na Mobile Money"
+
+msgid "Digital tickets"
+msgstr "Amatikiti ya digitale"
+
+msgid "Pickup location"
+msgstr "Aho uzafata imodoka"
+
+msgid "All districts"
+msgstr "Uturere twose"
+
+msgid "Pickup date"
+msgstr "Itariki yo gufata"
+
+msgid "Return date"
+msgstr "Itariki yo kugaruka"
+
+msgid "Vehicle type"
+msgstr "Ubwoko bw'imodoka"
+
+msgid "Any vehicle"
+msgstr "Imodoka iyo ari yo yose"
+
+msgid "Search"
+msgstr "Shakisha"
+
+msgid "Daily, weekly and monthly rates. Self-drive or chauffeur-driven."
+msgstr "Ibiciro by'umunsi, icyumweru n'ukwezi. Kwiyendesha cyangwa gutwarwa."
+
+msgid "From"
+msgstr "Aho uva"
+
+msgid "Choose origin"
+msgstr "Hitamo aho uva"
+
+msgid "To"
+msgstr "Aho ujya"
+
+msgid "Choose destination"
+msgstr "Hitamo aho ujya"
+
+msgid "Travel date"
+msgstr "Itariki yo kugenda"
+
+msgid "Passengers"
+msgstr "Abagenzi"
+
+msgid "Scheduled departures leave on time. Compare providers, fares and seats remaining."
+msgstr "Ingendo ziteganyijwe zihaguruka ku gihe. Gereranya abatanga serivisi, ibiciro n'imyanya isigaye."
+
+msgid "Featured vehicles"
+msgstr "Imodoka zihariye"
+
+msgid "Find the right vehicle for your trip"
+msgstr "Shakisha imodoka ikwiye urugendo rwawe"
+
+msgid "Book instantly from verified owners and rental companies across Rwanda."
+msgstr "Fata ako kanya ku ba nyirimodoka n'amasosiyete yagenzuwe mu Rwanda hose."
+
+msgid "Browse all vehicles"
+msgstr "Reba imodoka zose"
+
+msgid "Vehicle listings are on the way"
+msgstr "Urutonde rw'imodoka rurimo kuza"
+
+msgid "Popular routes"
+msgstr "Inzira zikunzwe"
+
+msgid "Scheduled journeys across Rwanda"
+msgstr "Ingendo ziteganyijwe mu Rwanda hose"
+
+msgid "Reserve your seat in advance. Pay with Mobile Money and get a digital ticket."
+msgstr "Bika umwanya wawe mbere. Wishyure na Mobile Money ubone itikiti rya digitale."
+
+msgid "Search trips"
+msgstr "Shakisha ingendo"
+
+msgid "No scheduled trips published yet"
+msgstr "Nta ngendo zateganyijwe zaratangazwa"
+
+msgid "Simple, transparent and secure"
+msgstr "Byoroshye, bigaragara kandi bifite umutekano"
+
+msgid "Trusted providers"
+msgstr "Abatanga serivisi bizewe"
+
+msgid "Verified by our review team"
+msgstr "Byagenzuwe n'itsinda ryacu ry'ubugenzuzi"
+
+msgid "Provider directory"
+msgstr "Urutonde rw'abatanga serivisi"
+
+msgid "Why Rwanda Vehicle Connect"
+msgstr "Kuki Rwanda Vehicle Connect"
+
+msgid "Built for trust on every booking"
+msgstr "Yubakiwe icyizere muri buri bufatanye"
+
+msgid "For providers"
+msgstr "Ku batanga serivisi"
+
+msgid "Register as a provider"
+msgstr "Iyandikishe nk'umutanga serivisi"
+
+msgid "Learn more"
+msgstr "Menya byinshi"
+
+msgid "Welcome back"
+msgstr "Murakaza neza"
+
+msgid "Your bookings, tickets and payments in one place."
+msgstr "Ubufatanye, amatikiti n'ubwishyu byawe ahantu hamwe."
+
+msgid "Track rental bookings and seat reservations"
+msgstr "Kurikirana ubukode n'imyanya wabikiye"
+
+msgid "Show digital tickets at boarding"
+msgstr "Erekana amatikiti ya digitale mugihe winjira"
+
+msgid "Message providers about your booking"
+msgstr "Vugana n'abatanga serivisi ku bufatanye bwawe"
+
+msgid "Providers: manage vehicles, trips and revenue"
+msgstr "Abatanga serivisi: cunga imodoka, ingendo n'amafaranga yinjira"
+
+msgid "Use the e-mail address you registered with."
+msgstr "Koresha imeyili wiyandikishije na yo."
+
+msgid "Forgot your password?"
+msgstr "Wibagiwe ijambo ry'ibanga?"
+
+msgid "New here? Create an account"
+msgstr "Uri mushya? Fungura konti"
+
+msgid "Create an account"
+msgstr "Fungura konti"
+
+msgid "How will you use Rwanda Vehicle Connect?"
+msgstr "Uzakoresha ute Rwanda Vehicle Connect?"
+
+msgid "Choose the account that fits you. You can always contact support to change your account type."
+msgstr "Hitamo konti ikwiye. Ushobora guhamagara ubufasha guhindura ubwoko bwa konti yawe."
+
+msgid "I want to rent or travel"
+msgstr "Ndashaka gukodesha cyangwa kugenda"
+
+msgid "I provide vehicles or transport"
+msgstr "Ntanga imodoka cyangwa ubwikorezi"
+
+msgid "Create a customer account"
+msgstr "Fungura konti y'umukiriya"
+
+msgid "Already have an account?"
+msgstr "Usanzwe ufite konti?"
+
+msgid "Vehicle rental marketplace"
+msgstr "Isoko yo gukodesha imodoka"
+
+msgid "Find a vehicle for your trip"
+msgstr "Shakisha imodoka y'urugendo rwawe"
+
+msgid "Self-drive or chauffeur-driven vehicles from verified providers across Rwanda."
+msgstr "Imodoka zo kwiyendesha cyangwa gutwarwa ku batanga serivisi bagenzurwe mu Rwanda hose."
+
+msgid "Filters"
+msgstr "Muyunguruzi"
+
+msgid "Clear"
+msgstr "Siba"
+
+msgid "District"
+msgstr "Akarere"
+
+msgid "Any type"
+msgstr "Ubwoko bwose"
+
+msgid "Rental arrangement"
+msgstr "Uburyo bwo gukodesha"
+
+msgid "Self-drive or chauffeur"
+msgstr "Kwiyendesha cyangwa gutwarwa"
+
+msgid "Self-drive"
+msgstr "Kwiyendesha"
+
+msgid "Chauffeur-driven"
+msgstr "Gutwarwa n'umushoferi"
+
+msgid "Pickup"
+msgstr "Gufata"
+
+msgid "Return"
+msgstr "Kugaruka"
+
+msgid "Min RWF / day"
+msgstr "Byibuze RWF / umunsi"
+
+msgid "Max RWF / day"
+msgstr "Byinshi RWF / umunsi"
+
+msgid "Minimum seats"
+msgstr "Imyanya byibuze"
+
+msgid "Any capacity"
+msgstr "Ubushobozi bwose"
+
+msgid "Sort by"
+msgstr "Gutondeka na"
+
+msgid "Recommended"
+msgstr "Byasabwe"
+
+msgid "Price: low to high"
+msgstr "Igiciro: gito kugeza kinini"
+
+msgid "Price: high to low"
+msgstr "Igiciro: kinini kugeza gito"
+
+msgid "Top rated"
+msgstr "Amanota menshi"
+
+msgid "Most seats"
+msgstr "Imyanya myinshi"
+
+msgid "Newest"
+msgstr "Bishya"
+
+msgid "Apply filters"
+msgstr "Koresha muyunguruzi"
+
+msgid "Updating results..."
+msgstr "Kuvugurura ibisubizo..."
+
+msgid "Shared passenger transport"
+msgstr "Ubwikorezi rusange bw'abagenzi"
+
+msgid "Find your scheduled journey"
+msgstr "Shakisha urugendo rwawe rwateganyijwe"
+
+msgid "Search departures by origin, destination and date. Pick a seat, pay online and travel with your digital ticket."
+msgstr "Shakisha ingendo ukurikije aho uva, aho ujya n'itariki. Hitamo umwanya, wishyure kuri interineti, ugende n'itikiti ryawe rya digitale."
+
+msgid "Routes with upcoming departures"
+msgstr "Inzira zifite ingendo ziri imbere"
+
+msgid "No scheduled trips are published yet"
+msgstr "Nta ngendo zateganyijwe zaratangazwa"
+
+msgid "Scheduled departures leave on time"
+msgstr "Ingendo ziteganyijwe zihaguruka ku gihe"
+
+msgid "Can't find your journey?"
+msgstr "Ntubona urugendo rwawe?"

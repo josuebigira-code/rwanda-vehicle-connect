@@ -36,3 +36,363 @@ msgstr "Ingia"
 
 msgid "Create account"
 msgstr "Fungua akaunti"
+
+msgid "Skip to main content"
+msgstr "Ruka kwenye maudhui makuu"
+
+msgid "Main navigation"
+msgstr "Urambazaji mkuu"
+
+msgid "Toggle navigation"
+msgstr "Badili urambazaji"
+
+msgid "Toggle dark mode"
+msgstr "Badili hali ya giza"
+
+msgid "Toggle dark/light mode"
+msgstr "Badili hali ya giza/nyepesi"
+
+msgid "Language"
+msgstr "Lugha"
+
+msgid "Dashboard"
+msgstr "Dashibodi"
+
+msgid "Admin dashboard"
+msgstr "Dashibodi ya msimamizi"
+
+msgid "Profile settings"
+msgstr "Mipangilio ya wasifu"
+
+msgid "Notification settings"
+msgstr "Mipangilio ya arifa"
+
+msgid "Sign out"
+msgstr "Toka"
+
+msgid "Services"
+msgstr "Huduma"
+
+msgid "Company"
+msgstr "Kampuni"
+
+msgid "Legal"
+msgstr "Kisheria"
+
+msgid "Request a route"
+msgstr "Omba njia"
+
+msgid "Find providers"
+msgstr "Tafuta watoa huduma"
+
+msgid "About us"
+msgstr "Kutuhusu"
+
+msgid "Contact us"
+msgstr "Wasiliana nasi"
+
+msgid "Help centre"
+msgstr "Kituo cha msaada"
+
+msgid "Become a provider"
+msgstr "Kuwa mtoa huduma"
+
+msgid "Provider sign in"
+msgstr "Ingia kama mtoa huduma"
+
+msgid "Provider guide"
+msgstr "Mwongozo wa watoa huduma"
+
+msgid "Terms and conditions"
+msgstr "Sheria na masharti"
+
+msgid "Privacy policy"
+msgstr "Sera ya faragha"
+
+msgid "Cancellation policies"
+msgstr "Sera za kughairi"
+
+msgid "All rights reserved."
+msgstr "Haki zote zimehifadhiwa."
+
+msgid "Prices in Rwandan francs (RWF) · Times shown in Rwanda time (Africa/Kigali)"
+msgstr "Bei kwa faranga za Rwanda (RWF) · Nyakati zinaonyeshwa kwa saa za Rwanda (Africa/Kigali)"
+
+msgid "A nationwide marketplace that connects customers with verified vehicle rental providers and scheduled passenger transport across all 30 districts of Rwanda."
+msgstr "Soko la kitaifa linalounganisha wateja na watoa huduma wa kukodisha magari waliothibitishwa na usafiri wa abiria uliopangwa katika wilaya zote 30 za Rwanda."
+
+msgid "Rwanda Vehicle Connect links customers with verified vehicle rental providers and scheduled passenger transport across all 30 districts of Rwanda."
+msgstr "Rwanda Vehicle Connect inawaunganisha wateja na watoa huduma wa kukodisha magari waliothibitishwa na usafiri wa abiria uliopangwa katika wilaya zote 30 za Rwanda."
+
+msgid "Serving all 30 districts of Rwanda"
+msgstr "Tunahudumia wilaya zote 30 za Rwanda"
+
+msgid "Rent a vehicle or book a seat."
+msgstr "Kodi gari au hifadhi kiti."
+
+msgid "Travel Rwanda with confidence."
+msgstr "Safiri Rwanda kwa ujasiri."
+
+msgid "Rwanda Vehicle Connect brings verified vehicle owners, rental companies and passenger transport providers together in one trusted marketplace."
+msgstr "Rwanda Vehicle Connect inawaunganisha wamiliki waliothibitishwa, kampuni za kukodisha na watoa huduma wa usafiri wa abiria kwenye soko moja la kuaminika."
+
+msgid "Verified providers"
+msgstr "Watoa huduma waliothibitishwa"
+
+msgid "Instant booking"
+msgstr "Uhifadhi wa haraka"
+
+msgid "Mobile Money payments"
+msgstr "Malipo kwa Mobile Money"
+
+msgid "Digital tickets"
+msgstr "Tikiti za kidijitali"
+
+msgid "Pickup location"
+msgstr "Mahali pa kuchukua"
+
+msgid "All districts"
+msgstr "Wilaya zote"
+
+msgid "Pickup date"
+msgstr "Tarehe ya kuchukua"
+
+msgid "Return date"
+msgstr "Tarehe ya kurudi"
+
+msgid "Vehicle type"
+msgstr "Aina ya gari"
+
+msgid "Any vehicle"
+msgstr "Gari lolote"
+
+msgid "Search"
+msgstr "Tafuta"
+
+msgid "Daily, weekly and monthly rates. Self-drive or chauffeur-driven."
+msgstr "Bei za siku, wiki na mwezi. Kujidrive au kuendeshwa."
+
+msgid "From"
+msgstr "Kutoka"
+
+msgid "Choose origin"
+msgstr "Chagua mahali pa kuanzia"
+
+msgid "To"
+msgstr "Kwenda"
+
+msgid "Choose destination"
+msgstr "Chagua marudio"
+
+msgid "Travel date"
+msgstr "Tarehe ya safari"
+
+msgid "Passengers"
+msgstr "Abiria"
+
+msgid "Scheduled departures leave on time. Compare providers, fares and seats remaining."
+msgstr "Safari zilizopangwa zinaanza kwa wakati. Linganisha watoa huduma, nauli na viti vilivyobaki."
+
+msgid "Featured vehicles"
+msgstr "Magari yaliyoangaziwa"
+
+msgid "Find the right vehicle for your trip"
+msgstr "Pata gari sahihi kwa safari yako"
+
+msgid "Book instantly from verified owners and rental companies across Rwanda."
+msgstr "Hifadhi mara moja kutoka kwa wamiliki na kampuni zilizothibitishwa kote Rwanda."
+
+msgid "Browse all vehicles"
+msgstr "Tazama magari yote"
+
+msgid "Vehicle listings are on the way"
+msgstr "Orodha za magari zinakuja"
+
+msgid "Popular routes"
+msgstr "Njia maarufu"
+
+msgid "Scheduled journeys across Rwanda"
+msgstr "Safari zilizopangwa kote Rwanda"
+
+msgid "Reserve your seat in advance. Pay with Mobile Money and get a digital ticket."
+msgstr "Hifadhi kiti chako mapema. Lipa kwa Mobile Money upate tikiti ya kidijitali."
+
+msgid "Search trips"
+msgstr "Tafuta safari"
+
+msgid "No scheduled trips published yet"
+msgstr "Hakuna safari zilizopangwa bado"
+
+msgid "Simple, transparent and secure"
+msgstr "Rahisi, wazi na salama"
+
+msgid "Trusted providers"
+msgstr "Watoa huduma wa kuaminika"
+
+msgid "Verified by our review team"
+msgstr "Wamethibitishwa na timu yetu"
+
+msgid "Provider directory"
+msgstr "Orodha ya watoa huduma"
+
+msgid "Why Rwanda Vehicle Connect"
+msgstr "Kwa nini Rwanda Vehicle Connect"
+
+msgid "Built for trust on every booking"
+msgstr "Imejengwa kwa uaminifu katika kila uhifadhi"
+
+msgid "For providers"
+msgstr "Kwa watoa huduma"
+
+msgid "Register as a provider"
+msgstr "Jisajili kama mtoa huduma"
+
+msgid "Learn more"
+msgstr "Jifunze zaidi"
+
+msgid "Welcome back"
+msgstr "Karibu tena"
+
+msgid "Your bookings, tickets and payments in one place."
+msgstr "Uhifadhi, tikiti na malipo yako sehemu moja."
+
+msgid "Track rental bookings and seat reservations"
+msgstr "Fuatilia uhifadhi wa magari na viti"
+
+msgid "Show digital tickets at boarding"
+msgstr "Onyesha tikiti za kidijitali unapopanda"
+
+msgid "Message providers about your booking"
+msgstr "Wasiliana na watoa huduma kuhusu uhifadhi wako"
+
+msgid "Providers: manage vehicles, trips and revenue"
+msgstr "Watoa huduma: simamia magari, safari na mapato"
+
+msgid "Use the e-mail address you registered with."
+msgstr "Tumia barua pepe uliyojisajili nayo."
+
+msgid "Forgot your password?"
+msgstr "Umesahau neno la siri?"
+
+msgid "New here? Create an account"
+msgstr "Mgeni? Fungua akaunti"
+
+msgid "Create an account"
+msgstr "Fungua akaunti"
+
+msgid "How will you use Rwanda Vehicle Connect?"
+msgstr "Utatumiaje Rwanda Vehicle Connect?"
+
+msgid "Choose the account that fits you. You can always contact support to change your account type."
+msgstr "Chagua akaunti inayokufaa. Unaweza kuwasiliana na msaada kubadilisha aina ya akaunti."
+
+msgid "I want to rent or travel"
+msgstr "Nataka kukodi au kusafiri"
+
+msgid "I provide vehicles or transport"
+msgstr "Natoa magari au usafiri"
+
+msgid "Create a customer account"
+msgstr "Fungua akaunti ya mteja"
+
+msgid "Already have an account?"
+msgstr "Tayari una akaunti?"
+
+msgid "Vehicle rental marketplace"
+msgstr "Soko la kukodisha magari"
+
+msgid "Find a vehicle for your trip"
+msgstr "Pata gari kwa safari yako"
+
+msgid "Self-drive or chauffeur-driven vehicles from verified providers across Rwanda."
+msgstr "Magari ya kujidrive au kuendeshwa kutoka kwa watoa huduma waliothibitishwa kote Rwanda."
+
+msgid "Filters"
+msgstr "Vichujio"
+
+msgid "Clear"
+msgstr "Futa"
+
+msgid "District"
+msgstr "Wilaya"
+
+msgid "Any type"
+msgstr "Aina yoyote"
+
+msgid "Rental arrangement"
+msgstr "Aina ya kukodisha"
+
+msgid "Self-drive or chauffeur"
+msgstr "Kujidrive au kuendeshwa"
+
+msgid "Self-drive"
+msgstr "Kujidrive"
+
+msgid "Chauffeur-driven"
+msgstr "Kuendeshwa na dereva"
+
+msgid "Pickup"
+msgstr "Kuchukua"
+
+msgid "Return"
+msgstr "Kurudi"
+
+msgid "Min RWF / day"
+msgstr "Kima cha chini RWF / siku"
+
+msgid "Max RWF / day"
+msgstr "Kima cha juu RWF / siku"
+
+msgid "Minimum seats"
+msgstr "Viti vya chini"
+
+msgid "Any capacity"
+msgstr "Uwezo wowote"
+
+msgid "Sort by"
+msgstr "Panga kwa"
+
+msgid "Recommended"
+msgstr "Inayopendekezwa"
+
+msgid "Price: low to high"
+msgstr "Bei: chini hadi juu"
+
+msgid "Price: high to low"
+msgstr "Bei: juu hadi chini"
+
+msgid "Top rated"
+msgstr "Yaliyokadiriwa juu"
+
+msgid "Most seats"
+msgstr "Viti vingi"
+
+msgid "Newest"
+msgstr "Mpya zaidi"
+
+msgid "Apply filters"
+msgstr "Tumia vichujio"
+
+msgid "Updating results..."
+msgstr "Inasasisha matokeo..."
+
+msgid "Shared passenger transport"
+msgstr "Usafiri wa pamoja wa abiria"
+
+msgid "Find your scheduled journey"
+msgstr "Pata safari yako iliyopangwa"
+
+msgid "Search departures by origin, destination and date. Pick a seat, pay online and travel with your digital ticket."
+msgstr "Tafuta safari kwa mahali pa kuanzia, marudio na tarehe. Chagua kiti, lipa mtandaoni na safiri na tikiti yako ya kidijitali."
+
+msgid "Routes with upcoming departures"
+msgstr "Njia zenye safari zinazokuja"
+
+msgid "No scheduled trips are published yet"
+msgstr "Hakuna safari zilizopangwa bado"
+
+msgid "Scheduled departures leave on time"
+msgstr "Safari zilizopangwa zinaanza kwa wakati"
+
+msgid "Can't find your journey?"
+msgstr "Hupati safari yako?"

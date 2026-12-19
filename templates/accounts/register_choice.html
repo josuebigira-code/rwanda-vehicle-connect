@@ -1,43 +1,44 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% block title %}Create an account — Rwanda Vehicle Connect{% endblock %}
 {% block content %}
 <section class="section-pad-sm">
   <div class="container">
     <div class="text-center max-w-640 mx-auto mb-5">
-      <span class="eyebrow"><i class="bi bi-person-plus"></i> Create an account</span>
-      <h1 class="mt-2">How will you use Rwanda Vehicle Connect?</h1>
-      <p class="text-muted-2">Choose the account that fits you. You can always contact support to change your account type.</p>
+      <span class="eyebrow"><i class="bi bi-person-plus"></i> {% trans "Create an account" %}</span>
+      <h1 class="mt-2">{% trans "How will you use Rwanda Vehicle Connect?" %}</h1>
+      <p class="text-muted-2">{% trans "Choose the account that fits you. You can always contact support to change your account type." %}</p>
     </div>
     <div class="row g-4 justify-content-center">
       <div class="col-md-6 col-lg-5">
         <div class="card-rvc card-rvc-lift card-pad-lg h-100 d-flex flex-column">
           <span class="feature-icon green"><i class="bi bi-person"></i></span>
-          <h2 class="h4">I want to rent or travel</h2>
+          <h2 class="h4">{% trans "I want to rent or travel" %}</h2>
           <p class="text-muted-2">A customer account lets you search vehicles, book rentals, reserve seats, pay online, receive digital tickets and review providers.</p>
           <ul class="check-list small mb-4">
             <li><i class="bi bi-check-circle-fill"></i><span>Book vehicles instantly</span></li>
             <li><i class="bi bi-check-circle-fill"></i><span>Reserve seats on scheduled trips</span></li>
             <li><i class="bi bi-check-circle-fill"></i><span>Request a route when no trip fits</span></li>
           </ul>
-          <a href="{% url 'accounts:register_customer' %}" class="btn btn-navy btn-lg mt-auto">Create a customer account</a>
+          <a href="{% url 'accounts:register_customer' %}" class="btn btn-navy btn-lg mt-auto">{% trans "Create a customer account" %}</a>
         </div>
       </div>
       <div class="col-md-6 col-lg-5">
         <div class="card-rvc card-rvc-lift card-pad-lg h-100 d-flex flex-column">
           <span class="feature-icon"><i class="bi bi-briefcase"></i></span>
-          <h2 class="h4">I provide vehicles or transport</h2>
+          <h2 class="h4">{% trans "I provide vehicles or transport" %}</h2>
           <p class="text-muted-2">For individual vehicle owners, rental businesses, private transport providers, transport companies and tour companies.</p>
           <ul class="check-list small mb-4">
             <li><i class="bi bi-check-circle-fill"></i><span>Publish vehicles and scheduled trips</span></li>
             <li><i class="bi bi-check-circle-fill"></i><span>Manage bookings and passengers</span></li>
             <li><i class="bi bi-check-circle-fill"></i><span>Verification workflow and dashboard</span></li>
           </ul>
-          <a href="{% url 'accounts:register_provider' %}" class="btn btn-accent btn-lg mt-auto">Register as a provider</a>
+          <a href="{% url 'accounts:register_provider' %}" class="btn btn-accent btn-lg mt-auto">{% trans "Register as a provider" %}</a>
           <p class="small text-muted-2 mb-0 mt-2">Individuals with one vehicle are welcome. Licences are required for paid passenger transport.</p>
         </div>
       </div>
     </div>
-    <p class="text-center text-muted-2 small mt-4 mb-0">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+    <p class="text-center text-muted-2 small mt-4 mb-0">{% trans "Already have an account?" %} <a href="{% url 'accounts:login' %}">{% trans "Sign in" %}</a></p>
   </div>
 </section>
 {% endblock %}

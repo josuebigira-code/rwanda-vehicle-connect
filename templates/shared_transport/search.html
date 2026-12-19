@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% load rvc %}
-{% block title %}Book a seat — Shared passenger transport — Rwanda Vehicle Connect{% endblock %}
+{% load rvc i18n %}
+{% block title %}{% trans "Book a seat" %} — Rwanda Vehicle Connect{% endblock %}
 {% block content %}
 <section class="hero" style="padding-bottom: 3.2rem;">
   <div class="container">
-    <span class="eyebrow eyebrow-light"><i class="bi bi-bus-front"></i> Shared passenger transport</span>
-    <h1 class="mt-3">Find your scheduled journey</h1>
-    <p class="lead mt-2">Search departures by origin, destination and date. Pick a seat, pay online and travel with your digital ticket.</p>
+    <span class="eyebrow eyebrow-light"><i class="bi bi-bus-front"></i> {% trans "Shared passenger transport" %}</span>
+    <h1 class="mt-3">{% trans "Find your scheduled journey" %}</h1>
+    <p class="lead mt-2">{% trans "Search departures by origin, destination and date. Pick a seat, pay online and travel with your digital ticket." %}</p>
   </div>
 </section>
 
@@ -16,29 +16,29 @@
       <form method="get" action="{% url 'shared_transport:trips' %}">
         <div class="row g-3 align-items-end">
           <div class="col-md-6 col-lg-3">
-            <label class="form-label" for="s-origin">From</label>
+            <label class="form-label" for="s-origin">{% trans "From" %}</label>
             <select name="origin" id="s-origin" class="form-select" required>
-              <option value="">Choose origin</option>
+              <option value="">{% trans "Choose origin" %}</option>
               {% for p in places %}<option value="{{ p.pk }}">{{ p.full_name }}</option>{% endfor %}
             </select>
           </div>
           <div class="col-md-6 col-lg-3">
-            <label class="form-label" for="s-destination">To</label>
+            <label class="form-label" for="s-destination">{% trans "To" %}</label>
             <select name="destination" id="s-destination" class="form-select" required>
-              <option value="">Choose destination</option>
+              <option value="">{% trans "Choose destination" %}</option>
               {% for p in places %}<option value="{{ p.pk }}">{{ p.full_name }}</option>{% endfor %}
             </select>
           </div>
           <div class="col-6 col-md-4 col-lg-2">
-            <label class="form-label" for="s-date">Travel date</label>
+            <label class="form-label" for="s-date">{% trans "Travel date" %}</label>
             <input type="date" name="date" id="s-date" class="form-control" value="{{ today }}" min="{{ today }}">
           </div>
           <div class="col-6 col-md-3 col-lg-2">
-            <label class="form-label" for="s-passengers">Passengers</label>
+            <label class="form-label" for="s-passengers">{% trans "Passengers" %}</label>
             <input type="number" name="passengers" id="s-passengers" class="form-control" value="1" min="1" max="10">
           </div>
           <div class="col-md-5 col-lg-2 d-grid">
-            <button type="submit" class="btn btn-accent btn-lg"><i class="bi bi-search me-1"></i>Search</button>
+            <button type="submit" class="btn btn-accent btn-lg"><i class="bi bi-search me-1"></i>{% trans "Search" %}</button>
           </div>
         </div>
       </form>
@@ -51,7 +51,7 @@
     <div class="row g-4">
       <div class="col-lg-8">
         {% if popular_routes %}
-        <h2 class="h5 mb-3">Routes with upcoming departures</h2>
+        <h2 class="h5 mb-3">{% trans "Routes with upcoming departures" %}</h2>
         <div class="row g-3">
           {% for route in popular_routes %}
           <div class="col-md-6">
@@ -69,22 +69,22 @@
         {% else %}
         <div class="card-rvc empty-state">
           <div class="icon"><i class="bi bi-signpost-split"></i></div>
-          <h3>No scheduled trips are published yet</h3>
+          <h3>{% trans "No scheduled trips are published yet" %}</h3>
           <p class="mb-3">When verified transport providers publish departures, they appear here. Can't find a journey? Post a route request and providers will see your demand.</p>
-          <a href="{% url 'route_requests:create' %}" class="btn btn-accent">Request a route</a>
+          <a href="{% url 'route_requests:create' %}" class="btn btn-accent">{% trans "Request a route" %}</a>
         </div>
         {% endif %}
       </div>
       <div class="col-lg-4">
         <div class="card-rvc card-pad-lg mb-3">
           <span class="feature-icon green"><i class="bi bi-clock-history"></i></span>
-          <h2 class="h5">Scheduled departures leave on time</h2>
+          <h2 class="h5">{% trans "Scheduled departures leave on time" %}</h2>
           <p class="text-muted-2 small mb-0">Trips depart at their published time. They never wait until the vehicle is full. If a trip is delayed, cancelled or rescheduled you receive a notification.</p>
         </div>
         <div class="card-rvc card-pad-lg">
-          <h2 class="h6">Can't find your journey?</h2>
+          <h2 class="h6">{% trans "Can't find your journey?" %}</h2>
           <p class="text-muted-2 small">Tell verified providers where and when you want to travel. A route request is not a booking; you pay only when you reserve a seat on a published trip.</p>
-          <a href="{% url 'route_requests:create' %}" class="btn btn-outline-navy w-100"><i class="bi bi-send me-1"></i>Request a route</a>
+          <a href="{% url 'route_requests:create' %}" class="btn btn-outline-navy w-100"><i class="bi bi-send me-1"></i>{% trans "Request a route" %}</a>
         </div>
       </div>
     </div>

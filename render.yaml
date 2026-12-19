@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     region: frankfurt
-    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput && python manage.py seed_platform && python manage.py seed_locations && python manage.py create_admin
+    buildCommand: pip install -r requirements.txt && python tools/compile_messages.py && python manage.py collectstatic --noinput && python manage.py migrate --noinput && python manage.py seed_platform && python manage.py seed_locations && python manage.py create_admin
     startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
     healthCheckPath: /healthz/
     envVars:
@@ -49,6 +49,21 @@ services:
         sync: false
       - key: DEFAULT_FROM_EMAIL
         value: "Rwanda Vehicle Connect <no-reply@rwandavehicleconnect.rw>"
+      # SMS notifications. Set SMS_PROVIDER=africastalking or twilio and add its keys.
+      - key: SMS_PROVIDER
+        sync: false
+      - key: SMS_SENDER_ID
+        value: "RwandaVC"
+      - key: AFRICASTALKING_USERNAME
+        sync: false
+      - key: AFRICASTALKING_API_KEY
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM_NUMBER
+        sync: false
       # Durable media storage. Set STORAGE_BACKEND=s3 and the bucket values in
       # the Render dashboard. On Render, files on local disk are lost on restart.
       - key: STORAGE_BACKEND

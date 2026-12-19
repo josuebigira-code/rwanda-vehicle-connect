@@ -1,8 +1,4 @@
-"""Notification service: in-app records plus e-mail delivery.
-
-SMS is a designed extension point (`NotificationPreference.sms`); no SMS
-provider is connected.
-"""
+"""Notification service: in-app records plus e-mail and SMS delivery."""
 import logging
 
 from django.conf import settings
@@ -62,6 +58,10 @@ def notify(user, *, kind, title, body="", url="", email=True):
         from .tasks import send_notification_email
 
         transaction.on_commit(lambda: send_notification_email.delay(notification.pk))
+    if prefs.sms and getattr(user, "phone", ""):
+        from .tasks import send_notification_sms
+
+        transaction.on_commit(lambda: send_notification_sms.delay(notification.pk))
     return notification
 
 
