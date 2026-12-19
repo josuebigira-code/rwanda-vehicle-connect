@@ -92,3 +92,57 @@ cleanup_expired_tokens = expire_api_tokens
 delete_expired_tokens = expire_api_tokens
 purge_expired_tokens = expire_api_tokens
 expire_tokens = expire_api_tokens
+
+
+def _totp_devices(user, confirmed=None):
+    from django_otp.plugins.otp_totp.models import TOTPDevice
+
+    qs = TOTPDevice.objects.filter(user=user)
+    if confirmed is not None:
+        qs = qs.filter(confirmed=confirmed)
+    return qs
+
+
+def user_has_2fa(user) -> bool:
+    if user is None or not getattr(user, "is_authenticated", False):
+        return False
+    return _totp_devices(user, confirmed=True).exists()
+
+
+def get_totp_device(user):
+    return _totp_devices(user, confirmed=True).first()
+
+
+def create_totp_device(user, name="default"):
+    from django_otp.plugins.otp_totp.models import TOTPDevice
+
+    # Remove any unconfirmed devices first.
+    _totp_devices(user, confirmed=False).delete()
+    return TOTPDevice.objects.create(user=user, name=name, confirmed=False)
+
+
+def confirm_totp_device(device, code: str) -> bool:
+    if device is None:
+        return False
+    if device.verify_token(code):
+        device.confirmed = True
+        device.save(update_fields=["confirmed"])
+        return True
+    return False
+
+
+def verify_totp_code(user, code: str) -> bool:
+    device = get_totp_device(user)
+    if device is None:
+        return False
+    return bool(device.verify_token(code))
+
+
+def disable_2fa(user) -> int:
+    deleted, _ = _totp_devices(user).delete()
+    return int(deleted or 0)
+
+
+# Common spellings.
+has_2fa = user_has_2fa
+totp_device_for = get_totp_device

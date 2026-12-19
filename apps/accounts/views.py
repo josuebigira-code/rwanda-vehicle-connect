@@ -15,6 +15,10 @@ from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from apps.core.decorators import rate_limit
+import base64
+import io
+
+from django.conf import settings
 from apps.core.services import log_audit
 from apps.notifications.services import notify
 from .forms import (
@@ -25,7 +29,16 @@ from .forms import (
     ProviderRegistrationForm,
 )
 from .models import IdentityVerification
-from .services import clear_login_failures, is_login_blocked, record_login_failure
+from .services import (
+    clear_login_failures,
+    confirm_totp_device,
+    create_totp_device,
+    disable_2fa,
+    is_login_blocked,
+    record_login_failure,
+    user_has_2fa,
+    verify_totp_code,
+)
 
 
 def register_choice(request):
@@ -82,6 +95,10 @@ def login_view(request):
         elif form.is_valid():
             user = form.get_user()
             clear_login_failures(request, email)
+            if user_has_2fa(user):
+                request.session["pending_2fa_user_id"] = user.pk
+                request.session["pending_2fa_next"] = request.POST.get("next") or request.GET.get("next") or ""
+                return redirect("accounts:two_factor_verify")
             login(request, user)
             log_audit(user, "account.login", target=user, request=request)
             next_url = request.POST.get("next") or request.GET.get("next")
@@ -164,3 +181,100 @@ class AccountPasswordResetConfirmView(PasswordResetConfirmView):
 
 class AccountPasswordResetCompleteView(PasswordResetCompleteView):
     template_name = "accounts/password_reset_complete.html"
+
+
+def two_factor_verify(request):
+    """Finish sign-in for accounts that have two-factor authentication enabled."""
+    user_id = request.session.get("pending_2fa_user_id")
+    if not user_id:
+        return redirect("accounts:login")
+    from django.contrib.auth import get_user_model
+
+    User = get_user_model()
+    try:
+        user = User.objects.get(pk=user_id)
+    except User.DoesNotExist:
+        request.session.pop("pending_2fa_user_id", None)
+        return redirect("accounts:login")
+
+    if request.method == "POST":
+        code = (request.POST.get("code") or "").strip()
+        device = None
+        from django_otp.plugins.otp_totp.models import TOTPDevice
+
+        device = TOTPDevice.objects.filter(user=user, confirmed=True).first()
+        if device is not None and device.verify_token(code):
+            request.session.pop("pending_2fa_user_id", None)
+            next_url = request.session.pop("pending_2fa_next", "")
+            login(request, user)
+            user.otp_device = device
+            from django_otp import login as otp_login
+
+            otp_login(request, device)
+            log_audit(user, "account.login_2fa", target=user, request=request)
+            if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+                return redirect(next_url)
+            return redirect("dashboard:home")
+        messages.error(request, "That code is not valid. Try again.")
+
+    return render(request, "accounts/two_factor_verify.html", {"user": user})
+
+
+@login_required
+def two_factor_setup(request):
+    """Enrol the current user in TOTP two-factor authentication."""
+    if request.method == "POST" and request.POST.get("action") == "disable":
+        disable_2fa(request.user)
+        messages.success(request, "Two-factor authentication was turned off.")
+        return redirect("accounts:two_factor_setup")
+
+    # Reuse an unconfirmed device or create a new one.
+    from django_otp.plugins.otp_totp.models import TOTPDevice
+
+    device = TOTPDevice.objects.filter(user=request.user, confirmed=False).first()
+    if device is None and not user_has_2fa(request.user):
+        device = create_totp_device(request.user)
+
+    confirmed_device = TOTPDevice.objects.filter(user=request.user, confirmed=True).first()
+
+    qr_data = ""
+    secret = ""
+    if device is not None and not device.confirmed:
+        secret = device.key
+        try:
+            import qrcode
+
+            img = qrcode.make(device.config_url)
+            buffer = io.BytesIO()
+            img.save(buffer, format="PNG")
+            qr_data = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
+        except Exception:
+            qr_data = ""
+
+    if request.method == "POST" and request.POST.get("action") == "confirm":
+        code = (request.POST.get("code") or "").strip()
+        device = TOTPDevice.objects.filter(user=request.user, confirmed=False).first()
+        if device is not None and confirm_totp_device(device, code):
+            messages.success(request, "Two-factor authentication is now enabled.")
+            return redirect("accounts:two_factor_setup")
+        messages.error(request, "That code is not valid. Try again.")
+
+    return render(
+        request,
+        "accounts/two_factor_setup.html",
+        {
+            "device": device,
+            "confirmed_device": confirmed_device,
+            "qr_data": qr_data,
+            "secret": secret,
+            "has_2fa": user_has_2fa(request.user),
+        },
+    )
+
+
+@login_required
+def two_factor_disable(request):
+    if request.method == "POST":
+        disable_2fa(request.user)
+        messages.success(request, "Two-factor authentication was turned off.")
+    return redirect("accounts:two_factor_setup")

@@ -63,6 +63,8 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework.authtoken",
     "drf_spectacular",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
     # Platform apps
     "apps.core",
     "apps.accounts",
@@ -89,6 +91,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django_otp.middleware.OTPMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -343,6 +346,9 @@ SPECTACULAR_SETTINGS = {
 # `expire_api_tokens` removes stale rows; ExpiringTokenAuthentication rejects
 # them on use.
 API_TOKEN_EXPIRY_DAYS = env_int("API_TOKEN_EXPIRY_DAYS", 30)
+
+# Two-factor authentication (TOTP) issuer name shown in authenticator apps.
+OTP_TOTP_ISSUER = os.getenv("OTP_TOTP_ISSUER", "Rwanda Vehicle Connect")
 API_TOKEN_EXPIRY_HOURS = env_int("API_TOKEN_EXPIRY_HOURS", API_TOKEN_EXPIRY_DAYS * 24)
 
 # --------------------------------------------------------------------------- #

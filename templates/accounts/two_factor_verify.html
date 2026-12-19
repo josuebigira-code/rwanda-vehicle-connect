@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Two-factor verification{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <div class="auth-card">
+          <h1 class="h4 mb-3">Enter your verification code</h1>
+          <p class="text-muted mb-3">Open your authenticator app and enter the 6-digit code for {{ user.email }}.</p>
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label" for="id_code">Code</label>
+              <input type="text" name="code" id="id_code" class="form-control" inputmode="numeric" autocomplete="one-time-code" required autofocus>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Verify</button>
+          </form>
+          <p class="small text-muted mt-3 mb-0"><a href="{% url 'accounts:login' %}">Back to sign in</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
