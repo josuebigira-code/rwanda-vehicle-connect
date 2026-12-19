@@ -25,10 +25,12 @@ def _private_s3_storage():
 
     bucket = getattr(settings, "AWS_PRIVATE_STORAGE_BUCKET_NAME", "") or settings.AWS_STORAGE_BUCKET_NAME
     location = getattr(settings, "AWS_PRIVATE_STORAGE_PREFIX", "private")
+    # Do not send an ACL header: Cloudflare R2 and many buckets with ACLs
+    # disabled reject it. The bucket stays private; access uses signed URLs.
     return S3Storage(
         bucket_name=bucket,
         location=location,
-        default_acl="private",
+        default_acl=None,
         querystring_auth=True,
         custom_domain=None,
         file_overwrite=False,

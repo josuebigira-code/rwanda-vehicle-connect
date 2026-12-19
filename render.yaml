@@ -26,22 +26,64 @@ services:
         value: "https://rwanda-vehicle-connect.onrender.com"
       - key: SITE_BASE_URL
         value: "https://rwanda-vehicle-connect.onrender.com"
+      - key: CRON_SECRET
+        sync: false
       - key: PAYMENT_GATEWAY
         value: "sandbox"
       - key: DEMO_MODE
         value: "True"
       - key: CELERY_TASK_ALWAYS_EAGER
         value: "True"
+      # Real e-mail delivery over SMTP. Set these values in the Render dashboard.
       - key: DJANGO_EMAIL_BACKEND
-        value: "django.core.mail.backends.console.EmailBackend"
-      # Durable media storage (optional). Set STORAGE_BACKEND=s3 and add the
-      # AWS_* / R2 variables in the Render dashboard to keep uploads across deploys.
-      # On Render, uploaded files on local disk are lost when the service restarts.
+        value: "django.core.mail.backends.smtp.EmailBackend"
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "True"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        value: "Rwanda Vehicle Connect <no-reply@rwandavehicleconnect.rw>"
+      # Durable media storage. Set STORAGE_BACKEND=s3 and the bucket values in
+      # the Render dashboard. On Render, files on local disk are lost on restart.
       - key: STORAGE_BACKEND
-        value: "local"
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_STORAGE_BUCKET_NAME
+        sync: false
+      - key: AWS_S3_ENDPOINT_URL
+        sync: false
+      - key: AWS_S3_REGION_NAME
+        sync: false
+      - key: AWS_S3_CUSTOM_DOMAIN
+        sync: false
+      - key: AWS_PRIVATE_STORAGE_BUCKET_NAME
+        sync: false
+      - key: AWS_PRIVATE_STORAGE_PREFIX
+        value: "private"
 
 # Background jobs: the free plan does not include background workers.
-# On a paid plan add:
+# Option A (free): add CRON_SECRET here and the GitHub secrets CRON_SECRET and
+# PRODUCTION_URL. The workflow .github/workflows/scheduled-tasks.yml then calls
+# POST /internal/tasks/run/ every 5 minutes.
+# Option B (paid Render): add a cron job that runs the management command:
+#  - type: cron
+#    name: rwc-scheduled-tasks
+#    runtime: python
+#    plan: starter
+#    region: frankfurt
+#    schedule: "*/5 * * * *"
+#    buildCommand: pip install -r requirements.txt
+#    startCommand: python manage.py run_scheduled_tasks
+# On a paid plan with Redis you can instead run Celery worker and Beat:
 #  - type: worker
 #    name: rwc-worker
 #    runtime: python

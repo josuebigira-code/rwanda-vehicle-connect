@@ -81,7 +81,9 @@ All configuration is read from environment variables. See `.env.example` for the
 | `DJANGO_ALLOWED_HOSTS` | Comma-separated host names. |
 | `DATABASE_URL` | Empty for SQLite. Use `postgres://user:pass@host:5432/db` in production. |
 | `REDIS_URL`, `CELERY_TASK_ALWAYS_EAGER` | Celery broker for background tasks. Leave empty to run tasks inline. |
+| `CRON_SECRET` | Shared secret for the scheduled-task endpoint `/internal/tasks/run/`. Empty disables it. |
 | `STORAGE_BACKEND`, `AWS_*` | Durable media storage: `local` (default) or `s3` for AWS S3, Cloudflare R2, MinIO and DigitalOcean Spaces. See below. |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_TIMEOUT`, `DEFAULT_FROM_EMAIL` | SMTP e-mail delivery. `EMAIL_TIMEOUT` is in seconds (default 10). |
 | `PAYMENT_GATEWAY` | `sandbox`, `mtn_momo` or `airtel_money`. The sandbox gateway is disabled when `DJANGO_DEBUG=False`. |
 | `MTN_MOMO_*` | MTN Mobile Money API credentials. |
 | `AIRTEL_MONEY_*` | Airtel Money API credentials. |
@@ -96,15 +98,43 @@ By default, uploaded files are saved on local disk (`MEDIA_ROOT`). On hosts with
 
 Public media uses the main bucket. Private documents (identity, licence, vehicle papers) use the `AWS_PRIVATE_STORAGE_PREFIX` prefix (default `private/`) or a separate private bucket with `AWS_PRIVATE_STORAGE_BUCKET_NAME`. Keep that bucket private. Private files are served only by permission-checked views. Existing local files are not migrated automatically; copy them to the bucket before switching.
 
+After setting the variables, check the connection from the host shell:
+
+```bash
+python manage.py storage_check
+```
+
+The command writes, reads and deletes one small test file in public media and in private documents. On Render, add the same variables in the service's Environment tab, because the free plan has no persistent disk.
+
 ### Background jobs
-Celery tasks run inline when `REDIS_URL` is empty. In production set `REDIS_URL` and run two processes (see `Procfile`):
+Celery tasks run inline when `REDIS_URL` is empty. In production choose one option:
+
+**Option A: external cron (works on the Render free plan).**
+1. Set `CRON_SECRET` to a long random string in the server environment.
+2. Add two GitHub repository secrets: `CRON_SECRET` (same value) and `PRODUCTION_URL` (for example `https://rwanda-vehicle-connect.onrender.com`).
+3. The workflow `.github/workflows/scheduled-tasks.yml` calls `POST /internal/tasks/run/` every 5 minutes with the header `X-Cron-Key`. You can also start it by hand from the Actions tab.
+
+The endpoint returns 404 when `CRON_SECRET` is empty and 403 for a wrong key. The same jobs run from the shell with `python manage.py run_scheduled_tasks`. Any other cron service can call the endpoint too.
+
+**Option B: Celery worker and Beat (paid plan with Redis).** Set `REDIS_URL` and `CELERY_TASK_ALWAYS_EAGER=False`, then run:
 
 ```bash
 celery -A config worker --loglevel=info
 celery -A config beat --loglevel=info
 ```
 
-Celery Beat schedules seat-hold release (60s), unpaid rental expiry (300s), trip reminders (300s) and subscription expiry (3600s). If the host cannot run Beat, schedule the same tasks with cron, or run the management commands `expire_seat_holds` and the task functions from a cron job. The Render free plan has no background workers; the `render.yaml` file contains a commented worker setup for paid plans.
+Or on Render use a cron job that runs `python manage.py run_scheduled_tasks` every 5 minutes (see the commented entry in `render.yaml`).
+
+The jobs are: seat-hold release, unpaid rental expiry, 24-hour trip reminders, and subscription expiry. They are safe to run more often than their schedule.
+
+### E-mail delivery
+In production the SMTP backend is the default. Set `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_PORT`, `EMAIL_USE_TLS` and `DEFAULT_FROM_EMAIL` in the environment. Any SMTP provider works (your mail host, Gmail with an app password, Brevo, Resend, Mailgun). Test it with:
+
+```bash
+python manage.py send_test_email --to you@example.com
+```
+
+E-mails cover password reset, booking and payment notifications, and support replies. SMS is not connected yet.
 
 ### API documentation and versioning
 The REST API is versioned under `/api/v1/`. The old `/api/` paths stay available as an alias. Interactive documentation:

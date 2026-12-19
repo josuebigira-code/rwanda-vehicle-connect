@@ -1,0 +1,29 @@
+name: Scheduled tasks
+
+# Runs the maintenance jobs on hosts without a Celery worker or Beat.
+# Required repository secrets (Settings > Secrets and variables > Actions):
+#   CRON_SECRET    - same value as the CRON_SECRET variable on the server
+#   PRODUCTION_URL - optional, for example https://rwanda-vehicle-connect.onrender.com
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  run-tasks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger scheduled tasks endpoint
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          CRON_URL: ${{ secrets.PRODUCTION_URL || 'https://rwanda-vehicle-connect.onrender.com' }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "Add the CRON_SECRET repository secret first."
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 120 -X POST \
+            -H "X-Cron-Key: $CRON_SECRET" \
+            "$CRON_URL/internal/tasks/run/"
+          echo

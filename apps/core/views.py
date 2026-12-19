@@ -1,9 +1,14 @@
+import hmac
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods
 from django.views.generic import TemplateView
 
 from apps.notifications.services import notify_admins
@@ -111,6 +116,22 @@ def contact_redirect(request):  # pragma: no cover - convenience
 def health(request):
     """Lightweight liveness endpoint for load balancers."""
     return JsonResponse({"status": "ok", "service": "rwanda-vehicle-connect"})
+
+
+@csrf_exempt
+@require_http_methods(["GET", "POST"])
+def run_scheduled_tasks_view(request):
+    """Run maintenance jobs for an external cron. Requires the CRON_SECRET key."""
+    secret = getattr(settings, "CRON_SECRET", "")
+    if not secret:
+        return JsonResponse({"detail": "Not found."}, status=404)
+    supplied = request.headers.get("X-Cron-Key") or request.GET.get("key", "")
+    if not supplied or not hmac.compare_digest(supplied, secret):
+        return JsonResponse({"detail": "Forbidden."}, status=403)
+    from apps.core.scheduled import run_scheduled_tasks
+
+    results = run_scheduled_tasks()
+    return JsonResponse({"status": "ok", "results": results})
 
 
 def permission_denied(request, exception=None):
