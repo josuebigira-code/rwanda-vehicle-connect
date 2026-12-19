@@ -13,11 +13,25 @@
     slides.forEach(function (s) { box.appendChild(s); });
     var idx = 0;
     slides[idx].classList.add("is-active");
-    if (slides.length < 2) return;
-    window.setInterval(function () {
-      slides[idx].classList.remove("is-active");
-      idx = (idx + 1) % slides.length;
-      slides[idx].classList.add("is-active");
-    }, 6000);
+    // Respect users who prefer less motion: show one static background.
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (slides.length < 2 || reduceMotion) return;
+    var timer = null;
+    function start() {
+      if (timer) return;
+      timer = window.setInterval(function () {
+        slides[idx].classList.remove("is-active");
+        idx = (idx + 1) % slides.length;
+        slides[idx].classList.add("is-active");
+      }, 6000);
+    }
+    function stop() {
+      if (timer) { window.clearInterval(timer); timer = null; }
+    }
+    start();
+    // Pause the slideshow when the tab is hidden to save CPU and battery.
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { stop(); } else { start(); }
+    });
   });
 })();

@@ -81,10 +81,37 @@ All configuration is read from environment variables. See `.env.example` for the
 | `DJANGO_ALLOWED_HOSTS` | Comma-separated host names. |
 | `DATABASE_URL` | Empty for SQLite. Use `postgres://user:pass@host:5432/db` in production. |
 | `REDIS_URL`, `CELERY_TASK_ALWAYS_EAGER` | Celery broker for background tasks. Leave empty to run tasks inline. |
+| `STORAGE_BACKEND`, `AWS_*` | Durable media storage: `local` (default) or `s3` for AWS S3, Cloudflare R2, MinIO and DigitalOcean Spaces. See below. |
 | `PAYMENT_GATEWAY` | `sandbox`, `mtn_momo` or `airtel_money`. The sandbox gateway is disabled when `DJANGO_DEBUG=False`. |
 | `MTN_MOMO_*` | MTN Mobile Money API credentials. |
 | `AIRTEL_MONEY_*` | Airtel Money API credentials. |
 | `SITE_BASE_URL` | Public base URL used in e-mails and callbacks. |
+
+### Durable media storage
+By default, uploaded files are saved on local disk (`MEDIA_ROOT`). On hosts with an ephemeral filesystem such as Render, uploads are lost on redeploy or restart. To keep files, set `STORAGE_BACKEND=s3` and the `AWS_*` variables in `.env.example`:
+
+- **AWS S3**: set the bucket, region and access keys. Set `AWS_S3_CUSTOM_DOMAIN` (or use CloudFront) if files are served from a CDN.
+- **Cloudflare R2**: set `AWS_S3_REGION_NAME=auto` and `AWS_S3_ENDPOINT_URL=https://<account_id>.r2.cloudflarestorage.com`.
+- **MinIO / DigitalOcean Spaces**: set the matching endpoint URL.
+
+Public media uses the main bucket. Private documents (identity, licence, vehicle papers) use the `AWS_PRIVATE_STORAGE_PREFIX` prefix (default `private/`) or a separate private bucket with `AWS_PRIVATE_STORAGE_BUCKET_NAME`. Keep that bucket private. Private files are served only by permission-checked views. Existing local files are not migrated automatically; copy them to the bucket before switching.
+
+### Background jobs
+Celery tasks run inline when `REDIS_URL` is empty. In production set `REDIS_URL` and run two processes (see `Procfile`):
+
+```bash
+celery -A config worker --loglevel=info
+celery -A config beat --loglevel=info
+```
+
+Celery Beat schedules seat-hold release (60s), unpaid rental expiry (300s), trip reminders (300s) and subscription expiry (3600s). If the host cannot run Beat, schedule the same tasks with cron, or run the management commands `expire_seat_holds` and the task functions from a cron job. The Render free plan has no background workers; the `render.yaml` file contains a commented worker setup for paid plans.
+
+### API documentation and versioning
+The REST API is versioned under `/api/v1/`. The old `/api/` paths stay available as an alias. Interactive documentation:
+
+- Swagger UI: `/api/docs/`
+- ReDoc: `/api/redoc/`
+- OpenAPI schema: `/api/schema/`
 
 ### Pending external integrations
 - **MTN MoMo and Airtel Money**: adapters exist and use the real API endpoints, but they have not been tested against live credentials. Set the credentials in `.env` and test in each provider's sandbox before production.

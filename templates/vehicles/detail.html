@@ -22,7 +22,7 @@
         <div class="card-rvc overflow-hidden mb-4" x-data="{ active: '{% if vehicle.primary_image %}{{ vehicle.primary_image.image.url }}{% endif %}' }">
           <div class="vehicle-media" style="aspect-ratio: 16/9;">
             {% if vehicle.primary_image %}
-              <img :src="active" src="{{ vehicle.primary_image.image.url }}" alt="{{ vehicle.primary_image.alt_text|default:vehicle.title }}" style="width:100%;height:100%;object-fit:cover;">
+              <img :src="active" src="{{ vehicle.primary_image.image.url }}" alt="{{ vehicle.primary_image.alt_text|default:vehicle.title }}" fetchpriority="high" decoding="async" style="width:100%;height:100%;object-fit:cover;">
             {% else %}
               <div class="placeholder-icon"><i class="bi bi-car-front"></i></div>
             {% endif %}
@@ -35,7 +35,7 @@
           <div class="d-flex gap-2 p-2 overflow-auto" style="background:#fff;">
             {% for image in vehicle.images.all %}
               <button type="button" class="btn p-0 border rounded-2 overflow-hidden" style="width:86px;height:60px;flex:0 0 86px;" @click="active = '{{ image.image.url }}'" aria-label="Show photo {{ forloop.counter }}">
-                <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:vehicle.title }}" style="width:100%;height:100%;object-fit:cover;">
+                <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:vehicle.title }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;">
               </button>
             {% endfor %}
           </div>

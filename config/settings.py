@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     # Third-party
     "rest_framework",
     "rest_framework.authtoken",
+    "drf_spectacular",
     # Platform apps
     "apps.core",
     "apps.accounts",
@@ -173,10 +174,47 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 20 * 1024 * 1024
 
-if not DEBUG:
+# Durable external media storage (S3-compatible: AWS S3, Cloudflare R2,
+# MinIO, DigitalOcean Spaces). Set STORAGE_BACKEND=s3 or provide a bucket name.
+STORAGE_BACKEND = os.getenv("STORAGE_BACKEND", "local").strip().lower()
+USE_S3_STORAGE = STORAGE_BACKEND == "s3" or bool(os.getenv("AWS_STORAGE_BUCKET_NAME", "").strip())
+
+if USE_S3_STORAGE:
+    AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID", "")
+    AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY", "")
+    AWS_STORAGE_BUCKET_NAME = os.getenv("AWS_STORAGE_BUCKET_NAME", "")
+    # Cloudflare R2 uses region "auto" and an endpoint such as
+    # https://<account_id>.r2.cloudflarestorage.com. Leave endpoint empty for AWS S3.
+    AWS_S3_REGION_NAME = os.getenv("AWS_S3_REGION_NAME", "auto")
+    AWS_S3_ENDPOINT_URL = os.getenv("AWS_S3_ENDPOINT_URL", "") or None
+    AWS_S3_CUSTOM_DOMAIN = os.getenv("AWS_S3_CUSTOM_DOMAIN", "").strip() or None
+    AWS_S3_SIGNATURE_VERSION = "s3v4"
+    # Public media uses a public bucket or CDN. Private documents always use
+    # a private bucket/prefix and signed access, handled in apps.core.storage.
+    AWS_DEFAULT_ACL = os.getenv("AWS_DEFAULT_ACL", "") or None
+    AWS_QUERYSTRING_AUTH = env_bool("AWS_QUERYSTRING_AUTH", not bool(AWS_S3_CUSTOM_DOMAIN))
+    AWS_QUERYSTRING_EXPIRE = env_int("AWS_QUERYSTRING_EXPIRE", 3600)
+    AWS_S3_FILE_OVERWRITE = False
+    AWS_LOCATION = os.getenv("AWS_LOCATION", "media")
+    AWS_PRIVATE_STORAGE_BUCKET_NAME = os.getenv("AWS_PRIVATE_STORAGE_BUCKET_NAME", "")
+    AWS_PRIVATE_STORAGE_PREFIX = os.getenv("AWS_PRIVATE_STORAGE_PREFIX", "private")
+    if AWS_S3_CUSTOM_DOMAIN:
+        MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/"
+
+_staticfiles_backend = (
+    "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    if not DEBUG
+    else "django.contrib.staticfiles.storage.StaticFilesStorage"
+)
+if USE_S3_STORAGE:
+    STORAGES = {
+        "default": {"BACKEND": "storages.backends.s3.S3Storage"},
+        "staticfiles": {"BACKEND": _staticfiles_backend},
+    }
+elif not DEBUG:
     STORAGES = {
         "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+        "staticfiles": {"BACKEND": _staticfiles_backend},
     }
 
 # --------------------------------------------------------------------------- #
@@ -240,6 +278,9 @@ CELERY_TIMEZONE = TIME_ZONE
 # Without a running Redis broker, run tasks inline so cleanup and e-mails still work.
 CELERY_TASK_ALWAYS_EAGER = env_bool("CELERY_TASK_ALWAYS_EAGER", not bool(REDIS_URL))
 CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_TASK_TIME_LIMIT = env_int("CELERY_TASK_TIME_LIMIT", 300)
+CELERY_TASK_SOFT_TIME_LIMIT = env_int("CELERY_TASK_SOFT_TIME_LIMIT", 240)
 
 # --------------------------------------------------------------------------- #
 # Django REST Framework
@@ -254,6 +295,7 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 12,
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_THROTTLE_CLASSES": [
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
@@ -262,6 +304,18 @@ REST_FRAMEWORK = {
         "anon": os.getenv("DRF_ANON_THROTTLE_RATE", "120/min"),
         "user": os.getenv("DRF_USER_THROTTLE_RATE", "600/min"),
     },
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Rwanda Vehicle Connect API",
+    "DESCRIPTION": (
+        "Public and authenticated JSON endpoints for vehicle rentals, shared "
+        "passenger transport, notifications and payments. Current version: v1 "
+        "(mounted at /api/v1/ with /api/ kept as an alias)."
+    ),
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
 }
 
 # --------------------------------------------------------------------------- #

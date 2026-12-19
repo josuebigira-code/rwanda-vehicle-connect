@@ -1,7 +1,12 @@
-"""Private storage for sensitive documents (identity, licences, vehicle papers).
+"""Storage backends for sensitive documents and public media.
 
-Files are written under PRIVATE_MEDIA_ROOT, outside the public MEDIA_ROOT, and
-are only served by permission-checked views.
+Private documents (identity, licences, vehicle papers) are never written under
+the public MEDIA_ROOT. They are served only by permission-checked views.
+
+When durable S3-compatible storage is enabled (STORAGE_BACKEND=s3 or
+AWS_STORAGE_BUCKET_NAME is set), private documents go to a private bucket
+(or the ``private/`` prefix of the media bucket) with signed URLs disabled for
+public access. Locally they stay on disk under PRIVATE_MEDIA_ROOT.
 """
 from django.conf import settings
 from django.core.files.storage import FileSystemStorage
@@ -14,5 +19,23 @@ class PrivateDocumentStorage(FileSystemStorage):
         super().__init__(location=str(settings.PRIVATE_MEDIA_ROOT), base_url=None)
 
 
+def _private_s3_storage():
+    """Private S3-compatible storage (AWS S3, Cloudflare R2, MinIO, Spaces)."""
+    from storages.backends.s3 import S3Storage
+
+    bucket = getattr(settings, "AWS_PRIVATE_STORAGE_BUCKET_NAME", "") or settings.AWS_STORAGE_BUCKET_NAME
+    location = getattr(settings, "AWS_PRIVATE_STORAGE_PREFIX", "private")
+    return S3Storage(
+        bucket_name=bucket,
+        location=location,
+        default_acl="private",
+        querystring_auth=True,
+        custom_domain=None,
+        file_overwrite=False,
+    )
+
+
 def private_document_storage():
+    if getattr(settings, "USE_S3_STORAGE", False):
+        return _private_s3_storage()
     return PrivateDocumentStorage()

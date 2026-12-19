@@ -30,7 +30,8 @@
     var sidebar = document.querySelector(".dash-sidebar");
     var backdrop = document.querySelector(".dash-backdrop");
     if (toggle && sidebar) {
-      sidebar.classList.toggle("open");
+      var opened = sidebar.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", opened ? "true" : "false");
       if (backdrop) { backdrop.classList.toggle("d-none"); }
     }
     if (backdrop && event.target === backdrop && sidebar) {
@@ -44,12 +45,17 @@
     var btn = document.getElementById("theme-toggle");
     var icon = document.getElementById("theme-icon");
     function current() { return document.documentElement.getAttribute("data-theme") || "light"; }
+    function syncAria(t) {
+      if (btn) { btn.setAttribute("aria-pressed", t === "dark" ? "true" : "false"); }
+    }
     function apply(t) {
       document.documentElement.setAttribute("data-theme", t);
       try { localStorage.setItem("rvc-theme", t); } catch (e) {}
       if (icon) { icon.className = t === "dark" ? "bi bi-sun fs-5" : "bi bi-moon-stars fs-5"; }
+      syncAria(t);
     }
     if (icon) { icon.className = current() === "dark" ? "bi bi-sun fs-5" : "bi bi-moon-stars fs-5"; }
+    syncAria(current());
     if (btn) {
       btn.addEventListener("click", function () {
         apply(current() === "dark" ? "light" : "dark");

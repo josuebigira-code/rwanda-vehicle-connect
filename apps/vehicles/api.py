@@ -1,3 +1,5 @@
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -28,6 +30,7 @@ def serialize_vehicle(vehicle):
     }
 
 
+@extend_schema(responses={200: OpenApiTypes.OBJECT})
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def vehicle_list(request):
@@ -36,6 +39,7 @@ def vehicle_list(request):
     return Response({"count": len(items), "date_error": date_info.get("date_error", ""), "results": items})
 
 
+@extend_schema(responses={200: OpenApiTypes.OBJECT})
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def vehicle_detail(request, pk):

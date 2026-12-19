@@ -1,11 +1,12 @@
-{% load static rvc %}<!doctype html>
-<html lang="en">
+{% load static rvc i18n %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Rwanda Vehicle Connect — Rent a vehicle or book a seat across Rwanda{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}Rwanda Vehicle Connect links customers with verified vehicle rental providers and scheduled passenger transport across all 30 districts of Rwanda.{% endblock %}">
   <meta name="theme-color" content="#0a1f3c">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,11 +43,11 @@
   </main>
   {% include "partials/footer.html" %}
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
-  <script src="{% static 'js/app.js' %}"></script>
-  <script src="{% static 'js/bg.js' %}"></script>
+  <script defer src="{% static 'js/app.js' %}"></script>
+  <script defer src="{% static 'js/bg.js' %}"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

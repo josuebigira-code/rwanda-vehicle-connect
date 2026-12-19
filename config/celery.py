@@ -1,8 +1,15 @@
 """Celery application for Rwanda Vehicle Connect.
 
-Background jobs (seat-hold cleanup, subscription expiry checks, trip reminders)
-are scheduled with Celery Beat. When no broker is configured, tasks run eagerly
-in development so behaviour stays correct without Redis.
+Background jobs (seat-hold cleanup, unpaid rental expiry, subscription expiry
+checks, trip reminders) are scheduled with Celery Beat. When no broker is
+configured, tasks run eagerly in development so behaviour stays correct
+without Redis.
+
+Run a worker and the scheduler in production:
+    celery -A config worker --loglevel=info
+    celery -A config beat --loglevel=info
+If Celery cannot run on your host, schedule the same task functions with
+cron, or use the equivalent management commands (see README).
 """
 import os
 
@@ -18,6 +25,10 @@ app.conf.beat_schedule = {
     "release-expired-seat-holds": {
         "task": "apps.shared_transport.tasks.release_expired_seat_holds",
         "schedule": 60.0,
+    },
+    "expire-unpaid-rental-bookings": {
+        "task": "apps.rentals.tasks.expire_unpaid_rental_bookings",
+        "schedule": 300.0,
     },
     "expire-subscriptions": {
         "task": "apps.subscriptions.tasks.expire_subscriptions",

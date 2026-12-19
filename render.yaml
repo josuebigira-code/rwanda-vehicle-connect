@@ -34,6 +34,26 @@ services:
         value: "True"
       - key: DJANGO_EMAIL_BACKEND
         value: "django.core.mail.backends.console.EmailBackend"
+      # Durable media storage (optional). Set STORAGE_BACKEND=s3 and add the
+      # AWS_* / R2 variables in the Render dashboard to keep uploads across deploys.
+      # On Render, uploaded files on local disk are lost when the service restarts.
+      - key: STORAGE_BACKEND
+        value: "local"
+
+# Background jobs: the free plan does not include background workers.
+# On a paid plan add:
+#  - type: worker
+#    name: rwc-worker
+#    runtime: python
+#    plan: starter
+#    buildCommand: pip install -r requirements.txt
+#    startCommand: celery -A config worker --loglevel=info
+#  - type: worker
+#    name: rwc-beat
+#    runtime: python
+#    plan: starter
+#    buildCommand: pip install -r requirements.txt
+#    startCommand: celery -A config beat --loglevel=info
 
 databases:
   - name: rvc-db
