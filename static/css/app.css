@@ -795,3 +795,23 @@ html[data-theme="dark"] [tabindex]:focus-visible {
   main#main-content { padding-top: 0 !important; }
   a[href]::after { content: ""; }
 }
+
+/* Mobile tap targets and skeleton loaders */
+@media (max-width: 767.98px) {
+  .btn, .nav-link, .dropdown-item { min-height: 44px; }
+  .form-control, .form-select { font-size: 16px; } /* avoid iOS zoom */
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #e8eef5 25%, #f3f7fb 50%, #e8eef5 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  border-radius: 8px;
+}
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}

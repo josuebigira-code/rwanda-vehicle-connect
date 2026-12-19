@@ -15,7 +15,13 @@
     slides[idx].classList.add("is-active");
     // Respect users who prefer less motion: show one static background.
     var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (slides.length < 2 || reduceMotion) return;
+    var smallScreen = window.innerWidth < 768;
+    if (smallScreen && slides.length > 1) {
+      // Keep one static background on phones to save bandwidth and memory.
+      for (var k = 1; k < slides.length; k++) { slides[k].remove(); }
+      slides = Array.prototype.slice.call(box.querySelectorAll(".bg-slide"));
+    }
+    if (slides.length < 2 || reduceMotion || smallScreen) return;
     var timer = null;
     function start() {
       if (timer) return;
