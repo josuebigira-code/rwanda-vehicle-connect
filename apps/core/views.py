@@ -118,8 +118,16 @@ def contact_redirect(request):  # pragma: no cover - convenience
 
 
 def health(request):
-    """Lightweight liveness endpoint for load balancers."""
-    return JsonResponse({"status": "ok", "service": "rwanda-vehicle-connect"})
+    """Liveness and readiness endpoint for load balancers."""
+    from django.db import connection
+
+    database = "ok"
+    try:
+        connection.ensure_connection()
+    except Exception:
+        database = "error"
+    payload = {"status": "ok" if database == "ok" else "error", "service": "rwanda-vehicle-connect", "database": database}
+    return JsonResponse(payload, status=200 if database == "ok" else 503)
 
 
 @csrf_exempt

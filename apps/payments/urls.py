@@ -7,6 +7,7 @@ app_name = "payments"
 urlpatterns = [
     # Gateway callback must come before the generic <reference> patterns,
     # otherwise "callback/sandbox/" is captured as reference="callback".
+    path("export/payments.csv", views.export_payments_csv, name="export_payments"),
     path("callback/<str:gateway_name>/", views.gateway_callback, name="callback"),
     path("<str:reference>/checkout/", views.checkout, name="checkout"),
     path("<str:reference>/pending/", views.payment_pending, name="pending"),

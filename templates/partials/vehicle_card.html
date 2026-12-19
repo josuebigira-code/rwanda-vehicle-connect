@@ -2,7 +2,7 @@
 <div class="card-rvc card-rvc-lift vehicle-card">
   <div class="vehicle-media">
     {% if vehicle.primary_image %}
-      <img src="{{ vehicle.primary_image.image.url }}" alt="{{ vehicle.primary_image.alt_text|default:vehicle.title }}" loading="lazy" decoding="async">
+      <img loading="lazy" src="{{ vehicle.primary_image.image.url }}" alt="{{ vehicle.primary_image.alt_text|default:vehicle.title }}"  decoding="async">
     {% else %}
       <div class="placeholder-icon"><i class="bi bi-car-front"></i></div>
     {% endif %}

@@ -20,7 +20,7 @@
       {% for image in images %}
       <div class="col-sm-6 col-xl-4">
         <div class="card-rvc overflow-hidden h-100">
-          <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:vehicle.title }}" loading="lazy" decoding="async" style="width:100%;aspect-ratio:4/3;object-fit:cover;">
+          <img loading="lazy" src="{{ image.image.url }}" alt="{{ image.alt_text|default:vehicle.title }}"  decoding="async" style="width:100%;aspect-ratio:4/3;object-fit:cover;">
           <div class="p-2 d-flex flex-wrap justify-content-between align-items-center gap-1">
             {% if image.is_primary %}<span class="badge-soft badge-soft-success"><i class="bi bi-star-fill"></i>Main photo</span>{% else %}
               <form method="post" action="{% url 'dashboard:provider_image_action' vehicle.pk image.pk %}">{% csrf_token %}<input type="hidden" name="action" value="primary"><button class="btn btn-outline-navy btn-sm">Make main</button></form>

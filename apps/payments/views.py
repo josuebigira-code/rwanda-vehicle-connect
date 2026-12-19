@@ -10,6 +10,9 @@ from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
+import csv
+from django.http import HttpResponse
+
 from apps.core.decorators import rate_limit
 from apps.core.services import log_audit
 from .gateways import get_gateway
@@ -233,4 +236,29 @@ def payment_invoice(request, reference):
     buffer.seek(0)
     response = HttpResponse(buffer.getvalue(), content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="invoice-{payment.reference}.pdf"'
+    return response
+
+
+@login_required
+@require_GET
+def export_payments_csv(request):
+    """Download a CSV export of payments (admin only)."""
+    if not getattr(request.user, "is_platform_admin", False):
+        raise Http404("Not found.")
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = 'attachment; filename="payments.csv"'
+    writer = csv.writer(response)
+    writer.writerow(["reference", "payer", "provider", "purpose", "method", "status", "amount", "created_at", "paid_at"])
+    for payment in Payment.objects.select_related("payer", "provider").order_by("-created_at"):
+        writer.writerow([
+            payment.reference,
+            getattr(payment.payer, "email", ""),
+            getattr(payment.provider, "display_name", "") or getattr(payment.provider, "business_name", ""),
+            payment.purpose,
+            payment.method,
+            payment.status,
+            payment.amount,
+            payment.created_at.isoformat() if payment.created_at else "",
+            payment.paid_at.isoformat() if payment.paid_at else "",
+        ])
     return response
