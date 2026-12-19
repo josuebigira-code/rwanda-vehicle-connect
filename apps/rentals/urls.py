@@ -9,4 +9,6 @@ urlpatterns = [
     path("<str:reference>/", views.RentalDetailView.as_view(), name="detail"),
     path("<str:reference>/cancel/", views.cancel_rental, name="cancel"),
     path("<str:reference>/provider/<str:action>/", views.provider_action, name="provider_action"),
+    path("<str:reference>/extensions/request/", views.request_extension, name="request_extension"),
+    path("<str:reference>/extensions/<int:pk>/<str:action>/", views.extension_action, name="extension_action"),
 ]

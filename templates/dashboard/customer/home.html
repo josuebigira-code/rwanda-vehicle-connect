@@ -102,6 +102,7 @@
         <a href="{% url 'dashboard:customer_reviews' %}" class="btn btn-outline-navy text-start"><i class="bi bi-star me-2"></i>My reviews <span class="text-muted-2 small ms-1">({{ review_count }})</span></a>
         <a href="{% url 'dashboard:customer_payments' %}" class="btn btn-outline-navy text-start"><i class="bi bi-receipt me-2"></i>Payments and refunds</a>
         <a href="{% url 'accounts:profile' %}" class="btn btn-outline-navy text-start"><i class="bi bi-person me-2"></i>Profile settings</a>
+        <a href="{% url 'accounts:profile' %}" class="btn btn-outline-navy text-start"><i class="bi bi-award me-2"></i>Loyalty: {% if loyalty_account %}{{ loyalty_account.points }} points · {{ loyalty_account.tier_label }}{% else %}start earning{% endif %}</a>
       </div>
     </div>
   </div>

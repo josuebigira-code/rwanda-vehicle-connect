@@ -4,8 +4,10 @@ Authentication uses e-mail instead of a username. `role` is the primary
 capability; capability checks also consider linked provider/driver records so
 one account can act in several roles where authorised.
 """
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
+from django.utils import timezone
 
 from apps.core.models import TimeStampedModel
 
@@ -131,3 +133,84 @@ class UserProfile(TimeStampedModel):
 
     def __str__(self):
         return f"Profile of {self.user}"
+
+
+class IdentityVerification(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending review"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+        EXPIRED = "expired", "Expired"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="identity_verifications")
+    document_type = models.CharField(max_length=40, choices=[("national_id", "National ID"), ("passport", "Passport"), ("driving_licence", "Driving licence")])
+    document_number = models.CharField(max_length=80, blank=True)
+    document_file = models.FileField(upload_to="identity_documents/")
+    expiry_date = models.DateField(null=True, blank=True)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING, db_index=True)
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="reviewed_identity_verifications")
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-id"]
+
+    def __str__(self):
+        return f"{self.user}: {self.document_type} ({self.status})"
+
+    @property
+    def is_expired(self):
+        return bool(self.expiry_date and self.expiry_date < timezone.now().date())
+
+
+class LoyaltyAccount(models.Model):
+    class Tier(models.TextChoices):
+        BRONZE = "bronze", "Bronze"
+        SILVER = "silver", "Silver"
+        GOLD = "gold", "Gold"
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="loyalty_account")
+    points = models.PositiveIntegerField(default=0)
+    lifetime_points = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Loyalty: {self.user.email} ({self.points} points)"
+
+    @property
+    def tier(self) -> str:
+        if self.lifetime_points >= 5000:
+            return self.Tier.GOLD
+        if self.lifetime_points >= 1000:
+            return self.Tier.SILVER
+        return self.Tier.BRONZE
+
+    @property
+    def tier_label(self) -> str:
+        return dict(self.Tier.choices)[self.tier]
+
+    @property
+    def discount_percent(self) -> int:
+        return {self.Tier.BRONZE: 0, self.Tier.SILVER: 5, self.Tier.GOLD: 10}[self.tier]
+
+    @property
+    def next_tier_points(self):
+        if self.tier == self.Tier.BRONZE:
+            return max(1000 - self.lifetime_points, 0)
+        if self.tier == self.Tier.SILVER:
+            return max(5000 - self.lifetime_points, 0)
+        return 0
+
+
+class LoyaltyTransaction(models.Model):
+    account = models.ForeignKey(LoyaltyAccount, on_delete=models.CASCADE, related_name="transactions")
+    points = models.IntegerField()
+    reason = models.CharField(max_length=120)
+    reference = models.CharField(max_length=40, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.account.user.email}: {self.points:+d} ({self.reason})"

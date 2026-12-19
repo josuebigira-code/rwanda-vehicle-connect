@@ -1,7 +1,7 @@
 from django import forms
 
 from apps.core.validators import validate_document_file, validate_image_with_pillow
-from .models import Vehicle, VehicleAvailability, VehicleDocument, VehicleImage
+from .models import Vehicle, VehicleAvailability, VehicleDocument, VehicleImage, VehicleInsurance
 
 
 class VehicleForm(forms.ModelForm):
@@ -110,6 +110,33 @@ class VehicleDocumentForm(forms.ModelForm):
             "document_number": forms.TextInput(attrs={"class": "form-control"}),
             "expiry_date": forms.DateInput(attrs={"class": "form-control", "type": "date"}),
         }
+
+
+class VehicleInsuranceForm(forms.ModelForm):
+    class Meta:
+        model = VehicleInsurance
+        fields = ["vehicle", "insurer", "policy_number", "cover_type", "start_date", "expiry_date", "premium", "document", "notes"]
+        widgets = {
+            "vehicle": forms.Select(attrs={"class": "form-select"}),
+            "insurer": forms.TextInput(attrs={"class": "form-control", "placeholder": "Insurance company"}),
+            "policy_number": forms.TextInput(attrs={"class": "form-control", "placeholder": "Policy number"}),
+            "cover_type": forms.Select(attrs={"class": "form-select"}),
+            "start_date": forms.DateInput(attrs={"class": "form-control", "type": "date"}),
+            "expiry_date": forms.DateInput(attrs={"class": "form-control", "type": "date"}),
+            "premium": forms.NumberInput(attrs={"class": "form-control", "min": 0, "step": 1000, "placeholder": "Premium in RWF"}),
+            "document": forms.ClearableFileInput(attrs={"class": "form-control", "accept": ".pdf,.jpg,.jpeg,.png"}),
+            "notes": forms.Textarea(attrs={"class": "form-control", "rows": 2}),
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        start, expiry = cleaned.get("start_date"), cleaned.get("expiry_date")
+        if start and expiry and expiry <= start:
+            self.add_error("expiry_date", "The expiry date must be after the start date.")
+        vehicle, provider = cleaned.get("vehicle"), getattr(self, "provider", None)
+        if vehicle and provider and vehicle.provider_id != provider.pk:
+            self.add_error("vehicle", "Choose one of your own vehicles.")
+        return cleaned
 
 
 class VehicleAvailabilityForm(forms.ModelForm):

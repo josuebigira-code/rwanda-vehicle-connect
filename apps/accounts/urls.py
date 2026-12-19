@@ -11,6 +11,7 @@ urlpatterns = [
     path("register/customer/", views.register_customer, name="register_customer"),
     path("register/provider/", views.register_provider, name="register_provider"),
     path("profile/", views.profile_view, name="profile"),
+    path("identity/", views.identity_verification, name="identity_verification"),
     path("password/change/", views.AccountPasswordChangeView.as_view(), name="password_change"),
     path("password/change/done/", views.AccountPasswordChangeDoneView.as_view(), name="password_change_done"),
     path("password/reset/", views.AccountPasswordResetView.as_view(), name="password_reset"),

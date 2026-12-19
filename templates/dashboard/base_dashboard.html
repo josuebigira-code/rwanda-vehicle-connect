@@ -30,6 +30,7 @@
       <a href="{% url 'dashboard:admin_refunds' %}" class="{% if request.resolver_match.url_name == 'admin_refunds' %}active{% endif %}"><i class="bi bi-arrow-counterclockwise"></i>Refunds</a>
       <a href="{% url 'dashboard:admin_commissions' %}" class="{% if request.resolver_match.url_name == 'admin_commissions' %}active{% endif %}"><i class="bi bi-percent"></i>Commissions</a>
       <a href="{% url 'dashboard:admin_settlements' %}" class="{% if request.resolver_match.url_name == 'admin_settlements' or request.resolver_match.url_name == 'admin_settlement_detail' %}active{% endif %}"><i class="bi bi-bank"></i>Settlements</a>
+      <a href="{% url 'dashboard:admin_reconciliation' %}" class="{% if request.resolver_match.url_name == 'admin_reconciliation' %}active{% endif %}"><i class="bi bi-clipboard-data"></i>Reconciliation</a>
       <div class="dash-nav-label">Configuration</div>
       <a href="{% url 'dashboard:admin_settings' %}" class="{% if request.resolver_match.url_name == 'admin_settings' or request.resolver_match.url_name == 'admin_setting_edit' %}active{% endif %}"><i class="bi bi-sliders"></i>Platform settings</a>
       <a href="{% url 'dashboard:admin_plans' %}" class="{% if request.resolver_match.url_name == 'admin_plans' or request.resolver_match.url_name == 'admin_plan_edit' %}active{% endif %}"><i class="bi bi-award"></i>Subscription plans</a>
@@ -58,6 +59,7 @@
       <a href="{% url 'dashboard:provider_finance' %}" class="{% if request.resolver_match.url_name == 'provider_finance' %}active{% endif %}"><i class="bi bi-cash-coin"></i>Finance</a>
       <a href="{% url 'dashboard:provider_subscription' %}" class="{% if request.resolver_match.url_name == 'provider_subscription' %}active{% endif %}"><i class="bi bi-award"></i>Subscription</a>
       <a href="{% url 'dashboard:provider_verification' %}" class="{% if request.resolver_match.url_name == 'provider_verification' %}active{% endif %}"><i class="bi bi-patch-check"></i>Verification</a>
+      <a href="{% url 'dashboard:provider_insurance' %}" class="{% if request.resolver_match.url_name == 'provider_insurance' %}active{% endif %}"><i class="bi bi-shield-check"></i>Vehicle insurance</a>
     </nav>
     {% else %}
     <nav class="dash-nav">
@@ -76,6 +78,7 @@
       <a href="{% url 'messaging:inbox' %}"><i class="bi bi-chat-dots"></i>Messages{% if unread_messages %}<span class="badge rounded-pill text-bg-success ms-auto">{{ unread_messages }}</span>{% endif %}</a>
       <a href="{% url 'notifications:list' %}"><i class="bi bi-bell"></i>Notifications{% if unread_notifications %}<span class="badge rounded-pill text-bg-success ms-auto">{{ unread_notifications }}</span>{% endif %}</a>
       <a href="{% url 'accounts:profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}"><i class="bi bi-person"></i>Profile settings</a>
+      <a href="{% url 'accounts:identity_verification' %}"><i class="bi bi-patch-check"></i>Identity verification</a>
     </nav>
     {% endif %}
     <div class="dash-nav-label">Shortcuts</div>

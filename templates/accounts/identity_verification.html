@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load rvc %}
+{% block title %}Identity verification — Rwanda Vehicle Connect{% endblock %}
+{% block content %}
+<section class="section-pad-sm">
+  <div class="container" style="max-width: 860px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <h1 class="h3 mb-1">Identity verification</h1>
+        <p class="text-muted-2 mb-0">Upload your national ID, passport or driving licence. Administrators review each document.</p>
+      </div>
+      <a href="{% url 'accounts:profile' %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to profile</a>
+    </div>
+
+    <div class="card-rvc card-pad-lg mb-4">
+      <h2 class="h6 mb-3">Submitted documents</h2>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Document</th><th>Number</th><th>Expiry</th><th>Status</th><th>Review</th></tr></thead>
+          <tbody>
+            {% for record in records %}
+            <tr>
+              <td class="fw-600">{{ record.get_document_type_display }}</td>
+              <td>{{ record.document_number|default:"—" }}</td>
+              <td>{{ record.expiry_date|date:"d M Y"|default:"—" }}</td>
+              <td>
+                <span class="badge-soft badge-soft-{{ record.status|status_tone }}">{{ record.get_status_display }}</span>
+                {% if record.is_expired %}<span class="badge-soft badge-soft-danger ms-1">Expired</span>{% endif %}
+              </td>
+              <td class="small text-muted-2">{% if record.reviewed_at %}{{ record.reviewed_at|date:"d M Y" }}{% else %}Waiting for review{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted-2 py-4">No documents submitted yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-rvc card-pad-lg">
+      <h2 class="h6 mb-3">Submit a new document</h2>
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="row g-3">
+          <div class="col-md-6">{% include "partials/field.html" with field=form.document_type %}</div>
+          <div class="col-md-6">{% include "partials/field.html" with field=form.document_number %}</div>
+          <div class="col-md-6">{% include "partials/field.html" with field=form.expiry_date %}</div>
+          <div class="col-md-6">{% include "partials/field.html" with field=form.document_file %}</div>
+        </div>
+        <button type="submit" class="btn btn-navy mt-2">Upload document</button>
+      </form>
+      <p class="small text-muted-2 mt-3 mb-0"><i class="bi bi-shield-lock me-1"></i>Documents are stored privately and are visible only to platform administrators.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

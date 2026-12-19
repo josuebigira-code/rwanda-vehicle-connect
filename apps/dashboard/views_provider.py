@@ -42,8 +42,9 @@ from apps.vehicles.forms import (
     VehicleDocumentForm,
     VehicleForm,
     VehicleImageForm,
+    VehicleInsuranceForm,
 )
-from apps.vehicles.models import Vehicle, VehicleAvailability, VehicleDocument, VehicleImage
+from apps.vehicles.models import Vehicle, VehicleAvailability, VehicleDocument, VehicleImage, VehicleInsurance
 from apps.vehicles.services import publish_blockers, set_vehicle_pricing
 from .decorators import provider_required
 from .forms import SubscribeForm
@@ -727,6 +728,25 @@ def provider_verification(request):
         "issues": compliance_issues(provider),
     }
     return render(request, "dashboard/provider/verification.html", context)
+
+
+@provider_required
+def provider_insurance(request):
+    provider = request.user.provider_profile
+    form = VehicleInsuranceForm(request.POST or None, request.FILES or None)
+    form.provider = provider
+    form.fields["vehicle"].queryset = provider.vehicles.exclude(status=Vehicle.Status.ARCHIVED).order_by("make", "model")
+    if request.method == "POST" and form.is_valid():
+        insurance = form.save()
+        log_audit(request.user, "insurance.added", target=insurance, description=insurance.policy_number, request=request)
+        messages.success(request, "Insurance policy saved.")
+        return redirect("dashboard:provider_insurance")
+    insurances = VehicleInsurance.objects.filter(vehicle__provider=provider).select_related("vehicle")
+    return render(
+        request,
+        "dashboard/provider/insurance.html",
+        {"dashboard_role": "provider", "provider": provider, "insurances": insurances, "form": form},
+    )
 
 
 # --------------------------------------------------------------------------- #

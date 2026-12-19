@@ -39,6 +39,7 @@ def customer_home(request):
         "saved_count": SavedVehicle.objects.filter(user=user).count(),
         "review_count": Review.objects.filter(author=user).count(),
         "open_requests": RouteRequest.objects.filter(customer=user, status=RouteRequest.Status.OPEN).count(),
+        "loyalty_account": getattr(user, "loyalty_account", None),
     }
     return render(request, "dashboard/customer/home.html", context)
 

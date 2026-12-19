@@ -42,3 +42,18 @@ def record_login_failure(request, email=""):
 def clear_login_failures(request, email=""):
     for key in _login_keys(request, email):
         cache.delete(key)
+
+
+def award_loyalty_points(user, amount, reason, reference="") -> int:
+    """Add loyalty points to a user account. One point per 1,000 RWF spent."""
+    from .models import LoyaltyAccount, LoyaltyTransaction
+
+    points = int(amount or 0) // 1000
+    if points <= 0:
+        return 0
+    account, _ = LoyaltyAccount.objects.get_or_create(user=user)
+    account.points = account.points + points
+    account.lifetime_points = account.lifetime_points + points
+    account.save(update_fields=["points", "lifetime_points", "updated_at"])
+    LoyaltyTransaction.objects.create(account=account, points=points, reason=reason, reference=reference)
+    return points

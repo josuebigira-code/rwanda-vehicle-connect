@@ -19,9 +19,11 @@ from apps.notifications.services import notify
 from .forms import (
     CustomerRegistrationForm,
     EmailAuthenticationForm,
+    IdentityVerificationForm,
     ProfileForm,
     ProviderRegistrationForm,
 )
+from .models import IdentityVerification
 from .services import clear_login_failures, is_login_blocked, record_login_failure
 
 
@@ -98,7 +100,37 @@ def profile_view(request):
         form.save()
         messages.success(request, "Your profile was updated.")
         return redirect("accounts:profile")
-    return render(request, "accounts/profile.html", {"form": form})
+    from .models import LoyaltyAccount
+
+    loyalty_account = LoyaltyAccount.objects.filter(user=request.user).first()
+    return render(request, "accounts/profile.html", {"form": form, "loyalty_account": loyalty_account})
+
+
+@login_required
+def identity_verification(request):
+    form = IdentityVerificationForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        record = form.save(commit=False)
+        record.user = request.user
+        record.status = IdentityVerification.Status.PENDING
+        record.save()
+        log_audit(request.user, "identity.submitted", target=record, description=record.document_type, request=request)
+        from apps.notifications.services import notify_admins
+
+        notify_admins(
+            kind="account",
+            title=f"Identity document from {request.user.full_name or request.user.email}",
+            body=f"{record.get_document_type_display()} uploaded for review.",
+            url=reverse("accounts:identity_verification"),
+        )
+        messages.success(request, "Your document was uploaded. Our team will review it. Documents stay private.")
+        return redirect("accounts:identity_verification")
+    records = request.user.identity_verifications.all()
+    return render(
+        request,
+        "accounts/identity_verification.html",
+        {"form": form, "records": records},
+    )
 
 
 class AccountPasswordChangeView(PasswordChangeView):

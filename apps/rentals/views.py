@@ -9,15 +9,17 @@ from django.views.generic import DetailView
 
 from apps.payments.models import Payment
 from apps.vehicles.models import Vehicle
-from .forms import RentalBookingForm, RentalCancellationForm
-from .models import RentalBooking
+from .forms import RentalBookingForm, RentalCancellationForm, RentalExtensionForm
+from .models import RentalBooking, RentalExtension
 from .services import (
     BookingError,
     approve_rental_booking,
     cancel_rental_booking,
     complete_rental_booking,
     create_rental_booking,
+    decide_rental_extension,
     reject_rental_booking,
+    request_rental_extension,
     start_rental_booking,
 )
 
@@ -110,6 +112,9 @@ class RentalDetailView(LoginRequiredMixin, DetailView):
         ctx["payments"] = booking.payments.select_related("provider").prefetch_related("refunds")
         ctx["cancel_form"] = RentalCancellationForm()
         ctx["status_history"] = booking.status_history.select_related("changed_by")
+        ctx["is_customer_view"] = self.request.user.pk == booking.customer_id
+        ctx["extensions"] = booking.extensions.select_related("requested_by", "decided_by")
+        ctx["extension_form"] = RentalExtensionForm(booking=booking)
         return ctx
 
 
@@ -139,6 +144,47 @@ def cancel_rental(request, reference):
         )
     else:
         messages.success(request, f"Booking {booking.reference} was cancelled.")
+    return redirect(booking.get_absolute_url())
+
+
+@login_required
+@require_POST
+def request_extension(request, reference):
+    booking = get_object_or_404(RentalBooking.objects.select_related("customer", "provider__user"), reference=reference)
+    if request.user.pk != booking.customer_id:
+        raise Http404("Booking not found.")
+    form = RentalExtensionForm(request.POST, booking=booking)
+    if not form.is_valid():
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(request, error)
+        return redirect(booking.get_absolute_url())
+    try:
+        extension = request_rental_extension(booking, request.user, form.cleaned_data["new_end_date"], form.cleaned_data.get("reason", ""))
+    except BookingError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(
+            request,
+            f"Extension requested to {extension.new_end_date:%d %b %Y}. Additional cost: RWF {extension.additional_amount:,.0f}.",
+        )
+    return redirect(booking.get_absolute_url())
+
+
+@login_required
+@require_POST
+def extension_action(request, reference, pk, action):
+    extension = get_object_or_404(RentalExtension.objects.select_related("booking__provider", "booking__customer"), pk=pk, booking__reference=reference)
+    booking = extension.booking
+    if request.user.pk != booking.provider.user_id and not request.user.is_platform_admin:
+        raise Http404("Extension not found.")
+    if action not in ("approve", "reject"):
+        raise Http404("Unknown action.")
+    try:
+        decide_rental_extension(extension, request.user, approve=action == "approve")
+        messages.success(request, f"Extension {action}d.")
+    except BookingError as exc:
+        messages.error(request, str(exc))
     return redirect(booking.get_absolute_url())
 
 

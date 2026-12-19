@@ -309,6 +309,41 @@ class SavedVehicle(models.Model):
         return f"{self.user.email} saved {self.vehicle}"
 
 
+class VehicleInsurance(TimeStampedModel):
+    class Cover(models.TextChoices):
+        COMPREHENSIVE = "comprehensive", "Comprehensive"
+        THIRD_PARTY = "third_party", "Third-party liability"
+        OTHER = "other", "Other"
+
+    vehicle = models.ForeignKey(Vehicle, on_delete=models.CASCADE, related_name="insurances")
+    insurer = models.CharField(max_length=120)
+    policy_number = models.CharField(max_length=80)
+    cover_type = models.CharField(max_length=20, choices=Cover.choices, default=Cover.COMPREHENSIVE)
+    start_date = models.DateField()
+    expiry_date = models.DateField()
+    premium = models.DecimalField(max_digits=12, decimal_places=0, null=True, blank=True)
+    document = models.FileField(upload_to="insurance_docs/%Y/%m/", blank=True, null=True)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-expiry_date"]
+
+    def __str__(self):
+        return f"{self.insurer} policy {self.policy_number} for {self.vehicle}"
+
+    @property
+    def is_expired(self) -> bool:
+        return self.expiry_date < timezone.localdate()
+
+    @property
+    def days_to_expiry(self) -> int:
+        return (self.expiry_date - timezone.localdate()).days
+
+    @property
+    def is_expiring_soon(self) -> bool:
+        return not self.is_expired and self.days_to_expiry <= 30
+
+
 class VehicleMaintenance(TimeStampedModel):
     class Status(models.TextChoices):
         SCHEDULED = "scheduled", "Scheduled"

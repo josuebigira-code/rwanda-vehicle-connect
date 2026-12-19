@@ -91,6 +91,31 @@ class RentalBooking(models.Model):
         return self.status == self.Status.COMPLETED and not hasattr(self, "review")
 
     @property
+    def daily_rate(self):
+        snapshot = getattr(self, "pricing_snapshot", None)
+        if snapshot and snapshot.daily_rate:
+            return snapshot.daily_rate
+        return int(self.total_amount // self.days) if self.days else 0
+
+    @property
+    def late_days(self) -> int:
+        if self.status not in (self.Status.IN_PROGRESS, self.Status.CONFIRMED):
+            return 0
+        return max((timezone.localdate() - self.end_date).days, 0)
+
+    @property
+    def is_late_return(self) -> bool:
+        return self.late_days > 0
+
+    @property
+    def late_fee(self):
+        return self.late_days * self.daily_rate
+
+    @property
+    def pending_extension(self):
+        return self.extensions.filter(status=RentalExtension.Status.REQUESTED).first()
+
+    @property
     def paid_total(self):
         from apps.payments.models import Payment
 

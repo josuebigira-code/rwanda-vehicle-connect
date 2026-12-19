@@ -1,0 +1,52 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Vehicle insurance — Provider — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Vehicle insurance</h1>
+    <p class="dash-subtitle mb-0">Track insurance policies for your vehicles and see which ones expire soon.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card-rvc">
+      <div class="panel-head"><h2 class="panel-title">Policies</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Vehicle</th><th>Insurer / policy</th><th>Cover</th><th>Expiry</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for item in insurances %}
+            <tr>
+              <td class="fw-600">{{ item.vehicle.title }}<div class="small-xs text-muted-2">{{ item.vehicle.registration_number }}</div></td>
+              <td>{{ item.insurer }}<div class="small-xs text-muted-2">{{ item.policy_number }}</div></td>
+              <td>{{ item.get_cover_type_display }}</td>
+              <td>{{ item.expiry_date|date:"d M Y" }}</td>
+              <td>
+                {% if item.is_expired %}<span class="badge-soft badge-soft-danger">Expired</span>
+                {% elif item.is_expiring_soon %}<span class="badge-soft badge-soft-warning">Expires in {{ item.days_to_expiry }} day{{ item.days_to_expiry|pluralize }}</span>
+                {% else %}<span class="badge-soft badge-soft-success">Active</span>{% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5"><div class="empty-state py-4"><div class="icon"><i class="bi bi-shield-check"></i></div><h3>No insurance policies yet</h3><p class="mb-0">Add a policy so you can track its expiry date.</p></div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-rvc card-pad-lg">
+      <h2 class="h6 mb-3">Add a policy</h2>
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}{% include "partials/field.html" with field=field %}{% endfor %}
+        <button type="submit" class="btn btn-navy w-100 mt-2">Save policy</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

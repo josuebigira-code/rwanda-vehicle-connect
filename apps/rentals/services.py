@@ -9,6 +9,7 @@ from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.db import IntegrityError, transaction
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.core.services import (
@@ -26,6 +27,7 @@ from .models import (
     RentalBooking,
     RentalBookingStatusHistory,
     RentalCancellation,
+    RentalExtension,
     RentalPricingSnapshot,
 )
 
@@ -564,7 +566,18 @@ def complete_rental_booking(booking: RentalBooking, provider_user) -> RentalBook
     locked.vehicle.total_trips = locked.vehicle.total_trips + 1
     locked.vehicle.save(update_fields=["total_trips", "updated_at"])
     _history(locked, Status.COMPLETED, changed_by=provider_user, note="Rental completed", from_status=previous)
+    from apps.accounts.services import award_loyalty_points
     from apps.notifications.services import notify
+
+    points = award_loyalty_points(locked.customer, locked.total_amount, f"Rental {locked.reference}", locked.reference)
+    if points:
+        notify(
+            locked.customer,
+            kind="account",
+            title=f"You earned {points} loyalty points",
+            body=f"Thanks for completing rental {locked.reference}. Your points are ready to use on future bookings.",
+            url=reverse("dashboard:customer_home"),
+        )
 
     notify(
         locked.customer,
@@ -575,6 +588,89 @@ def complete_rental_booking(booking: RentalBooking, provider_user) -> RentalBook
     )
     return locked
 
+
+
+def request_rental_extension(booking: RentalBooking, user, new_end_date, reason: str = "") -> RentalExtension:
+    """Customer asks to keep the vehicle for more days."""
+    from apps.vehicles.models import VehicleAvailability
+
+    with transaction.atomic():
+        locked = RentalBooking.objects.select_for_update().select_related("vehicle", "provider__user", "customer").get(pk=booking.pk)
+        if user.pk != locked.customer_id:
+            raise BookingError("Only the customer can request an extension.")
+        if locked.status not in (Status.CONFIRMED, Status.IN_PROGRESS):
+            raise BookingError("Only confirmed or active rentals can be extended.")
+        if new_end_date <= locked.end_date:
+            raise BookingError("Choose a return date after the current return date.")
+        if locked.extensions.filter(status=RentalExtension.Status.REQUESTED).exists():
+            raise BookingError("You already have an extension request waiting for the provider.")
+        conflict = RentalBooking.objects.filter(
+            vehicle=locked.vehicle,
+            status__in=RentalBooking.BLOCKING_STATUSES,
+            start_date__lt=new_end_date,
+            end_date__gt=locked.end_date,
+        ).exclude(pk=locked.pk).exists()
+        if conflict or VehicleAvailability.objects.filter(
+            vehicle=locked.vehicle, start_date__lt=new_end_date, end_date__gt=locked.end_date
+        ).exists():
+            raise BookingError("The vehicle is not available for the extra dates.")
+        extra_days = (new_end_date - locked.end_date).days
+        extension = RentalExtension.objects.create(
+            booking=locked,
+            requested_by=user,
+            new_end_date=new_end_date,
+            reason=reason.strip(),
+            additional_amount=extra_days * locked.daily_rate,
+        )
+    from apps.notifications.services import notify
+
+    notify(
+        locked.provider.user,
+        kind="booking",
+        title=f"Extension request: {locked.reference}",
+        body=f"{locked.customer.full_name} asks to extend the rental to {new_end_date:%d %b %Y}.",
+        url=locked.get_absolute_url(),
+    )
+    return extension
+
+
+def decide_rental_extension(extension: RentalExtension, actor, approve: bool) -> RentalExtension:
+    """Provider or administrator approves or rejects an extension request."""
+    with transaction.atomic():
+        locked_ext = RentalExtension.objects.select_for_update().select_related("booking", "booking__provider", "booking__customer").get(pk=extension.pk)
+        booking = RentalBooking.objects.select_for_update().get(pk=locked_ext.booking_id)
+        if actor.pk != booking.provider.user_id and not actor.is_platform_admin:
+            raise BookingError("Only the provider can answer an extension request.")
+        if locked_ext.status != RentalExtension.Status.REQUESTED:
+            raise BookingError("This extension request was already answered.")
+        if approve:
+            if booking.status not in (Status.CONFIRMED, Status.IN_PROGRESS):
+                raise BookingError("This rental is no longer active.")
+            locked_ext.status = RentalExtension.Status.APPROVED
+            booking.end_date = locked_ext.new_end_date
+            booking.total_amount = booking.total_amount + locked_ext.additional_amount
+            booking.save(update_fields=["end_date", "total_amount", "updated_at"])
+            _history(booking, booking.status, changed_by=actor, note=f"Extended to {locked_ext.new_end_date}", from_status=booking.status)
+        else:
+            locked_ext.status = RentalExtension.Status.REJECTED
+        locked_ext.decided_by = actor
+        locked_ext.decided_at = timezone.now()
+        locked_ext.save(update_fields=["status", "decided_by", "decided_at"])
+    from apps.notifications.services import notify
+
+    outcome = "approved" if approve else "rejected"
+    notify(
+        booking.customer,
+        kind="booking",
+        title=f"Extension {outcome}: {booking.reference}",
+        body=(
+            f"Your rental now ends on {booking.end_date:%d %b %Y}. Additional cost: RWF {locked_ext.additional_amount:,.0f}."
+            if approve
+            else f"The provider could not extend {booking.reference} to {locked_ext.new_end_date:%d %b %Y}."
+        ),
+        url=booking.get_absolute_url(),
+    )
+    return locked_ext
 
 
 def expire_unpaid_rentals(max_minutes: int | None = None) -> int:

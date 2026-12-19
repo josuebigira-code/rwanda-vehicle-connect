@@ -41,6 +41,7 @@ urlpatterns = [
     path("provider/finance/", views_provider.provider_finance, name="provider_finance"),
     path("provider/subscription/", views_provider.provider_subscription, name="provider_subscription"),
     path("provider/verification/", views_provider.provider_verification, name="provider_verification"),
+    path("provider/insurance/", views_provider.provider_insurance, name="provider_insurance"),
     path("provider/documents/<int:pk>/file/", views_provider.provider_credential_file, name="provider_credential_file"),
     path("provider/vehicle-documents/<int:pk>/file/", views_provider.provider_vehicle_document_file, name="provider_vehicle_document_file"),
     # Admin
@@ -67,6 +68,7 @@ urlpatterns = [
     path("admin/settlements/", views_admin.admin_settlements, name="admin_settlements"),
     path("admin/settlements/<int:pk>/", views_admin.admin_settlement_detail, name="admin_settlement_detail"),
     path("admin/settlements/<int:pk>/action/", views_admin.admin_settlement_action, name="admin_settlement_action"),
+    path("admin/reconciliation/", views_admin.admin_reconciliation, name="admin_reconciliation"),
     path("admin/settings/", views_admin.admin_settings, name="admin_settings"),
     path("admin/settings/<int:pk>/edit/", views_admin.admin_setting_edit, name="admin_setting_edit"),
     path("admin/plans/", views_admin.admin_plans, name="admin_plans"),

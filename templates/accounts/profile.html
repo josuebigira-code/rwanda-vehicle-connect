@@ -11,6 +11,7 @@
       </div>
       <div class="d-flex gap-2">
         <a href="{% url 'notifications:preferences' %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-bell me-1"></i>Notification settings</a>
+        <a href="{% url 'accounts:identity_verification' %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-patch-check me-1"></i>Identity verification</a>
         <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-key me-1"></i>Change password</a>
       </div>
     </div>
@@ -45,6 +46,19 @@
         {% if user_is_provider %}You have a provider profile: <strong>{{ user.provider_profile.display_name }}</strong> (<a href="{% url 'dashboard:provider_home' %}">open provider dashboard</a>).{% else %}You have a customer account.{% endif %}
         Contact <a href="{% url 'core:contact' %}">support</a> if you need to change your account capabilities.
       </p>
+    </div>
+    <div class="card-rvc card-pad mt-4">
+      <h2 class="h6 mb-2">Loyalty programme</h2>
+      {% if loyalty_account %}
+        <div class="d-flex flex-wrap gap-3 align-items-center">
+          <span class="badge-soft badge-soft-info fs-6">{{ loyalty_account.tier_label }} member</span>
+          <span class="fw-700 text-navy">{{ loyalty_account.points }} points</span>
+          <span class="small text-muted-2">{{ loyalty_account.discount_percent }}% discount{% if loyalty_account.next_tier_points %} · {{ loyalty_account.next_tier_points }} points to next tier{% endif %}</span>
+        </div>
+        <p class="small text-muted-2 mt-2 mb-0">You earn 1 point for every 1,000 RWF spent on completed rentals.</p>
+      {% else %}
+        <p class="small text-muted-2 mb-0">Complete your first rental to start earning loyalty points.</p>
+      {% endif %}
     </div>
   </div>
 </section>

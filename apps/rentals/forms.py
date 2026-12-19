@@ -4,7 +4,7 @@ from django import forms
 
 from apps.locations.models import Place
 from apps.payments.models import Payment
-from .models import RentalBooking, RentalCancellation
+from .models import RentalBooking, RentalCancellation, RentalExtension
 
 
 class RentalBookingForm(forms.Form):
@@ -79,6 +79,30 @@ class RentalBookingForm(forms.Form):
             if arrangement == "chauffeur" and not self.vehicle.supports_chauffeur:
                 self.add_error("arrangement", "This vehicle is offered for self-drive only.")
         return cleaned
+
+
+class RentalExtensionForm(forms.Form):
+    new_end_date = forms.DateField(
+        widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}),
+        label="New return date",
+    )
+    reason = forms.CharField(
+        required=False,
+        widget=forms.Textarea(attrs={"class": "form-control", "rows": 2, "placeholder": "Why do you need more days? (optional)"}),
+        label="Reason (optional)",
+    )
+
+    def __init__(self, *args, booking=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.booking = booking
+        if booking is not None:
+            self.fields["new_end_date"].widget.attrs["min"] = booking.end_date.isoformat()
+
+    def clean_new_end_date(self):
+        new_end = self.cleaned_data["new_end_date"]
+        if self.booking is not None and new_end <= self.booking.end_date:
+            raise forms.ValidationError("The new return date must be after the current return date.")
+        return new_end
 
 
 class RentalCancellationForm(forms.Form):

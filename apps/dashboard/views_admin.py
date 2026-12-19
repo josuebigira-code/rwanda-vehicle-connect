@@ -697,6 +697,41 @@ def admin_settlement_action(request, pk):
     return redirect("dashboard:admin_settlement_detail", pk=settlement.pk)
 
 
+@admin_required
+def admin_reconciliation(request):
+    """Financial reconciliation: compare money collected, refunded, owed and settled."""
+    successful = [Payment.Status.SUCCESSFUL, Payment.Status.PARTIALLY_REFUNDED]
+    totals = {
+        "payments_in": Payment.objects.filter(status__in=successful).aggregate(t=Sum("amount"))["t"] or 0,
+        "refunds_out": Refund.objects.filter(status=Refund.Status.COMPLETED).aggregate(t=Sum("amount"))["t"] or 0,
+        "commission_accrued": Commission.objects.filter(status=Commission.Status.ACCRUED).aggregate(t=Sum("amount"))["t"] or 0,
+        "commission_settled": Commission.objects.filter(status=Commission.Status.SETTLED).aggregate(t=Sum("amount"))["t"] or 0,
+        "commission_waived": Commission.objects.filter(status=Commission.Status.WAIVED).aggregate(t=Sum("amount"))["t"] or 0,
+        "settlement_pending": ProviderSettlement.objects.filter(status=ProviderSettlement.Status.PENDING).aggregate(t=Sum("total_commission"))["t"] or 0,
+        "settlement_paid": ProviderSettlement.objects.filter(status=ProviderSettlement.Status.PAID).aggregate(t=Sum("amount_received"))["t"] or 0,
+    }
+    totals["net_after_refunds"] = (totals["payments_in"] or 0) - (totals["refunds_out"] or 0)
+
+    rows = []
+    for provider in ProviderProfile.objects.order_by("business_name", "user__full_name"):
+        rows.append(
+            {
+                "provider": provider,
+                "payments": Payment.objects.filter(provider=provider, status__in=successful).aggregate(t=Sum("amount"))["t"] or 0,
+                "refunds": Refund.objects.filter(payment__provider=provider, status=Refund.Status.COMPLETED).aggregate(t=Sum("amount"))["t"] or 0,
+                "accrued": provider.commissions.filter(status=Commission.Status.ACCRUED).aggregate(t=Sum("amount"))["t"] or 0,
+                "settled": provider.commissions.filter(status=Commission.Status.SETTLED).aggregate(t=Sum("amount"))["t"] or 0,
+                "pending_settlement": provider.settlements.filter(status=ProviderSettlement.Status.PENDING).aggregate(t=Sum("total_commission"))["t"] or 0,
+                "paid_settlement": provider.settlements.filter(status=ProviderSettlement.Status.PAID).aggregate(t=Sum("amount_received"))["t"] or 0,
+            }
+        )
+    return render(
+        request,
+        "dashboard/admin/reconciliation.html",
+        {"dashboard_role": "admin", "totals": totals, "rows": rows},
+    )
+
+
 # --------------------------------------------------------------------------- #
 # Platform configuration
 # --------------------------------------------------------------------------- #

@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from apps.core.validators import normalize_rwanda_phone, validate_document_file
 from apps.locations.models import District, Sector
 from apps.providers.models import ProviderCredential, ProviderProfile
-from .models import Role, User, UserProfile
+from .models import IdentityVerification, Role, User, UserProfile
 
 PHONE_WIDGET = forms.TextInput(attrs={"class": "form-control", "placeholder": "0788 123 456", "inputmode": "tel"})
 
@@ -248,6 +248,24 @@ class EmailAuthenticationForm(AuthenticationForm):
         strip=False,
         widget=forms.PasswordInput(attrs={"class": "form-control", "autocomplete": "current-password", "placeholder": "Your password"}),
     )
+
+
+class IdentityVerificationForm(forms.ModelForm):
+    class Meta:
+        model = IdentityVerification
+        fields = ["document_type", "document_number", "document_file", "expiry_date"]
+        widgets = {
+            "document_type": forms.Select(attrs={"class": "form-select"}),
+            "document_number": forms.TextInput(attrs={"class": "form-control", "placeholder": "Document number"}),
+            "document_file": forms.ClearableFileInput(attrs={"class": "form-control", "accept": ".pdf,.jpg,.jpeg,.png"}),
+            "expiry_date": forms.DateInput(attrs={"class": "form-control", "type": "date"}),
+        }
+
+    def clean_document_file(self):
+        upload = self.cleaned_data.get("document_file")
+        if upload and hasattr(upload, "size"):
+            validate_document_file(upload)
+        return upload
 
 
 class ProfileForm(forms.ModelForm):
