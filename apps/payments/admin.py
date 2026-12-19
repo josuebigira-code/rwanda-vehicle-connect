@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Commission, Payment, PaymentTransaction, ProviderSettlement, Refund
+from .models import Commission, Dispute, Payment, PaymentTransaction, ProviderSettlement, Refund
 
 
 class PaymentTransactionInline(admin.TabularInline):
@@ -38,3 +38,10 @@ class ProviderSettlementAdmin(admin.ModelAdmin):
     list_display = ("reference", "provider", "total_commission", "amount_received", "status", "period_start", "period_end")
     list_filter = ("status",)
     search_fields = ("reference", "provider__business_name")
+
+
+@admin.register(Dispute)
+class DisputeAdmin(admin.ModelAdmin):
+    list_display = ("reference", "status", "raised_by", "against_provider", "created_at", "resolved_at")
+    list_filter = ("status",)
+    search_fields = ("reference", "reason", "raised_by__email", "against_provider__business_name")

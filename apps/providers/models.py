@@ -100,6 +100,29 @@ class ProviderProfile(TimeStampedModel):
         """Only verified providers may publish services."""
         return self.is_verified
 
+    @property
+    def trust_score(self) -> int:
+        """Simple 0-100 trust score from verification, reviews and completed work."""
+        score = 0
+        if self.is_verified:
+            score += 40
+        if self.verified_credentials().count() if hasattr(self, "verified_credentials") else self.credentials.filter(status="verified").count():
+            score += min(20, self.credentials.filter(status="verified").count() * 5)
+        if self.rating_average:
+            score += int(float(self.rating_average) * 6)
+        completed = self.rental_bookings.filter(status="completed").count()
+        score += min(20, completed * 2)
+        return min(100, score)
+
+    @property
+    def trust_level(self) -> str:
+        s = self.trust_score
+        if s >= 80:
+            return "high"
+        if s >= 50:
+            return "medium"
+        return "basic"
+
     def get_absolute_url(self):
         return reverse("providers:detail", args=[self.slug])
 

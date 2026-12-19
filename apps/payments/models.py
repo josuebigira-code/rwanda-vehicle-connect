@@ -11,6 +11,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.core.models import TimeStampedModel
+from apps.core.services import create_reference
 
 
 class Payment(TimeStampedModel):
@@ -237,3 +238,37 @@ class ProviderSettlement(TimeStampedModel):
 
     def __str__(self):
         return f"Settlement {self.reference} - {self.provider.display_name} ({self.status})"
+
+
+class Dispute(TimeStampedModel):
+    """A customer or provider dispute about a booking or payment."""
+
+    class Status(models.TextChoices):
+        OPEN = "open", "Open"
+        UNDER_REVIEW = "under_review", "Under review"
+        RESOLVED = "resolved", "Resolved"
+        CLOSED = "closed", "Closed"
+
+    reference = models.CharField(max_length=24, unique=True)
+    payment = models.ForeignKey(Payment, null=True, blank=True, on_delete=models.SET_NULL, related_name="disputes")
+    rental_booking = models.ForeignKey("rentals.RentalBooking", null=True, blank=True, on_delete=models.SET_NULL, related_name="disputes")
+    passenger_booking = models.ForeignKey("shared_transport.PassengerBooking", null=True, blank=True, on_delete=models.SET_NULL, related_name="disputes")
+    raised_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="disputes_raised")
+    against_provider = models.ForeignKey("providers.ProviderProfile", null=True, blank=True, on_delete=models.SET_NULL, related_name="disputes_against")
+    reason = models.CharField(max_length=255)
+    details = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.OPEN, db_index=True)
+    resolution = models.TextField(blank=True)
+    resolved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="disputes_resolved")
+    resolved_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def save(self, *args, **kwargs):
+        if not self.reference:
+            self.reference = create_reference("DSP")
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"Dispute {self.reference} ({self.status})"
