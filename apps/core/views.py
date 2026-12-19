@@ -8,7 +8,7 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 from django.utils.decorators import method_decorator
 from django.views.generic import TemplateView
 
@@ -156,3 +156,25 @@ def page_not_found(request, exception=None):
 
 def server_error(request):
     return render(request, "500.html", status=500)
+
+
+@login_required
+@require_GET
+def metrics(request):
+    """Basic operational metrics for administrators."""
+    if not getattr(request.user, "is_platform_admin", False):
+        return JsonResponse({"detail": "Forbidden."}, status=403)
+    from django.contrib.auth import get_user_model
+
+    from apps.vehicles.models import Vehicle
+    from apps.payments.models import Payment
+
+    User = get_user_model()
+    return JsonResponse(
+        {
+            "users": User.objects.count(),
+            "vehicles": Vehicle.objects.count(),
+            "payments": Payment.objects.count(),
+            "payments_successful": Payment.objects.filter(status=Payment.Status.SUCCESSFUL).count(),
+        }
+    )

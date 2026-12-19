@@ -13,5 +13,6 @@ urlpatterns = [
     path("terms/", views.TermsView.as_view(), name="terms"),
     path("privacy/", views.PrivacyView.as_view(), name="privacy"),
     path("healthz/", views.health, name="health"),
+    path("metrics/", views.metrics, name="metrics"),
     path("internal/tasks/run/", views.run_scheduled_tasks_view, name="run_scheduled_tasks"),
 ]
