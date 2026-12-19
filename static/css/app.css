@@ -815,3 +815,7 @@ html[data-theme="dark"] [tabindex]:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
 }
+
+/* Accessibility: visible focus and image placeholders */
+:focus-visible { outline: 3px solid #0d6efd; outline-offset: 2px; }
+img { background-color: #eef2f7; }
