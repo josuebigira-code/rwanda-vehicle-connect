@@ -4,19 +4,19 @@
    ========================================================================== */
 
 :root {
-  --navy-950: #071528;
-  --navy-900: #0a1f3c;
-  --navy-800: #0f2a4f;
-  --navy-700: #173b6c;
-  --navy-600: #24518f;
-  --navy-100: #e6eef9;
-  --navy-50: #f2f6fc;
+  --navy-950: #0b2a1f;
+  --navy-900: #14532d;
+  --navy-800: #166534;
+  --navy-700: #15803d;
+  --navy-600: #16a34a;
+  --navy-100: #dcfce7;
+  --navy-50: #f0fdf4;
 
-  --green-700: #0c6e36;
-  --green-600: #0f8a43;
-  --green-500: #16a34a;
-  --green-100: #d7f5e1;
-  --green-50: #effaf3;
+  --green-700: #7c4a1d;
+  --green-600: #9a5a22;
+  --green-500: #b45309;
+  --green-100: #fef3c7;
+  --green-50: #fffbeb;
 
   --ink: #0f172a;
   --muted: #5a6b82;
