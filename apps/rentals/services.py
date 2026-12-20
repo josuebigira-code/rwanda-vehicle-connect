@@ -570,6 +570,12 @@ def complete_rental_booking(booking: RentalBooking, provider_user) -> RentalBook
     from apps.notifications.services import notify
 
     points = award_loyalty_points(locked.customer, locked.total_amount, f"Rental {locked.reference}", locked.reference)
+    try:
+        from apps.accounts.services import reward_referral
+
+        reward_referral(locked.customer)
+    except Exception:
+        pass
     if points:
         notify(
             locked.customer,

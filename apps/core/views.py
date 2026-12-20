@@ -13,6 +13,8 @@ from django.utils.decorators import method_decorator
 from django.views.generic import TemplateView
 
 from apps.core.decorators import rate_limit
+from apps.core.services import record_carbon_offset
+from django.utils.text import slugify
 
 from apps.notifications.services import notify_admins
 from .forms import ContactForm
@@ -128,6 +130,100 @@ def health(request):
         database = "error"
     payload = {"status": "ok" if database == "ok" else "error", "service": "rwanda-vehicle-connect", "database": database}
     return JsonResponse(payload, status=200 if database == "ok" else 503)
+
+
+def seo_route(request, route_slug):
+    """SEO landing page for a route: origin-to-destination."""
+    from apps.locations.models import Place
+    from apps.shared_transport.models import TransportTrip, TransportRoute
+    from django.utils import timezone
+
+    parts = route_slug.split("-to-")
+    if len(parts) != 2:
+        from django.http import Http404
+
+        raise Http404
+    origin_slug, dest_slug = parts
+    origin = Place.objects.filter(slug=origin_slug, is_active=True).first()
+    destination = Place.objects.filter(slug=dest_slug, is_active=True).first()
+    if origin is None or destination is None:
+        # Try matching by slugified name.
+        origin = next((p for p in Place.objects.filter(is_active=True) if slugify(p.name) == origin_slug), None)
+        destination = next((p for p in Place.objects.filter(is_active=True) if slugify(p.name) == dest_slug), None)
+    if origin is None or destination is None:
+        from django.http import Http404
+
+        raise Http404
+    route = TransportRoute.objects.filter(origin=origin, destination=destination, is_active=True).first()
+    now = timezone.now()
+    trips = []
+    if route:
+        trips = TransportTrip.objects.filter(route=route, departure_time__gte=now).select_related("provider", "vehicle")[:10]
+    ctx = {
+        "origin": origin,
+        "destination": destination,
+        "route": route,
+        "trips": trips,
+        "meta_title": f"{origin.name} to {destination.name} transport — Rwanda Vehicle Connect",
+        "meta_description": f"Book seats from {origin.name} to {destination.name}. Compare trips, fares and providers.",
+    }
+    return render(request, "core/seo_route.html", ctx)
+
+
+def seo_district(request, district_slug):
+    """SEO landing page for a district: vehicles and trips available there."""
+    from apps.locations.models import District
+    from apps.vehicles.models import Vehicle
+    from apps.shared_transport.models import TransportTrip
+    from django.utils import timezone
+
+    district = None
+    for d in District.objects.filter(is_active=True):
+        if slugify(d.name) == district_slug:
+            district = d
+            break
+    if district is None:
+        from django.http import Http404
+
+        raise Http404
+    vehicles = Vehicle.objects.listable().filter(district=district).select_related("category", "provider")[:12]
+    now = timezone.now()
+    trips = TransportTrip.objects.filter(route__origin__district=district, departure_time__gte=now).select_related("route", "provider")[:10]
+    ctx = {
+        "district": district,
+        "vehicles": vehicles,
+        "trips": trips,
+        "meta_title": f"Vehicles and transport in {district.name} District — Rwanda Vehicle Connect",
+        "meta_description": f"Find rental vehicles and passenger trips in {district.name} District.",
+    }
+    return render(request, "core/seo_district.html", ctx)
+
+
+@login_required
+def carbon_offset(request):
+    """Record a carbon offset for a trip or rental."""
+    target_type = request.GET.get("type") or request.POST.get("type") or "trip"
+    target_id = request.GET.get("id") or request.POST.get("id")
+    kg = request.GET.get("kg") or request.POST.get("kg") or 0
+    if not target_id:
+        messages.error(request, "Missing booking reference.")
+        return redirect("core:home")
+    try:
+        kg_val = float(kg)
+    except (TypeError, ValueError):
+        kg_val = 0.0
+    record_carbon_offset(request.user, target_type, target_id, kg_val, 0)
+    messages.success(request, "Thank you. Your carbon offset has been recorded.")
+    if target_type == "trip":
+        try:
+            from apps.shared_transport.models import TransportTrip
+
+            trip = TransportTrip.objects.get(pk=target_id)
+            return redirect(trip.get_absolute_url())
+        except Exception:
+            pass
+    return redirect("core:home")
+
 
 
 @csrf_exempt

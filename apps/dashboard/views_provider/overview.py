@@ -134,4 +134,46 @@ def provider_home(request):
     return render(request, "dashboard/provider/home.html", context)
 
 
+@provider_required
+def provider_analytics(request):
+    """Detailed analytics and earnings breakdown for a provider."""
+    provider = request.user.provider_profile
+    now = timezone.now()
+    rental_bookings = provider.rental_bookings.select_related("customer", "vehicle", "vehicle__category")
+    reservations = provider.passenger_bookings.select_related("customer", "trip__route")
+    revenue_statuses = [RentalBooking.Status.CONFIRMED, RentalBooking.Status.IN_PROGRESS, RentalBooking.Status.COMPLETED]
+    revenue_rentals = rental_bookings.filter(status__in=revenue_statuses).aggregate(t=Sum("total_amount"))["t"] or 0
+    revenue_trips = reservations.filter(
+        status__in=[PassengerBooking.Status.CONFIRMED, PassengerBooking.Status.COMPLETED]
+    ).aggregate(t=Sum("total_fare"))["t"] or 0
+    # Top vehicles by bookings.
+    from django.db.models import Count
+
+    top_vehicles = (
+        rental_bookings.values("vehicle__title")
+        .annotate(bookings=Count("id"), revenue=Sum("total_amount"))
+        .order_by("-revenue")[:8]
+    )
+    # Top routes by reservations.
+    top_routes = (
+        reservations.values("trip__route__origin__name", "trip__route__destination__name")
+        .annotate(bookings=Count("id"), revenue=Sum("total_fare"))
+        .order_by("-revenue")[:8]
+    )
+    context = {
+        "dashboard_role": "provider",
+        "provider": provider,
+        "revenue_rentals": revenue_rentals,
+        "revenue_trips": revenue_trips,
+        "total_revenue": revenue_rentals + revenue_trips,
+        "rental_booking_count": rental_bookings.count(),
+        "reservation_count": reservations.count(),
+        "commission_owed": provider.commissions.filter(status=Commission.Status.ACCRUED).aggregate(t=Sum("amount"))["t"] or 0,
+        "commission_settled": provider.commissions.filter(status=Commission.Status.SETTLED).aggregate(t=Sum("amount"))["t"] or 0,
+        "top_vehicles": top_vehicles,
+        "top_routes": top_routes,
+    }
+    return render(request, "dashboard/provider/analytics.html", context)
+
+
 

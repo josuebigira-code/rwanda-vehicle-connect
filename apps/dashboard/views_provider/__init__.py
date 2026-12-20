@@ -1,5 +1,6 @@
 """View package: re-exports every view for URL routing."""
 from .overview import provider_home
+from .overview import provider_analytics
 from .vehicles import provider_vehicles
 from .vehicles import provider_vehicle_create
 from .vehicles import provider_vehicle_edit
@@ -30,6 +31,7 @@ from .files import provider_vehicle_document_file
 
 __all__ = [
     "provider_home",
+    "provider_analytics",
     "provider_vehicles",
     "provider_vehicle_create",
     "provider_vehicle_edit",

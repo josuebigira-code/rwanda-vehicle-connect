@@ -1,4 +1,5 @@
 from django import forms
+from django.conf import settings
 from django.contrib.auth import password_validation
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
@@ -274,12 +275,13 @@ class ProfileForm(forms.ModelForm):
 
     class Meta:
         model = UserProfile
-        fields = ["district", "sector", "address", "date_of_birth"]
+        fields = ["district", "sector", "address", "date_of_birth", "preferred_language"]
         widgets = {
             "district": forms.Select(attrs={"class": "form-select"}),
             "sector": forms.Select(attrs={"class": "form-select"}),
             "address": forms.TextInput(attrs={"class": "form-control", "placeholder": "Street, sector, landmark"}),
             "date_of_birth": forms.DateInput(attrs={"class": "form-control", "type": "date"}),
+            "preferred_language": forms.Select(attrs={"class": "form-select"}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -291,6 +293,8 @@ class ProfileForm(forms.ModelForm):
         self.fields["sector"].queryset = Sector.objects.all().order_by("name")
         self.fields["sector"].required = False
         self.fields["district"].required = False
+        self.fields["preferred_language"].choices = [ ("", "Use site default") ] + list(settings.LANGUAGES)
+        self.fields["preferred_language"].required = False
 
     def clean_phone(self):
         phone = self.cleaned_data.get("phone", "").strip()

@@ -118,6 +118,9 @@ class TripDetailView(DetailView):
         ctx["is_owner"] = user.is_authenticated and (trip.provider.user_id == user.pk or user.is_platform_admin)
         ctx["is_bookable"] = trip.is_bookable
         ctx["now"] = timezone.now()
+        from apps.core.services import estimate_carbon_kg
+
+        ctx["carbon_kg"] = estimate_carbon_kg(trip.route.distance_km, trip.total_seats)
         ctx["reviews"] = Review.objects.filter(provider=trip.provider, is_published=True).select_related("author")[:5]
         ctx["user_bookings"] = (
             PassengerBooking.objects.filter(trip=trip, customer=user)

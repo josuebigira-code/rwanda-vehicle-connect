@@ -14,5 +14,8 @@ urlpatterns = [
     path("privacy/", views.PrivacyView.as_view(), name="privacy"),
     path("healthz/", views.health, name="health"),
     path("metrics/", views.metrics, name="metrics"),
+    path("carbon-offset/", views.carbon_offset, name="carbon_offset"),
+    path("routes/<slug:route_slug>/", views.seo_route, name="seo_route"),
+    path("districts/<slug:district_slug>/", views.seo_district, name="seo_district"),
     path("internal/tasks/run/", views.run_scheduled_tasks_view, name="run_scheduled_tasks"),
 ]

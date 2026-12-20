@@ -24,6 +24,7 @@
               <p class="text-muted-2 mb-4">It takes about two minutes.</p>
               <form method="post" novalidate>
                 {% csrf_token %}
+                <input type="hidden" name="ref" value="{{ request.GET.ref|default:'' }}">
                 {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
                 <div class="row g-3">
                   <div class="col-md-6">{% include "partials/field.html" with field=form.full_name %}</div>

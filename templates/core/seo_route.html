@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ meta_title }}{% endblock %}
+{% block meta_description %}{{ meta_description }}{% endblock %}
+{% block content %}
+<section class="py-4">
+  <div class="container">
+    <h1 class="h3 mb-3">{{ origin.name }} to {{ destination.name }}</h1>
+    <p class="text-muted-2 mb-4">Transport options and upcoming trips on this route.</p>
+    {% if trips %}
+      <div class="row g-3">
+        {% for trip in trips %}
+          <div class="col-md-6">
+            <div class="card-rvc card-pad">
+              <div class="fw-700 text-navy">{{ trip.departure_time|date:"d M Y, H:i" }}</div>
+              <div class="small text-muted-2">{{ trip.provider.display_name }} · {{ trip.seats_remaining }} seats left</div>
+              <div class="price-main mt-2">{{ trip.fare|rwf }}</div>
+              <a href="{{ trip.get_absolute_url }}" class="btn btn-outline-navy btn-sm mt-2">View trip</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted-2">No upcoming trips on this route yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

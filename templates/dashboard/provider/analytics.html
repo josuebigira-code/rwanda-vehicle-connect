@@ -1,0 +1,54 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load rvc %}
+{% block title %}Provider analytics — Rwanda Vehicle Connect{% endblock %}
+{% block dash_content %}
+<div class="dash-topbar">
+  <div>
+    <h1 class="dash-title mb-1">Analytics and earnings</h1>
+    <p class="dash-subtitle mb-0">{{ provider.display_name }}</p>
+  </div>
+  <a href="{% url 'dashboard:provider_home' %}" class="btn btn-outline-navy btn-sm">Back to dashboard</a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label">Total revenue</div><div class="stat-value">{{ total_revenue|rwf }}</div><div class="stat-hint">Rentals {{ revenue_rentals|rwf }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label">Seat revenue</div><div class="stat-value">{{ revenue_trips|rwf }}</div><div class="stat-hint">{{ reservation_count }} reservations</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label">Rental bookings</div><div class="stat-value">{{ rental_booking_count }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card-rvc stat-card"><div class="stat-label">Commission owed</div><div class="stat-value">{{ commission_owed|rwf }}</div><div class="stat-hint">Settled: {{ commission_settled|rwf }}</div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card-rvc">
+      <div class="panel-head"><h2 class="panel-title">Top vehicles by revenue</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Vehicle</th><th>Bookings</th><th>Revenue</th></tr></thead>
+          <tbody>
+            {% for v in top_vehicles %}
+              <tr><td>{{ v.vehicle__title }}</td><td>{{ v.bookings }}</td><td>{{ v.revenue|rwf }}</td></tr>
+            {% empty %}
+              <tr><td colspan="3" class="text-center text-muted-2 py-4">No rental bookings yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card-rvc">
+      <div class="panel-head"><h2 class="panel-title">Top routes by revenue</h2></div>
+      <div class="table-wrap">
+        <table class="table table-rvc">
+          <thead><tr><th>Route</th><th>Bookings</th><th>Revenue</th></tr></thead>
+          <tbody>
+            {% for r in top_routes %}
+              <tr><td>{{ r.trip__route__origin__name }} → {{ r.trip__route__destination__name }}</td><td>{{ r.bookings }}</td><td>{{ r.revenue|rwf }}</td></tr>
+            {% empty %}
+              <tr><td colspan="3" class="text-center text-muted-2 py-4">No seat reservations yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

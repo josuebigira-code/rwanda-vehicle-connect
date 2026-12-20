@@ -52,6 +52,14 @@ def register_customer(request):
     form = CustomerRegistrationForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
+        ref_code = request.POST.get("ref") or request.GET.get("ref") or ""
+        if ref_code:
+            try:
+                from .services import apply_referral_code
+
+                apply_referral_code(user, ref_code)
+            except Exception:
+                pass
         login(request, user, backend="django.contrib.auth.backends.ModelBackend")
         log_audit(user, "account.registered", target=user, description="Customer account created", request=request)
         notify(
@@ -100,6 +108,12 @@ def login_view(request):
                 request.session["pending_2fa_next"] = request.POST.get("next") or request.GET.get("next") or ""
                 return redirect("accounts:two_factor_verify")
             login(request, user)
+            try:
+                lang = getattr(user.profile, "preferred_language", "")
+                if lang:
+                    request.session["django_language"] = lang
+            except Exception:
+                pass
             log_audit(user, "account.login", target=user, request=request)
             next_url = request.POST.get("next") or request.GET.get("next")
             if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
@@ -119,12 +133,20 @@ def profile_view(request):
     form = ProfileForm(request.POST or None, instance=request.user.profile)
     if request.method == "POST" and form.is_valid():
         form.save()
+        lang = getattr(request.user.profile, "preferred_language", "")
+        if lang:
+            request.session["django_language"] = lang
         messages.success(request, "Your profile was updated.")
         return redirect("accounts:profile")
     from .models import LoyaltyAccount
+    from .services import generate_referral_code
 
     loyalty_account = LoyaltyAccount.objects.filter(user=request.user).first()
-    return render(request, "accounts/profile.html", {"form": form, "loyalty_account": loyalty_account})
+    try:
+        referral_code = generate_referral_code(request.user)
+    except Exception:
+        referral_code = getattr(loyalty_account, "referral_code", "") if loyalty_account else ""
+    return render(request, "accounts/profile.html", {"form": form, "loyalty_account": loyalty_account, "referral_code": referral_code})
 
 
 @login_required
@@ -207,6 +229,12 @@ def two_factor_verify(request):
             request.session.pop("pending_2fa_user_id", None)
             next_url = request.session.pop("pending_2fa_next", "")
             login(request, user)
+            try:
+                lang = getattr(user.profile, "preferred_language", "")
+                if lang:
+                    request.session["django_language"] = lang
+            except Exception:
+                pass
             user.otp_device = device
             from django_otp import login as otp_login
 

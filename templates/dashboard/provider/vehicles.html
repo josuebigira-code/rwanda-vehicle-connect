@@ -29,7 +29,7 @@
         <tr>
           <td>
             <div class="d-flex align-items-center gap-2">
-              {% if v.primary_image %}<img loading="lazy" src="{{ v.primary_image.image.url }}" alt=""  decoding="async" style="width:56px;height:42px;object-fit:cover;border-radius:8px;">{% else %}<span class="feature-icon mb-0" style="width:56px;height:42px;border-radius:8px;font-size:1rem;"><i class="bi bi-car-front"></i></span>{% endif %}
+              {% if v.primary_image %}<img loading="lazy" src="{{ v.primary_image.image.url }}" alt="{{ v.title }}"  decoding="async" style="width:56px;height:42px;object-fit:cover;border-radius:8px;">{% else %}<span class="feature-icon mb-0" style="width:56px;height:42px;border-radius:8px;font-size:1rem;"><i class="bi bi-car-front"></i></span>{% endif %}
               <div><a href="{{ v.get_absolute_url }}" class="fw-600 text-navy">{{ v.title }}</a><div class="small-xs text-muted-2">{{ v.registration_number }} · {{ v.location_label }}</div></div>
             </div>
           </td>

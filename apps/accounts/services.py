@@ -63,6 +63,80 @@ def award_loyalty_points(user, amount, reason, reference="") -> int:
     return points
 
 
+def generate_referral_code(user) -> str:
+    """Create (or return) a short referral code for the user."""
+    import secrets
+    import string
+
+    from .models import LoyaltyAccount
+
+    account, _ = LoyaltyAccount.objects.get_or_create(user=user)
+    if account.referral_code:
+        return account.referral_code
+    alphabet = string.ascii_uppercase + string.digits
+    for _ in range(10):
+        code = "".join(secrets.choice(alphabet) for _ in range(8))
+        if not LoyaltyAccount.objects.filter(referral_code=code).exists():
+            account.referral_code = code
+            account.save(update_fields=["referral_code", "updated_at"])
+            return code
+    raise RuntimeError("Could not generate a unique referral code.")
+
+
+def apply_referral_code(new_user, code: str) -> bool:
+    """Attach a referral to a newly registered user. Returns True on success."""
+    from .models import LoyaltyAccount, Referral
+
+    code = (code or "").strip().upper()
+    if not code:
+        return False
+    try:
+        referrer_account = LoyaltyAccount.objects.select_related("user").get(referral_code=code)
+    except LoyaltyAccount.DoesNotExist:
+        return False
+    referrer = referrer_account.user
+    if referrer == new_user:
+        return False
+    account, _ = LoyaltyAccount.objects.get_or_create(user=new_user)
+    if account.referred_by_id:
+        return False
+    account.referred_by = referrer
+    account.save(update_fields=["referred_by", "updated_at"])
+    Referral.objects.get_or_create(
+        referred=new_user,
+        defaults={"referrer": referrer, "code": code, "status": Referral.Status.PENDING},
+    )
+    return True
+
+
+def reward_referral(referred_user) -> int:
+    """Reward both sides when a referred user completes their first booking."""
+    from .models import LoyaltyAccount, Referral
+
+    account = getattr(referred_user, "loyalty_account", None)
+    if account is None:
+        try:
+            account = LoyaltyAccount.objects.get(user=referred_user)
+        except LoyaltyAccount.DoesNotExist:
+            return 0
+    if not account.referred_by:
+        return 0
+    try:
+        referral = Referral.objects.get(referred=referred_user, status=Referral.Status.PENDING)
+    except Referral.DoesNotExist:
+        return 0
+    referrer = account.referred_by
+    # Award points to both.
+    award_loyalty_points(referrer, 5000, "Referral reward", str(referred_user.pk))
+    award_loyalty_points(referred_user, 2000, "Welcome referral bonus", str(referred_user.pk))
+    referral.status = Referral.Status.REWARDED
+    from django.utils import timezone
+
+    referral.rewarded_at = timezone.now()
+    referral.save(update_fields=["status", "rewarded_at"])
+    return 1
+
+
 def _token_expiry_hours(days=None, hours=None) -> int:
     if hours is not None:
         return int(hours)

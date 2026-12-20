@@ -17,6 +17,7 @@ urlpatterns = [
     path("customer/requests/", views_customer.customer_requests, name="customer_requests"),
     # Provider
     path("provider/", views_provider.provider_home, name="provider_home"),
+    path("provider/analytics/", views_provider.provider_analytics, name="provider_analytics"),
     path("provider/vehicles/", views_provider.provider_vehicles, name="provider_vehicles"),
     path("provider/vehicles/new/", views_provider.provider_vehicle_create, name="provider_vehicle_create"),
     path("provider/vehicles/<int:pk>/edit/", views_provider.provider_vehicle_edit, name="provider_vehicle_edit"),

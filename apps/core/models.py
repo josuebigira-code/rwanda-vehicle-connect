@@ -148,3 +148,24 @@ DEFAULT_PLATFORM_SETTINGS = [
     ("brand.support_phone", "", "str", "Support phone",
      "Phone number shown on the contact page. Leave empty to hide.", True),
 ]
+
+
+class CarbonOffset(models.Model):
+    """A recorded carbon offset for a trip or rental booking."""
+
+    class TargetType(models.TextChoices):
+        TRIP = "trip", "Trip"
+        RENTAL = "rental", "Rental"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="carbon_offsets")
+    target_type = models.CharField(max_length=10, choices=TargetType.choices)
+    target_id = models.CharField(max_length=64)
+    estimated_kg = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    offset_amount_rwf = models.DecimalField(max_digits=10, decimal_places=0, default=0)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.user.email}: {self.estimated_kg} kg ({self.target_type}:{self.target_id})"

@@ -113,3 +113,29 @@ def log_audit(actor, action: str, target=None, description: str = "", request=No
         description=description,
         ip_address=client_ip(request),
     )
+
+
+# Average passenger car/bus CO2 per passenger-km (kg). Conservative estimate.
+CO2_KG_PER_PASSENGER_KM = 0.12
+
+
+def estimate_carbon_kg(distance_km, passengers: int = 1) -> float:
+    """Rough CO2 estimate in kg for a trip of given distance and passenger count."""
+    try:
+        km = float(distance_km or 0)
+    except (TypeError, ValueError):
+        km = 0.0
+    passengers = max(int(passengers or 1), 1)
+    return round(km * CO2_KG_PER_PASSENGER_KM * passengers, 2)
+
+
+def record_carbon_offset(user, target_type: str, target_id, estimated_kg, offset_amount_rwf=0):
+    from .models import CarbonOffset
+
+    return CarbonOffset.objects.create(
+        user=user,
+        target_type=target_type,
+        target_id=str(target_id),
+        estimated_kg=estimated_kg,
+        offset_amount_rwf=offset_amount_rwf,
+    )

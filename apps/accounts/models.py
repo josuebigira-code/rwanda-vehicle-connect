@@ -130,6 +130,7 @@ class UserProfile(TimeStampedModel):
     date_of_birth = models.DateField(null=True, blank=True)
     phone_verified = models.BooleanField(default=False)
     email_verified = models.BooleanField(default=False)
+    preferred_language = models.CharField(max_length=8, blank=True, default="", help_text="Preferred interface language code.")
 
     def __str__(self):
         return f"Profile of {self.user}"
@@ -170,6 +171,8 @@ class LoyaltyAccount(models.Model):
         GOLD = "gold", "Gold"
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="loyalty_account")
+    referral_code = models.CharField(max_length=12, unique=True, blank=True, null=True)
+    referred_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="referred_users")
     points = models.PositiveIntegerField(default=0)
     lifetime_points = models.PositiveIntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)
@@ -214,3 +217,24 @@ class LoyaltyTransaction(models.Model):
 
     def __str__(self):
         return f"{self.account.user.email}: {self.points:+d} ({self.reason})"
+
+
+class Referral(models.Model):
+    """A referral link between two users."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        REWARDED = "rewarded", "Rewarded"
+
+    referrer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="referrals_made")
+    referred = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="referral_received")
+    code = models.CharField(max_length=12)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING, db_index=True)
+    rewarded_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.referrer.email} -> {self.referred.email} ({self.status})"

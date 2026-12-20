@@ -20,7 +20,7 @@
 <div class="card-rvc card-pad mb-3">
   <div class="d-flex flex-wrap gap-3">
     <div class="flex-shrink-0">
-      {% if v.primary_image %}<img loading="lazy" src="{{ v.primary_image.image.url }}" alt=""  decoding="async" style="width:130px;height:96px;object-fit:cover;border-radius:12px;">{% else %}<span class="feature-icon mb-0" style="width:130px;height:96px;border-radius:12px;"><i class="bi bi-car-front"></i></span>{% endif %}
+      {% if v.primary_image %}<img loading="lazy" src="{{ v.primary_image.image.url }}" alt="{{ v.title }}"  decoding="async" style="width:130px;height:96px;object-fit:cover;border-radius:12px;">{% else %}<span class="feature-icon mb-0" style="width:130px;height:96px;border-radius:12px;"><i class="bi bi-car-front"></i></span>{% endif %}
     </div>
     <div class="flex-grow-1 min-w-0">
       <div class="d-flex flex-wrap justify-content-between gap-2">

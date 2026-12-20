@@ -175,6 +175,7 @@
             {% if trip.vehicle %}
               <div class="small text-muted-2 mt-2"><i class="bi bi-truck-front me-1"></i>{{ trip.vehicle.title }} · {{ trip.vehicle.category.name }}</div>
             {% endif %}
+            <div class="small text-muted-2 mt-2"><i class="bi bi-cloud me-1"></i>Estimated CO₂ for this trip: {{ carbon_kg }} kg. <a href="{% url 'core:carbon_offset' %}?type=trip&id={{ trip.pk }}&kg={{ carbon_kg }}" class="small">Offset</a></div>
             {% if user.is_authenticated and user.pk != trip.provider.user_id %}
               <a href="{% url 'messaging:start' %}?provider={{ trip.provider.slug }}" class="btn btn-outline-navy btn-sm w-100 mt-3"><i class="bi bi-chat-dots me-1"></i>Message provider</a>
             {% endif %}
