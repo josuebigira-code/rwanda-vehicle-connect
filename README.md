@@ -135,6 +135,21 @@ In production the SMTP backend is the default. Set `EMAIL_HOST`, `EMAIL_HOST_USE
 python manage.py send_test_email --to you@example.com
 ```
 
+Example for Brevo (values for the Render dashboard):
+
+| Variable | Value |
+| --- | --- |
+| `DJANGO_EMAIL_BACKEND` | `django.core.mail.backends.smtp.EmailBackend` |
+| `EMAIL_HOST` | `smtp-relay.brevo.com` |
+| `EMAIL_PORT` | `587` |
+| `EMAIL_USE_TLS` | `True` |
+| `EMAIL_HOST_USER` | your Brevo SMTP login (looks like `xxxxxxx@smtp-brevo.com`) |
+| `EMAIL_HOST_PASSWORD` | your Brevo SMTP key (secret, never commit it) |
+| `DEFAULT_FROM_EMAIL` | `VEHICLE <josuebigira@gmail.com>` (must be verified in Brevo) |
+| `EMAIL_TIMEOUT` | `10` |
+
+On the Render service open **Environment**, add these keys, then save. Render restarts the service.
+
 E-mails cover password reset, booking and payment notifications, and support replies.
 
 ### SMS notifications

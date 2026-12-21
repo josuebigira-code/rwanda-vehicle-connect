@@ -34,11 +34,12 @@ services:
         value: "True"
       - key: CELERY_TASK_ALWAYS_EAGER
         value: "True"
-      # Real e-mail delivery over SMTP. Set these values in the Render dashboard.
+      # Real e-mail delivery through Brevo SMTP. Set the login and SMTP key in
+      # the Render dashboard (Environment tab). Never commit the key.
       - key: DJANGO_EMAIL_BACKEND
         value: "django.core.mail.backends.smtp.EmailBackend"
       - key: EMAIL_HOST
-        sync: false
+        value: "smtp-relay.brevo.com"
       - key: EMAIL_PORT
         value: "587"
       - key: EMAIL_USE_TLS
@@ -47,8 +48,10 @@ services:
         sync: false
       - key: EMAIL_HOST_PASSWORD
         sync: false
+      - key: EMAIL_TIMEOUT
+        value: "10"
       - key: DEFAULT_FROM_EMAIL
-        value: "Rwanda Vehicle Connect <no-reply@rwandavehicleconnect.rw>"
+        value: "VEHICLE <josuebigira@gmail.com>"
       # SMS notifications. Set SMS_PROVIDER=africastalking or twilio and add its keys.
       - key: SMS_PROVIDER
         sync: false
