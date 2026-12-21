@@ -180,8 +180,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 20 * 1024 * 1024
 
-# Durable external media storage (S3-compatible: AWS S3, Cloudflare R2,
-# MinIO, DigitalOcean Spaces). Set STORAGE_BACKEND=s3 or provide a bucket name.
+# Durable external media storage (S3-compatible: AWS S3, Backblaze B2,
+# Cloudflare R2, MinIO, DigitalOcean Spaces). Set STORAGE_BACKEND=s3 or
+# provide a bucket name.
 STORAGE_BACKEND = os.getenv("STORAGE_BACKEND", "local").strip().lower()
 USE_S3_STORAGE = STORAGE_BACKEND == "s3" or bool(os.getenv("AWS_STORAGE_BUCKET_NAME", "").strip())
 

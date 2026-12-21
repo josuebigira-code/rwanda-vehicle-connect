@@ -67,20 +67,24 @@ services:
         sync: false
       - key: TWILIO_FROM_NUMBER
         sync: false
-      # Durable media storage. Set STORAGE_BACKEND=s3 and the bucket values in
-      # the Render dashboard. On Render, files on local disk are lost on restart.
+      # Durable media storage on Backblaze B2 (S3-compatible, private bucket).
+      # Set the bucket-limited keyID and applicationKey in the Render dashboard
+      # (Environment tab). Never commit them. The master key does not work with
+      # the Backblaze S3-compatible API.
       - key: STORAGE_BACKEND
-        sync: false
+        value: "s3"
       - key: AWS_ACCESS_KEY_ID
         sync: false
       - key: AWS_SECRET_ACCESS_KEY
         sync: false
       - key: AWS_STORAGE_BUCKET_NAME
-        sync: false
+        value: "rwanda-vehicle-connect"
       - key: AWS_S3_ENDPOINT_URL
-        sync: false
+        value: "https://s3.us-east-005.backblazeb2.com"
       - key: AWS_S3_REGION_NAME
-        sync: false
+        value: "us-east-005"
+      - key: AWS_QUERYSTRING_AUTH
+        value: "True"
       - key: AWS_S3_CUSTOM_DOMAIN
         sync: false
       - key: AWS_PRIVATE_STORAGE_BUCKET_NAME

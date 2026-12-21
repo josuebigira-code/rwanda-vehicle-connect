@@ -82,7 +82,7 @@ All configuration is read from environment variables. See `.env.example` for the
 | `DATABASE_URL` | Empty for SQLite. Use `postgres://user:pass@host:5432/db` in production. |
 | `REDIS_URL`, `CELERY_TASK_ALWAYS_EAGER` | Celery broker for background tasks. Leave empty to run tasks inline. |
 | `CRON_SECRET` | Shared secret for the scheduled-task endpoint `/internal/tasks/run/`. Empty disables it. |
-| `STORAGE_BACKEND`, `AWS_*` | Durable media storage: `local` (default) or `s3` for AWS S3, Cloudflare R2, MinIO and DigitalOcean Spaces. See below. |
+| `STORAGE_BACKEND`, `AWS_*` | Durable media storage: `local` (default) or `s3` for AWS S3, Backblaze B2, Cloudflare R2, MinIO and DigitalOcean Spaces. See below. |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_TIMEOUT`, `DEFAULT_FROM_EMAIL` | SMTP e-mail delivery. `EMAIL_TIMEOUT` is in seconds (default 10). |
 | `SMS_PROVIDER`, `SMS_SENDER_ID`, `AFRICASTALKING_*`, `TWILIO_*` | SMS notifications. `SMS_PROVIDER` is `console`, `africastalking` or `twilio`. See below. |
 | `PAYMENT_GATEWAY` | `sandbox`, `mtn_momo` or `airtel_money`. The sandbox gateway is disabled when `DJANGO_DEBUG=False`. |
@@ -91,13 +91,40 @@ All configuration is read from environment variables. See `.env.example` for the
 | `SITE_BASE_URL` | Public base URL used in e-mails and callbacks. |
 
 ### Durable media storage
-By default, uploaded files are saved on local disk (`MEDIA_ROOT`). On hosts with an ephemeral filesystem such as Render, uploads are lost on redeploy or restart. To keep files, set `STORAGE_BACKEND=s3` and the `AWS_*` variables in `.env.example`:
+By default, uploaded files are saved on local disk (`MEDIA_ROOT`). On hosts with an ephemeral filesystem such as Render, uploads are lost on redeploy or restart. To keep files, set `STORAGE_BACKEND=s3` and the `AWS_*` variables in `.env.example`. If the variables are missing, local development stays on the local filesystem.
 
+- **Backblaze B2**: set the bucket, endpoint, region and a bucket-limited application key (see below).
 - **AWS S3**: set the bucket, region and access keys. Set `AWS_S3_CUSTOM_DOMAIN` (or use CloudFront) if files are served from a CDN.
 - **Cloudflare R2**: set `AWS_S3_REGION_NAME=auto` and `AWS_S3_ENDPOINT_URL=https://<account_id>.r2.cloudflarestorage.com`.
 - **MinIO / DigitalOcean Spaces**: set the matching endpoint URL.
 
-Public media uses the main bucket. Private documents (identity, licence, vehicle papers) use the `AWS_PRIVATE_STORAGE_PREFIX` prefix (default `private/`) or a separate private bucket with `AWS_PRIVATE_STORAGE_BUCKET_NAME`. Keep that bucket private. Private files are served only by permission-checked views. Existing local files are not migrated automatically; copy them to the bucket before switching.
+Public media uses the main bucket. Private documents (identity, licence, vehicle papers) use the `AWS_PRIVATE_STORAGE_PREFIX` prefix (default `private/`) or a separate private bucket with `AWS_PRIVATE_STORAGE_BUCKET_NAME`. Keep that bucket private. Private files are served only by permission-checked views. On Backblaze B2 the media files are in the private bucket too, so Django returns signed URLs with an expiry (`AWS_QUERYSTRING_EXPIRE`, default 3600 seconds). Existing local files are not migrated automatically; copy them to the bucket before switching.
+
+#### Backblaze B2 setup
+Use a private bucket named `rwanda-vehicle-connect`. The project region is `us-east-005` and the endpoint is `https://s3.us-east-005.backblazeb2.com`.
+
+The Backblaze **master application key does not work with the S3-compatible API**. Make a limited key for each place that uses the bucket (local and Render):
+
+1. In Backblaze B2 open **Application Keys** and click **Add a New Application Key**.
+2. Set the name (for example `rwanda-vehicle-connect-render`).
+3. Choose the bucket `rwanda-vehicle-connect` and access type **Read and Write**.
+4. Enable **Allow List All Bucket Names**. This is needed for S3 SDKs.
+5. Copy the `keyID` and the `applicationKey` when they appear. The `applicationKey` is shown only once.
+
+Set these variables on Render under **Environment**:
+
+| Variable | Value |
+| --- | --- |
+| `STORAGE_BACKEND` | `s3` |
+| `AWS_STORAGE_BUCKET_NAME` | `rwanda-vehicle-connect` |
+| `AWS_S3_ENDPOINT_URL` | `https://s3.us-east-005.backblazeb2.com` |
+| `AWS_S3_REGION_NAME` | `us-east-005` |
+| `AWS_ACCESS_KEY_ID` | the `keyID` of the limited key (secret, never commit it) |
+| `AWS_SECRET_ACCESS_KEY` | the `applicationKey` of the limited key (secret, never commit it) |
+| `AWS_QUERYSTRING_AUTH` | `True` (signed URLs for the private bucket) |
+| `AWS_PRIVATE_STORAGE_PREFIX` | `private` |
+
+On the Render service open **Environment**, add these keys, then save. Render restarts the service. On the free plan there is no persistent disk, so uploaded photos and documents survive a restart only when these variables are set.
 
 After setting the variables, check the connection from the host shell:
 
@@ -105,7 +132,7 @@ After setting the variables, check the connection from the host shell:
 python manage.py storage_check
 ```
 
-The command writes, reads and deletes one small test file in public media and in private documents. On Render, add the same variables in the service's Environment tab, because the free plan has no persistent disk.
+The command writes, reads and deletes one small test file in public media and in private documents.
 
 ### Background jobs
 Celery tasks run inline when `REDIS_URL` is empty. In production choose one option:
