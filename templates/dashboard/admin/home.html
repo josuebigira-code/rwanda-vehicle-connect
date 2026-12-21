@@ -120,6 +120,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" crossorigin="anonymous"></script>
 {{ chart_data|json_script:"admin-chart-data" }}
 <script>
+document.addEventListener("DOMContentLoaded", function () {
 (function () {
   var data = JSON.parse(document.getElementById("admin-chart-data").textContent);
   var valueChart = document.getElementById("adminValueChart");
@@ -142,5 +143,6 @@
     });
   }
 })();
+});
 </script>
 {% endblock %}
