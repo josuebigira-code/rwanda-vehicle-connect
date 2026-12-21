@@ -22,6 +22,8 @@ from django.conf import settings
 from apps.core.services import log_audit
 from apps.notifications.services import notify
 from .forms import (
+    AccountPasswordResetForm,
+    AccountSetPasswordForm,
     CustomerRegistrationForm,
     EmailAuthenticationForm,
     IdentityVerificationForm,
@@ -202,6 +204,7 @@ class AccountPasswordChangeDoneView(PasswordChangeDoneView):
 
 class AccountPasswordResetView(PasswordResetView):
     template_name = "accounts/password_reset.html"
+    form_class = AccountPasswordResetForm
     email_template_name = "accounts/emails/password_reset.txt"
     subject_template_name = "accounts/emails/password_reset_subject.txt"
     success_url = reverse_lazy("accounts:password_reset_done")
@@ -213,6 +216,7 @@ class AccountPasswordResetDoneView(PasswordResetDoneView):
 
 class AccountPasswordResetConfirmView(PasswordResetConfirmView):
     template_name = "accounts/password_reset_confirm.html"
+    form_class = AccountSetPasswordForm
     success_url = reverse_lazy("accounts:password_reset_complete")
 
 

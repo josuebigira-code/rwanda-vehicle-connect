@@ -1,7 +1,7 @@
 from django import forms
 from django.conf import settings
 from django.contrib.auth import password_validation
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, SetPasswordForm
 from django.core.exceptions import ValidationError
 
 from apps.core.validators import normalize_rwanda_phone, validate_document_file
@@ -314,3 +314,24 @@ class ProfileForm(forms.ModelForm):
             self.user.save(update_fields=["full_name", "phone"])
             profile.save()
         return profile
+
+
+class AccountPasswordResetForm(PasswordResetForm):
+    """PasswordResetForm with styled widgets."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].widget.attrs.update(
+            {"class": "form-control", "placeholder": "you@example.com", "autocomplete": "email"}
+        )
+
+
+class AccountSetPasswordForm(SetPasswordForm):
+    """SetPasswordForm with styled widgets."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("new_password1", "new_password2"):
+            self.fields[name].widget.attrs.update(
+                {"class": "form-control", "autocomplete": "new-password"}
+            )
