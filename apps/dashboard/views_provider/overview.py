@@ -150,13 +150,15 @@ def provider_analytics(request):
     from django.db.models import Count
 
     top_vehicles = (
-        rental_bookings.values("vehicle__title")
+        rental_bookings.filter(status__in=revenue_statuses)
+        .values("vehicle__make", "vehicle__model")
         .annotate(bookings=Count("id"), revenue=Sum("total_amount"))
         .order_by("-revenue")[:8]
     )
     # Top routes by reservations.
     top_routes = (
-        reservations.values("trip__route__origin__name", "trip__route__destination__name")
+        reservations.filter(status__in=[PassengerBooking.Status.CONFIRMED, PassengerBooking.Status.COMPLETED])
+        .values("trip__route__origin__name", "trip__route__destination__name")
         .annotate(bookings=Count("id"), revenue=Sum("total_fare"))
         .order_by("-revenue")[:8]
     )

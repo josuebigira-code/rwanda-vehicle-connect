@@ -24,7 +24,7 @@
           <thead><tr><th>Vehicle</th><th>Bookings</th><th>Revenue</th></tr></thead>
           <tbody>
             {% for v in top_vehicles %}
-              <tr><td>{{ v.vehicle__title }}</td><td>{{ v.bookings }}</td><td>{{ v.revenue|rwf }}</td></tr>
+              <tr><td>{{ v.vehicle__make }} {{ v.vehicle__model }}</td><td>{{ v.bookings }}</td><td>{{ v.revenue|rwf }}</td></tr>
             {% empty %}
               <tr><td colspan="3" class="text-center text-muted-2 py-4">No rental bookings yet.</td></tr>
             {% endfor %}

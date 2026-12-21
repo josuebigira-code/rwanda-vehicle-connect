@@ -52,10 +52,11 @@
       <h2 class="h6 mb-2">Referral programme</h2>
       <p class="small text-muted-2 mb-2">Share your code. You earn 5,000 points and your friend earns 2,000 points after their first completed rental.</p>
       {% if referral_code %}
-        <div class="d-flex align-items-center gap-2">
-          <code class="fw-700 text-navy">{{ referral_code }}</code>
-          <span class="small text-muted-2">Share link: {% url 'accounts:register_customer' %}?ref={{ referral_code }}</span>
+        <div class="mb-2">
+          <span class="small text-muted-2 me-2">Your code:</span>
+          <code class="fw-700 text-navy fs-6">{{ referral_code }}</code>
         </div>
+        <div class="small text-muted-2 text-break">Share link: <a href="{{ referral_link }}">{{ referral_link }}</a></div>
       {% endif %}
     </div>
     <div class="card-rvc card-pad mt-4">

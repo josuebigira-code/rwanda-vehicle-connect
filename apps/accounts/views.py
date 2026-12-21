@@ -41,6 +41,21 @@ from .services import (
 )
 
 
+def _apply_preferred_language(request, user, response, clear_if_empty=False):
+    """Store the user's preferred language in the language cookie."""
+    lang = getattr(getattr(user, "profile", None), "preferred_language", "")
+    if lang:
+        response.set_cookie(
+            settings.LANGUAGE_COOKIE_NAME,
+            lang,
+            max_age=getattr(settings, "LANGUAGE_COOKIE_AGE", 365 * 24 * 60 * 60),
+            samesite="Lax",
+        )
+    elif clear_if_empty:
+        response.delete_cookie(settings.LANGUAGE_COOKIE_NAME)
+    return response
+
+
 def register_choice(request):
     return render(request, "accounts/register_choice.html")
 
@@ -108,17 +123,13 @@ def login_view(request):
                 request.session["pending_2fa_next"] = request.POST.get("next") or request.GET.get("next") or ""
                 return redirect("accounts:two_factor_verify")
             login(request, user)
-            try:
-                lang = getattr(user.profile, "preferred_language", "")
-                if lang:
-                    request.session["django_language"] = lang
-            except Exception:
-                pass
             log_audit(user, "account.login", target=user, request=request)
             next_url = request.POST.get("next") or request.GET.get("next")
             if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
-                return redirect(next_url)
-            return redirect("dashboard:home")
+                response = redirect(next_url)
+            else:
+                response = redirect("dashboard:home")
+            return _apply_preferred_language(request, user, response)
         else:
             record_login_failure(request, email)
     return render(request, "accounts/login.html", {"form": form, "next": request.GET.get("next", "")})
@@ -133,11 +144,8 @@ def profile_view(request):
     form = ProfileForm(request.POST or None, instance=request.user.profile)
     if request.method == "POST" and form.is_valid():
         form.save()
-        lang = getattr(request.user.profile, "preferred_language", "")
-        if lang:
-            request.session["django_language"] = lang
         messages.success(request, "Your profile was updated.")
-        return redirect("accounts:profile")
+        return _apply_preferred_language(request, request.user, redirect("accounts:profile"), clear_if_empty=True)
     from .models import LoyaltyAccount
     from .services import generate_referral_code
 
@@ -146,7 +154,14 @@ def profile_view(request):
         referral_code = generate_referral_code(request.user)
     except Exception:
         referral_code = getattr(loyalty_account, "referral_code", "") if loyalty_account else ""
-    return render(request, "accounts/profile.html", {"form": form, "loyalty_account": loyalty_account, "referral_code": referral_code})
+    referral_link = ""
+    if referral_code:
+        referral_link = request.build_absolute_uri(reverse("accounts:register_customer")) + f"?ref={referral_code}"
+    return render(
+        request,
+        "accounts/profile.html",
+        {"form": form, "loyalty_account": loyalty_account, "referral_code": referral_code, "referral_link": referral_link},
+    )
 
 
 @login_required
@@ -229,20 +244,16 @@ def two_factor_verify(request):
             request.session.pop("pending_2fa_user_id", None)
             next_url = request.session.pop("pending_2fa_next", "")
             login(request, user)
-            try:
-                lang = getattr(user.profile, "preferred_language", "")
-                if lang:
-                    request.session["django_language"] = lang
-            except Exception:
-                pass
             user.otp_device = device
             from django_otp import login as otp_login
 
             otp_login(request, device)
             log_audit(user, "account.login_2fa", target=user, request=request)
             if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
-                return redirect(next_url)
-            return redirect("dashboard:home")
+                response = redirect(next_url)
+            else:
+                response = redirect("dashboard:home")
+            return _apply_preferred_language(request, user, response)
         messages.error(request, "That code is not valid. Try again.")
 
     return render(request, "accounts/two_factor_verify.html", {"user": user})

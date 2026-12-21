@@ -144,12 +144,22 @@ def seo_route(request, route_slug):
 
         raise Http404
     origin_slug, dest_slug = parts
-    origin = Place.objects.filter(slug=origin_slug, is_active=True).first()
-    destination = Place.objects.filter(slug=dest_slug, is_active=True).first()
-    if origin is None or destination is None:
-        # Try matching by slugified name.
-        origin = next((p for p in Place.objects.filter(is_active=True) if slugify(p.name) == origin_slug), None)
-        destination = next((p for p in Place.objects.filter(is_active=True) if slugify(p.name) == dest_slug), None)
+
+    def find_place(place_slug):
+        import re
+
+        places = list(Place.objects.filter(is_active=True))
+        for place in places:
+            if slugify(place.name) == place_slug:
+                return place
+        for place in places:
+            simplified = slugify(re.sub(r"\(.*?\)", "", place.name))
+            if simplified and simplified == place_slug:
+                return place
+        return None
+
+    origin = find_place(origin_slug)
+    destination = find_place(dest_slug)
     if origin is None or destination is None:
         from django.http import Http404
 

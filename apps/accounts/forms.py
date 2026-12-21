@@ -272,6 +272,7 @@ class IdentityVerificationForm(forms.ModelForm):
 class ProfileForm(forms.ModelForm):
     full_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={"class": "form-control"}))
     phone = forms.CharField(max_length=20, required=False, widget=PHONE_WIDGET)
+    preferred_language = forms.ChoiceField(required=False, widget=forms.Select(attrs={"class": "form-select"}))
 
     class Meta:
         model = UserProfile
@@ -293,7 +294,7 @@ class ProfileForm(forms.ModelForm):
         self.fields["sector"].queryset = Sector.objects.all().order_by("name")
         self.fields["sector"].required = False
         self.fields["district"].required = False
-        self.fields["preferred_language"].choices = [ ("", "Use site default") ] + list(settings.LANGUAGES)
+        self.fields["preferred_language"].choices = [("", "Use site default")] + list(settings.LANGUAGES)
         self.fields["preferred_language"].required = False
 
     def clean_phone(self):
