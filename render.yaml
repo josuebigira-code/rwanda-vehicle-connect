@@ -52,6 +52,15 @@ services:
         value: "10"
       - key: DEFAULT_FROM_EMAIL
         value: "VEHICLE <josuebigira@gmail.com>"
+      # Administrator account. Set ADMIN_EMAIL and ADMIN_PASSWORD in the Render
+      # dashboard (Environment tab) so the build step creates the first admin.
+      # Without them, no admin account exists and password reset has no target.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        value: "Platform Administrator"
       # SMS notifications. Set SMS_PROVIDER=africastalking or twilio and add its keys.
       - key: SMS_PROVIDER
         sync: false

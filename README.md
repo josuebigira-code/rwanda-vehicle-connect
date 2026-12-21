@@ -89,6 +89,7 @@ All configuration is read from environment variables. See `.env.example` for the
 | `MTN_MOMO_*` | MTN Mobile Money API credentials. |
 | `AIRTEL_MONEY_*` | Airtel Money API credentials. |
 | `SITE_BASE_URL` | Public base URL used in e-mails and callbacks. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | Create the first administrator during the build step (`create_admin`). On Render, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the dashboard; otherwise no admin account exists. |
 
 ### Durable media storage
 By default, uploaded files are saved on local disk (`MEDIA_ROOT`). On hosts with an ephemeral filesystem such as Render, uploads are lost on redeploy or restart. To keep files, set `STORAGE_BACKEND=s3` and the `AWS_*` variables in `.env.example`. If the variables are missing, local development stays on the local filesystem.
@@ -178,6 +179,8 @@ Example for Brevo (values for the Render dashboard):
 On the Render service open **Environment**, add these keys, then save. Render restarts the service.
 
 E-mails cover password reset, booking and payment notifications, and support replies.
+
+Note: password reset sends nothing if the e-mail address is not registered, by design (so attackers cannot discover which addresses have accounts). On Render, the administrator account is created only when `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set; otherwise a reset requested for the admin e-mail silently does nothing.
 
 ### SMS notifications
 Users can switch SMS on in Notification settings. `SMS_PROVIDER=console` (the default) writes the message to the log. To send real SMS, set `SMS_PROVIDER`:
